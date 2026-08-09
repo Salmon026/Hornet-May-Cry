@@ -10,6 +10,7 @@ using CrestsEvolve.Core.Combat;
 using CrestsEvolve.Core.Infrastructure;
 using CrestsEvolve.Core.Random;
 using CrestsEvolve.Core.Time;
+using CrestsEvolve.Core.Tools;
 using CrestsEvolve.Features;
 using CrestsEvolve.Features.CrestSwitching;
 using CrestsEvolve.GameInterop;
@@ -27,6 +28,7 @@ public sealed class ModBootstrap : IDisposable
     private IGameApi? _game;
     private CrestQuickSwitchIntegration? _crestQuickSwitch;
     private GameEventPatches? _eventPatches;
+    private ToolUpgradeFeature? _toolUpgradeFeature;
 
     public ModBootstrap(ManualLogSource log, ConfigFile config, Harmony harmony)
     {
@@ -57,6 +59,7 @@ public sealed class ModBootstrap : IDisposable
         var pipeline = new DamagePipeline();
         var random = new UnityRandom();
         var leaseService = new InvulnerabilityLeaseService(clock);
+        var toolUpgradeService = new ToolUpgradeService(balance.Tools.Upgrades, balance.Safety.MaxDamageMultiplier);
         var shieldState = new SilkShieldStateService();
         var negotiation = new DamageNegotiationService();
         negotiation.Register(new InvulnerabilityNegotiator(
@@ -79,6 +82,7 @@ public sealed class ModBootstrap : IDisposable
         container.Register(pipeline);
         container.Register<IRandom>(random);
         container.Register(leaseService);
+        container.Register(toolUpgradeService);
         container.Register(shieldState);
         container.Register(negotiation);
         container.Register(charmRegistry);
@@ -101,6 +105,10 @@ public sealed class ModBootstrap : IDisposable
         _eventPatches = new GameEventPatches(_log, events, resolver, _harmony, negotiation, game);
         _eventPatches.Install();
 
+        _toolUpgradeFeature = new ToolUpgradeFeature(
+            _log, events, game, toolUpgradeService, balance.Tools.Upgrades);
+        _toolUpgradeFeature.Start();
+
         _crestQuickSwitch = CrestQuickSwitchIntegration.Install(_log, _config, _harmony);
 
         // Actual patch classes should be applied only after resolver diagnostics pass.
@@ -110,6 +118,7 @@ public sealed class ModBootstrap : IDisposable
 
     public void Dispose()
     {
+        _toolUpgradeFeature?.Dispose();
         _crestQuickSwitch?.Dispose();
         _eventPatches?.Dispose();
         _runtime?.Dispose();

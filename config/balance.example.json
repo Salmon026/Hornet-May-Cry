@@ -48,6 +48,49 @@
   "tools": {
     "enabled": true,
     "magazineCapacity": 80,
-    "toolReplenishTarget": 1
+    "toolReplenishTarget": 1,
+    "upgrades": {
+      "enabled": true,
+      "resetOnCrestSwitch": true,
+      "resetOnBench": true,
+      "resetOnDeath": true,
+      "resetOnSceneChange": false,
+      "maxDamageMultiplier": 50.0,
+      "maxAmmoMultiplier": 10.0,
+      "minCostMultiplier": 0.5,
+      "minCooldownMultiplier": 0.2,
+      "red": {
+        "enabled": true,
+        "maxLevel": 3,
+        "damageMultiplierPerLevel": 1.10,
+        "ammoMultiplierPerLevel": 1.15,
+        "costMultiplierPerLevel": 0.95,
+        "cooldownMultiplierPerLevel": 0.95
+      },
+      "blue": {
+        "enabled": true,
+        "maxLevel": 3,
+        "damageMultiplierPerLevel": 1.10,
+        "ammoMultiplierPerLevel": 1.15,
+        "costMultiplierPerLevel": 0.95,
+        "cooldownMultiplierPerLevel": 0.95
+      },
+      "yellow": {
+        "enabled": true,
+        "maxLevel": 3,
+        "damageMultiplierPerLevel": 1.10,
+        "ammoMultiplierPerLevel": 1.15,
+        "costMultiplierPerLevel": 0.95,
+        "cooldownMultiplierPerLevel": 0.95
+      },
+      "skill": {
+        "enabled": true,
+        "maxLevel": 3,
+        "damageMultiplierPerLevel": 1.10,
+        "ammoMultiplierPerLevel": 1.15,
+        "costMultiplierPerLevel": 0.95,
+        "cooldownMultiplierPerLevel": 0.95
+      }
+    }
   }
 }

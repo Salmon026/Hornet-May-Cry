@@ -1,4 +1,5 @@
 using CrestsEvolve.Core.Balance;
+using CrestsEvolve.Core.Tools;
 using Xunit;
 
 namespace CrestsEvolve.Core.Tests;
@@ -120,6 +121,15 @@ public sealed class BalanceOptionsTests
         Assert.Contains(
             (ToolBalanceOptions.Defaults with { MagazineCapacity = 0 }).Validate(),
             e => e.Contains("MagazineCapacity"));
+        Assert.Contains(
+            (ToolBalanceOptions.Defaults with
+            {
+                Upgrades = ToolUpgradeBalanceOptions.Defaults with
+                {
+                    Red = ToolColorUpgradeOptions.Defaults with { DamageMultiplierPerLevel = 0.9 },
+                },
+            }).Validate(),
+            e => e.Contains("DamageMultiplierPerLevel"));
     }
 
     [Fact]

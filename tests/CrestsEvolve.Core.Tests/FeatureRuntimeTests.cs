@@ -2,6 +2,7 @@ using BepInEx.Logging;
 using CrestsEvolve.Core.Combat;
 using CrestsEvolve.Core.Events;
 using CrestsEvolve.Core.State;
+using CrestsEvolve.Core.Tools;
 using CrestsEvolve.Features;
 using CrestsEvolve.GameInterop;
 using CrestsEvolve.UI;
@@ -43,6 +44,11 @@ public sealed class FeatureRuntimeTests
         public IDisposable AcquireInvulnerability(string source, double maxDurationSeconds) => new Noop();
         public bool TryInvokeVanillaAction(string bindingId) => true;
         public void SpawnAdditionalDamage(AdditionalDamageCommand command) { }
+        public bool TryGetToolColor(string toolId, out ToolColorKind color)
+        {
+            color = ToolColorKind.Skill;
+            return false;
+        }
         public void Dispose() { }
 
         private sealed class Noop : IDisposable

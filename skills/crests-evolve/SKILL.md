@@ -101,6 +101,12 @@ artifacts/     本机证据、探针、测试报告、绑定报告，不进入�
 python skills/crests-evolve/scripts/validate_contract.py .
 ```
 
+### 4.1 证据文件存放（强制）
+
+- 本机反编译产物统一放入仓库 `工具/反编译-<yyyy-MM-dd>/`，并在该目录写 README 记录来源程序集、SHA-256 与生成命令。
+- 关键 ID / Key / 签名摘要写入仓库根目录 `查证笔记.md`，不得只留在会话里。
+- 反编译文件不进入发布包；不得把整套游戏 DLL 提交进仓库。
+
 ## 5. 开发环境与依赖基线
 
 以本机报告为最终真相。当前架构记录的编译目标是 `netstandard2.1`，并使用 BepInEx 5/HarmonyX。外部包版本只作为 2026-08-02 的核对基线：

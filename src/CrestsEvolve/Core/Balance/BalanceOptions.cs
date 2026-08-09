@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CrestsEvolve.Core.Tools;
 
 namespace CrestsEvolve.Core.Balance;
 
@@ -157,18 +158,21 @@ public sealed record HealthBalanceOptions(
 public sealed record ToolBalanceOptions(
     bool Enabled,
     int MagazineCapacity,
-    int ToolReplenishTarget)
+    int ToolReplenishTarget,
+    ToolUpgradeBalanceOptions Upgrades)
 {
     public static ToolBalanceOptions Defaults { get; } = new(
         Enabled: true,
         MagazineCapacity: 80, // ARC-034 弹夹固定 80 发
-        ToolReplenishTarget: 1);
+        ToolReplenishTarget: 1,
+        Upgrades: ToolUpgradeBalanceOptions.Defaults);
 
     public IReadOnlyList<string> Validate()
     {
         var errors = new List<string>();
         if (MagazineCapacity <= 0) errors.Add("Tools.MagazineCapacity must be > 0");
         if (ToolReplenishTarget < 0) errors.Add("Tools.ToolReplenishTarget must be >= 0");
+        errors.AddRange(Upgrades.Validate());
         return errors;
     }
 }

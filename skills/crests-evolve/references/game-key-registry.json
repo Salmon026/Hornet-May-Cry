@@ -179,6 +179,11 @@
     "player.silk.spend",
     "enemy.killed",
     "player.bench.rested",
-    "player.died"
+    "player.died",
+    "tool.catalog.list",
+    "tool.lookup",
+    "tool.data.get",
+    "tool.data.set",
+    "tool.replenish"
   ]
 }

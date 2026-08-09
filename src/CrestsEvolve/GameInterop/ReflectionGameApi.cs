@@ -2,6 +2,7 @@ using System;
 using BepInEx.Logging;
 using CrestsEvolve.Core.Combat;
 using CrestsEvolve.Core.Events;
+using CrestsEvolve.Core.Tools;
 using CrestsEvolve.GameInterop.Binding;
 
 namespace CrestsEvolve.GameInterop;
@@ -68,6 +69,30 @@ public sealed class ReflectionGameApi : IGameApi
 
     public void SpawnAdditionalDamage(AdditionalDamageCommand command) =>
         _log.LogWarning($"Additional damage spawn is not bound: {command}");
+
+    public bool TryGetToolColor(string toolId, out ToolColorKind color)
+    {
+        color = ToolColorKind.Skill;
+        if (string.IsNullOrWhiteSpace(toolId)) return false;
+        try
+        {
+            var tool = ToolItemManager.GetToolByName(toolId);
+            if (tool == null) return false;
+            color = tool.Type switch
+            {
+                ToolItemType.Red => ToolColorKind.Red,
+                ToolItemType.Blue => ToolColorKind.Blue,
+                ToolItemType.Yellow => ToolColorKind.Yellow,
+                _ => ToolColorKind.Skill,
+            };
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning($"TryGetToolColor failed for '{toolId}': {ex.Message}");
+            return false;
+        }
+    }
 
     public void Dispose() { }
     private sealed class NoopDisposable : IDisposable { public void Dispose() { } }

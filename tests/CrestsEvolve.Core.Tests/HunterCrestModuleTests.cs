@@ -3,6 +3,7 @@ using CrestsEvolve.Core.Balance;
 using CrestsEvolve.Core.Combat;
 using CrestsEvolve.Core.Events;
 using CrestsEvolve.Core.State;
+using CrestsEvolve.Core.Tools;
 using CrestsEvolve.Features.Crests;
 using CrestsEvolve.GameInterop;
 using Xunit;
@@ -23,6 +24,11 @@ public sealed class HunterCrestModuleTests
         public IDisposable AcquireInvulnerability(string source, double maxDurationSeconds) => new Noop();
         public bool TryInvokeVanillaAction(string bindingId) => true;
         public void SpawnAdditionalDamage(AdditionalDamageCommand command) { }
+        public bool TryGetToolColor(string toolId, out ToolColorKind color)
+        {
+            color = ToolColorKind.Skill;
+            return false;
+        }
         public void Dispose() { }
 
         private sealed class Noop : IDisposable

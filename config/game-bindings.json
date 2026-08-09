@@ -95,6 +95,46 @@
       "parameterTypeNames": [],
       "returnTypeName": null,
       "required": false
+    },
+    "tool.catalog.list": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["ToolItemManager"],
+      "methodCandidates": ["GetAllTools"],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
+    },
+    "tool.lookup": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["ToolItemManager"],
+      "methodCandidates": ["GetToolByName"],
+      "parameterTypeNames": ["System.String"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "tool.data.get": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["PlayerData"],
+      "methodCandidates": ["GetToolData"],
+      "parameterTypeNames": ["System.String"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "tool.data.set": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["PlayerData"],
+      "methodCandidates": ["SetToolData"],
+      "parameterTypeNames": ["System.String", "ToolItemsData+Data"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "tool.replenish": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["ToolItemManager"],
+      "methodCandidates": ["TryReplenishTools"],
+      "parameterTypeNames": ["System.Boolean", "ToolItemManager+ReplenishMethod"],
+      "returnTypeName": null,
+      "required": false
     }
   },
   "assets": {

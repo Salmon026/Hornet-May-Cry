@@ -2,6 +2,7 @@ using System;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using CrestsEvolve.Core.Balance;
+using CrestsEvolve.Core.Tools;
 
 namespace CrestsEvolve.Features;
 
@@ -74,5 +75,27 @@ public static class BalanceBinder
     private static ToolBalanceOptions BindTools(ConfigFile config) => new(
         Enabled: config.Bind("Tools", "Enabled", true, "Enable virtual tool systems (startup condition).").Value,
         MagazineCapacity: config.Bind("Tools", "MagazineCapacity", 80, "Architect magazine capacity (ARC-034).").Value,
-        ToolReplenishTarget: config.Bind("Tools", "ToolReplenishTarget", 1, "Virtual tool replenish target count.").Value);
+        ToolReplenishTarget: config.Bind("Tools", "ToolReplenishTarget", 1, "Virtual tool replenish target count.").Value,
+        Upgrades: new ToolUpgradeBalanceOptions(
+            Enabled: config.Bind("Tools.Upgrades", "Enabled", true, "Enable tool upgrade system (SYS-TOOL-001).").Value,
+            ResetOnCrestSwitch: config.Bind("Tools.Upgrades", "ResetOnCrestSwitch", true, "Clear tool upgrade levels on crest switch (SYS-TOOL-002).").Value,
+            ResetOnBench: config.Bind("Tools.Upgrades", "ResetOnBench", true, "Clear tool upgrade levels on bench rest (SYS-TOOL-002).").Value,
+            ResetOnDeath: config.Bind("Tools.Upgrades", "ResetOnDeath", true, "Clear tool upgrade levels on death (SYS-TOOL-002).").Value,
+            ResetOnSceneChange: config.Bind("Tools.Upgrades", "ResetOnSceneChange", false, "Clear tool upgrade levels on scene change (SYS-TOOL-002).").Value,
+            MaxDamageMultiplier: config.Bind("Tools.Upgrades", "MaxDamageMultiplier", 50.0, "Global tool damage multiplier clamp [待实测] (SYS-TOOL-003).").Value,
+            MaxAmmoMultiplier: config.Bind("Tools.Upgrades", "MaxAmmoMultiplier", 10.0, "Global tool ammo multiplier clamp [待实测] (SYS-TOOL-003).").Value,
+            MinCostMultiplier: config.Bind("Tools.Upgrades", "MinCostMultiplier", 0.5, "Minimum tool cost multiplier [待实测] (SYS-TOOL-003).").Value,
+            MinCooldownMultiplier: config.Bind("Tools.Upgrades", "MinCooldownMultiplier", 0.2, "Minimum tool cooldown multiplier [待实测] (SYS-TOOL-003).").Value,
+            Red: BindToolColor(config, "Red"),
+            Blue: BindToolColor(config, "Blue"),
+            Yellow: BindToolColor(config, "Yellow"),
+            Skill: BindToolColor(config, "Skill")));
+
+    private static ToolColorUpgradeOptions BindToolColor(ConfigFile config, string color) => new(
+        Enabled: config.Bind($"Tools.Upgrades.{color}", "Enabled", true, $"Enable upgrades for {color} tools (SYS-TOOL-001).").Value,
+        MaxLevel: config.Bind($"Tools.Upgrades.{color}", "MaxLevel", 3, $"{color} tool max upgrade level [待实测] (SYS-TOOL-002).").Value,
+        DamageMultiplierPerLevel: config.Bind($"Tools.Upgrades.{color}", "DamageMultiplierPerLevel", 1.10, $"{color} tool damage multiplier per level [待实测] (SYS-TOOL-001).").Value,
+        AmmoMultiplierPerLevel: config.Bind($"Tools.Upgrades.{color}", "AmmoMultiplierPerLevel", 1.15, $"{color} tool ammo multiplier per level [待实测] (SYS-TOOL-001).").Value,
+        CostMultiplierPerLevel: config.Bind($"Tools.Upgrades.{color}", "CostMultiplierPerLevel", 0.95, $"{color} tool resource cost multiplier per level [待实测] (SYS-TOOL-001).").Value,
+        CooldownMultiplierPerLevel: config.Bind($"Tools.Upgrades.{color}", "CooldownMultiplierPerLevel", 0.95, $"{color} tool cooldown multiplier per level [待实测] (SYS-TOOL-001).").Value);
 }

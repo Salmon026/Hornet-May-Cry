@@ -106,3 +106,18 @@
 - 丝线承伤接线：`Core/Combat/SilkShieldStateService`——`SetActive(source)` 由未来 MOT 模块调用，`ModBootstrap` 把 `SilkShieldNegotiator.IsActive` 改为读取该服务（纯横向默认关闭，游戏内行为不变）。
 - Balance 中心补 `Health`/`Tools` 分节（标记血上限、碎面甲、弹夹容量、补给目标），走 `BalanceBinder` 校验。
 - 本机验证：`dotnet test` 200 通过 / 0 失败（新增 34）；契约校验 PASSED（4 个既有警告）；构建 0 警告；部署成功。
+
+## 0.13.0-tool-upgrade-system - 2026-08-09
+
+- 反编译证据落库：`工具/反编译-2026-08-09/`（ToolBase/ToolItem/ToolItemsData/ToolItemManager/ToolCrest/ToolCrestsData/GlobalSettings.Gameplay/PlayerData/ToolItemType），根目录新增 `查证笔记.md`，Skill 4.1 写入反编译产物存放规则（仓库版与 crests-evolve-dev 版已同步）。
+- 工具升级系统（SYS-TOOL-001~004）：`Core/Tools/ToolUpgradeService` 按颜色解析伤害/弹药/费用/冷却倍率并钳制；等级只存运行时内存，不写 `PlayerData.Tools`；`ToolUpgradeFeature` 按配置在换纹章/坐椅子/死亡/切场景时重置。
+- 数值中心扩展：`Tools.Upgrades.*` 配置节（BepInEx F1），全部默认值标记 [待实测]；`balance.example.json` 同步。
+- GameInterop：`IGameApi.TryGetToolColor`（`ToolItemManager.GetToolByName` -> `ToolItemType` -> `ToolColorKind`）；`config/game-bindings.json` 新增 `tool.catalog.list` / `tool.lookup` / `tool.data.get` / `tool.data.set` / `tool.replenish` 候选绑定。
+- 待探针：`SYS-TOOL-011` 工具使用/补弹事件入口尚未接线；`SYS-TOOL-012` 升级等级来源待用户确认。
+- 本机验证：`dotnet test` 212 通过 / 0 失败（新增 12）；契约校验 PASSED（4 个既有警告）；构建 0 警告。
+
+## 0.13.0-reference-library-organization - 2026-08-09
+
+- `工具/` 参考库整理：按 `01_类库等工具mod` / `02_特殊功能玩法实现mod` / `03_纹章直接相关mod` 三类归档，所有第三方参考 Mod 目录名追加中文翻译（原英文名保留，便于溯源）。
+- `docs/02_代码参考.md` 新增“本地参考优先级索引”（P0 开发必需 / P1 高价值参考 / P2 辅助扩展），并更新本地路径。
+- 本次为目录整理与文档更新，未改动 `src/` 代码；契约校验结果保持不变（4 个既有警告）。
