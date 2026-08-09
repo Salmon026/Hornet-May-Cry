@@ -1,6 +1,6 @@
 # 丝之歌纹章强化：大型 Mod 架构包
 
-本仓库是依据《丝之歌纹章强化.docx》生成的**开发架构与 Agent 交接包**。它不是成品 Mod，而是一个能让本地 Agent、程序员和测试者并行工作的稳定骨架：功能需求有唯一来源，游戏版本相关代码被隔离，复杂机制有可复用的纯逻辑实现，UI 与具体游戏动作绑定留给本地运行环境完成。
+本仓库是依据《丝之歌纹章强化.docx》生成的**开发架构与 Agent 协作包**。它不是成品 Mod，而是一个能让本地 Agent、程序员和测试者并行工作的稳定骨架：功能需求有唯一来源，游戏版本相关代码被隔离，复杂机制有可复用的纯逻辑实现，UI 与具体游戏动作绑定留给本地运行环境完成。任务状态与交接见 `docs/01_开发计划.md` 与 `docs/03_功能整合.md`，不维护单独接手文档。
 
 ## 首先阅读
 
@@ -13,12 +13,12 @@
 
 ## Agent Skill（必须）
 
-本包新增 `skills/silksong-crest-overhaul/SKILL.md`。本地 Agent 在修改任何代码前必须读取该 Skill 和其中的游戏 Key 注册表、冲刺换纹章安全协议与探针流程。根目录 `AGENTS.md` 提供自动发现入口。
+本包新增 `skills/crests-evolve/SKILL.md`。本地 Agent 在修改任何代码前必须读取该 Skill 和其中的游戏 Key 注册表、冲刺换纹章安全协议与探针流程。根目录 `AGENTS.md` 提供自动发现入口。
 
 静态契约检查：
 
 ```bash
-python skills/silksong-crest-overhaul/scripts/validate_contract.py .
+python skills/crests-evolve/scripts/validate_contract.py .
 ```
 
 ## 架构原则
@@ -36,7 +36,7 @@ python skills/silksong-crest-overhaul/scripts/validate_contract.py .
 ├─ docs/                         五个核心交付文件
 ├─ spec/                         原文段落与机器可读功能目录
 ├─ config/                       游戏绑定、平衡参数、功能开关
-├─ src/SilkCrestOverhaul/
+├─ src/CrestsEvolve/
 │  ├─ Core/                      纯逻辑：状态、管线、计时器、资源账本
 │  ├─ Features/Crests/           每个纹章一个模块
 │  ├─ GameInterop/               BepInEx/Harmony/Needleforge/FSM/Unity 适配
@@ -64,6 +64,23 @@ python skills/silksong-crest-overhaul/scripts/validate_contract.py .
 - Needleforge 当前版本的精确公共 API 签名。
 
 本包在 `config/game-bindings.json` 中为这些信息提供了集中填充位置。
+
+## 构建与部署
+
+按 Skill 约定，开发过程中不自动构建；需要生成 DLL 或部署到游戏时再执行。本机游戏路径已写在 `Directory.Build.props`（`SilksongPath`），Visual Studio 打开 `src/CrestsEvolve/CrestsEvolve.csproj` 会自动引用游戏 `Hollow Knight Silksong_Data\Managed\Assembly-CSharp.dll`，无需手动加引用。
+
+```powershell
+# 构建 + 部署 DLL/config 到游戏 BepInEx\plugins\CrestsEvolve
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+
+# 只构建不部署
+powershell -ExecutionPolicy Bypass -File tools\build.ps1 -SkipCopy
+
+# 构建 + 部署 + 启动游戏 + 实时跟踪日志（用户明确要启动游戏时使用）
+powershell -ExecutionPolicy Bypass -File tools\build.ps1 -RunGame
+```
+
+脚本会 `dotnet build`（引用 `Hollow Knight Silksong_Data\Managed\Assembly-CSharp.dll`），并把 DLL 与 `config/*.json` 复制到 `BepInEx\plugins\CrestsEvolve\`；找不到游戏目录时脚本报错。`-RunGame` 会先把旧 `LogOutput.log` 改名备份，再启动游戏并跟踪新日志（Ctrl+C 退出）。
 
 ## 建议工作流
 

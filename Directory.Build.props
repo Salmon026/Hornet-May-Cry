@@ -5,5 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <SilksongPath Condition="'$(SilksongPath)' == '' And Exists('C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong\')">C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong</SilksongPath>
   </PropertyGroup>
 </Project>

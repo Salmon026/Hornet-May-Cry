@@ -1,0 +1,20 @@
+1.0.0.0`tmod学习.dll
+1.0.0.0`t两倍念珠.dll
+1.0.6.0`t回到长椅.dll
+1.4.0.0`t游戏中随时改语言.dll
+1.0.2.0`t翻译前置Silksong.I18N.dll
+0.1.0.0`t蜘蛛形态扫荡攻击ScuttleAttacks.dll
+1.0.0.0`tBigfootmech-Silksong_Skip_Intro-0.1.0\skip_intro.dll
+0.2.0.0`tCustomNeedolin\CustomNeedolin.dll
+4.1.1.0`tCustomNeedolin\DanielSteginkUtils.dll
+1.0.12`tCustomNeedolin\WavLib.dll
+1.0.0.0`tInsects May Cry\Insect May Cry1.6.7.dll
+18.3.0.0`tmod配置管理器\ConfigurationManager.dll
+0.8.1.0`tNeedleforge-0.8.1\Needleforge.dll
+0.1.4.0`tQueenCrest\QueenCrest.dll
+1.0.0.0`tQueenCrest\SkliMother EvolvedHealthBar_V1.3.dll
+0.5.2.0`tshownyoung-CUEP-0.5.2\UEP.dll
+1.0.0.0`tCrestsEvolve\CrestsEvolve.dll
+1.4.0`tYukikaco-Cinematic_Unity_Explorer-1.3.5\CinematicUnityExplorer.BIE5.Mono.dll
+1.5.5`tYukikaco-Cinematic_Unity_Explorer-1.3.5\UniverseLib.Mono.dll
+1.0.0.0`t全能增强模组\GameAdjustments\Core.dll

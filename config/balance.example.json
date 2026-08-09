@@ -1,13 +1,29 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "notes": "本文件仅为人类可读数值表；运行时唯一数值源是 BepInEx ConfigFile（F1 配置菜单，节名 Hunter/SilkMother/Safety）。标注 [待实测] 的值为保守默认，待游戏内确认后修改。",
   "hunter": {
+    "enabled": true,
     "stackDurationSeconds": 10.0,
     "level2Threshold": 6,
     "level3Threshold": 12,
+    "level2CharmOffset": 1,
+    "level3CharmOffset": 2,
+    "rageMinStacks": 6,
     "superRageHitsPerBonus": 6,
-    "superRageFlatDamagePerBonus": 5
+    "superRageFlatDamagePerBonus": 5.0,
+    "superRageDurationSeconds": 10.0,
+    "dashAttackRangeMultiplier": 1.0,
+    "dashAttackPierce": true,
+    "dashInvulnerabilitySeconds": 0.1,
+    "diceCritChanceL1": 0.03,
+    "diceCritChanceL2": 0.05,
+    "diceCritChanceL3": 0.07,
+    "enhancedDiceCritBonusL1": 0.01,
+    "enhancedDiceCritBonusL2": 0.02,
+    "待实测": ["dashAttackRangeMultiplier", "dashAttackPierce", "dashInvulnerabilitySeconds", "enhancedDiceCritBonusL1", "enhancedDiceCritBonusL2"]
   },
   "silkMother": {
+    "enabled": true,
     "maxStage": 12,
     "stageCostSilk": 9,
     "silkPerMaskDamage": 3,

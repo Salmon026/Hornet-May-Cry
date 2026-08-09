@@ -2,27 +2,99 @@
   "methods": {
     "player.attack.resolved": {
       "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["REPLACE_WITH_LOCAL_TYPE"],
-      "methodCandidates": ["REPLACE_WITH_LOCAL_METHOD"],
-      "parameterTypeNames": [],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["NailHitEnemy"],
+      "parameterTypeNames": ["HealthManager", "HitInstance"],
       "returnTypeName": null,
-      "required": true
+      "required": false
     },
     "player.damage.before": {
       "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["REPLACE_WITH_LOCAL_TYPE"],
-      "methodCandidates": ["REPLACE_WITH_LOCAL_METHOD"],
-      "parameterTypeNames": [],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["TakeDamage"],
+      "parameterTypeNames": ["UnityEngine.GameObject", "GlobalEnums.CollisionSide", "System.Int32", "GlobalEnums.HazardType", "GlobalEnums.DamagePropertyFlags"],
       "returnTypeName": null,
-      "required": true
+      "required": false
+    },
+    "player.damage.after": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["TakeDamage"],
+      "parameterTypeNames": ["UnityEngine.GameObject", "GlobalEnums.CollisionSide", "System.Int32", "GlobalEnums.HazardType", "GlobalEnums.DamagePropertyFlags"],
+      "returnTypeName": null,
+      "required": false
     },
     "player.heal.request": {
       "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["REPLACE_WITH_LOCAL_TYPE"],
-      "methodCandidates": ["REPLACE_WITH_LOCAL_METHOD"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["AddHealth"],
+      "parameterTypeNames": ["System.Int32"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.heal.resolved": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["AddHealth"],
+      "parameterTypeNames": ["System.Int32"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.silk.get": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["AddSilk"],
+      "parameterTypeNames": ["System.Int32", "System.Boolean", "SilkSpool+SilkAddSource", "System.Boolean"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.silk.spend": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["TakeSilk"],
+      "parameterTypeNames": ["System.Int32", "SilkSpool+SilkTakeSource"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.crest.changed": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["ToolItemManager"],
+      "methodCandidates": ["SendEquippedChangedEvent"],
+      "parameterTypeNames": ["System.Boolean"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "enemy.killed": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HealthManager"],
+      "methodCandidates": ["SendDeathEvent"],
       "parameterTypeNames": [],
       "returnTypeName": null,
-      "required": true
+      "required": false
+    },
+    "player.bench.rested": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["RestBenchHelper"],
+      "methodCandidates": ["SetOnBench"],
+      "parameterTypeNames": ["System.Boolean"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.died": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["Die"],
+      "parameterTypeNames": ["System.Boolean", "System.Boolean"],
+      "returnTypeName": null,
+      "required": false
+    },
+    "scene.changed": {
+      "assemblyCandidates": ["Assembly-CSharp"],
+      "typeCandidates": ["HeroController"],
+      "methodCandidates": ["SceneInit"],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
     }
   },
   "assets": {

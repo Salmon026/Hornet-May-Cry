@@ -1,0 +1,62 @@
+using System;
+using BepInEx.Configuration;
+using BepInEx.Logging;
+using CrestsEvolve.Core.Balance;
+
+namespace CrestsEvolve.Features;
+
+/// <summary>
+/// 把 BepInEx ConfigFile（F1 配置菜单）按纹章分节绑定成纯数值 options。
+/// 配置非法时整体回退默认值并告警，避免带病数值进入玩法。
+/// </summary>
+public static class BalanceBinder
+{
+    public static BalanceOptions Bind(ConfigFile config, ManualLogSource log)
+    {
+        var options = new BalanceOptions(
+            BindHunter(config),
+            BindSilkMother(config),
+            BindSafety(config));
+
+        var errors = options.Validate();
+        if (errors.Count == 0) return options;
+
+        foreach (var error in errors) log.LogWarning($"Balance config invalid: {error}");
+        log.LogWarning("Falling back to balance defaults; fix values in F1 config and restart.");
+        return BalanceOptions.Defaults;
+    }
+
+    private static HunterBalanceOptions BindHunter(ConfigFile config) => new(
+        Enabled: config.Bind("Hunter", "Enabled", true, "Enable Hunter crest module (startup condition).").Value,
+        StackDurationSeconds: config.Bind("Hunter", "StackDurationSeconds", 10.0, "Combo stack duration in seconds (HUN-004).").Value,
+        Level2Threshold: config.Bind("Hunter", "Level2Threshold", 6, "Stacks required for level 2 (HUN-002).").Value,
+        Level3Threshold: config.Bind("Hunter", "Level3Threshold", 12, "Stacks required for level 3 (HUN-003).").Value,
+        Level2CharmOffset: config.Bind("Hunter", "Level2CharmOffset", 1, "Temporary charm level offset at level 2 (HUN-002).").Value,
+        Level3CharmOffset: config.Bind("Hunter", "Level3CharmOffset", 2, "Temporary charm level offset at level 3 (HUN-003).").Value,
+        RageMinStacks: config.Bind("Hunter", "RageMinStacks", 6, "Minimum stacks when entering rage (HUN-021).").Value,
+        SuperRageHitsPerBonus: config.Bind("Hunter", "SuperRageHitsPerBonus", 6, "Attacks per super-rage damage bonus (HUN-024).").Value,
+        SuperRageFlatDamagePerBonus: config.Bind("Hunter", "SuperRageFlatDamagePerBonus", 5.0, "Flat damage added per super-rage bonus (HUN-024).").Value,
+        SuperRageDurationSeconds: config.Bind("Hunter", "SuperRageDurationSeconds", 10.0, "Super rage duration in seconds (HUN-024).").Value,
+        DashAttackRangeMultiplier: config.Bind("Hunter", "DashAttackRangeMultiplier", 1.0, "Dash attack range multiplier [待实测] (HUN-005).").Value,
+        DashAttackPierce: config.Bind("Hunter", "DashAttackPierce", true, "Dash attack pierces enemies [待实测] (HUN-005).").Value,
+        DashInvulnerabilitySeconds: config.Bind("Hunter", "DashInvulnerabilitySeconds", 0.1, "Dash attack invulnerability seconds [待实测] (HUN-005).").Value,
+        DiceCritChanceL1: config.Bind("Hunter", "DiceCritChanceL1", 0.03, "Dice crit chance at level 1 (HUN-030).").Value,
+        DiceCritChanceL2: config.Bind("Hunter", "DiceCritChanceL2", 0.05, "Dice crit chance at level 2 (HUN-030).").Value,
+        DiceCritChanceL3: config.Bind("Hunter", "DiceCritChanceL3", 0.07, "Dice crit chance at level 3 (HUN-030).").Value,
+        EnhancedDiceCritBonusL1: config.Bind("Hunter", "EnhancedDiceCritBonusL1", 0.01, "Enhanced dice crit bonus at level 1 [待实测] (HUN-030).").Value,
+        EnhancedDiceCritBonusL2: config.Bind("Hunter", "EnhancedDiceCritBonusL2", 0.02, "Enhanced dice crit bonus at level 2 [待实测] (HUN-030).").Value);
+
+    private static SilkMotherBalanceOptions BindSilkMother(ConfigFile config) => new(
+        Enabled: config.Bind("SilkMother", "Enabled", true, "Enable Silk Mother crest module (startup condition).").Value,
+        MaxStage: config.Bind("SilkMother", "MaxStage", 12, "Maximum enhancement stage (MOT-006).").Value,
+        StageCostSilk: config.Bind("SilkMother", "StageCostSilk", 9, "Silk cost to enter/raise a stage (MOT-001/006).").Value,
+        SilkPerMaskDamage: config.Bind("SilkMother", "SilkPerMaskDamage", 3, "Silk consumed per mask of damage (MOT-002).").Value,
+        SilkCapWhileEnhanced: config.Bind("SilkMother", "SilkCapWhileEnhanced", 99, "Silk cap while enhanced (MOT-005).").Value,
+        MinimumSilkToEnter: config.Bind("SilkMother", "MinimumSilkToEnter", 9, "Minimum silk required to enter/keep enhancement (MOT-005).").Value);
+
+    private static SafetyOptions BindSafety(ConfigFile config) => new(
+        MaxCriticalChance: config.Bind("Safety", "MaxCriticalChance", 1.0, "Global critical chance clamp.").Value,
+        MaxDamageMultiplier: config.Bind("Safety", "MaxDamageMultiplier", 50.0, "Global damage multiplier clamp.").Value,
+        MaxAdditionalDamageDepth: config.Bind("Safety", "MaxAdditionalDamageDepth", 1, "Max additional-damage recursion depth.").Value,
+        MaxInvulnerabilityLeaseSeconds: config.Bind("Safety", "MaxInvulnerabilityLeaseSeconds", 10.0, "Max invulnerability lease duration.").Value);
+}
