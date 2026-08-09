@@ -1,0 +1,11 @@
+/artifacts/
+/Resources/
+/*.DotSettings.user
+.idea/
+.obsidian/
+bin/
+build/
+obj/
+tcli-build/
+SilksongPath.props
+!/SilksongPath.props
