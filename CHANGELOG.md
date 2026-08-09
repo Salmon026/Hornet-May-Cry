@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1-tool-data-xlsx - 2026-08-10
+
+- 新增蓝/黄工具对照表 `丝之歌工具进化.xlsx`（仓库根目录）：第1列序号/内部ID/本地化Key，第2列中英文名，第3列留空，第4列详细功能与数值；来源 hollowknight.wiki（Localisation CODEname/ZHname + Usefulness），内部 ID 沿用 ItemChanger 清单。
+- 更新 `丝之歌工具进化.xlsx`：第3列嵌入 36 张 hollowknight.wiki 工具图片；同步用户新增的 E/F（等级2/等级3功能）列格式（微软雅黑 Light 14、浅蓝/浅黄底、细边框、居中换行），内容留待填写。
+- `查证笔记.md` 新增第 6 节记录表格位置与来源；未改动 `src/` 代码。
+
 ## 0.1.0-architecture
 
 - 根据原始文档建立五个核心开发文件。
