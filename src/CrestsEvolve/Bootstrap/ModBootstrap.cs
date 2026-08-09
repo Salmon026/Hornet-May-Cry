@@ -57,6 +57,7 @@ public sealed class ModBootstrap : IDisposable
         var pipeline = new DamagePipeline();
         var random = new UnityRandom();
         var leaseService = new InvulnerabilityLeaseService(clock);
+        var shieldState = new SilkShieldStateService();
         var negotiation = new DamageNegotiationService();
         negotiation.Register(new InvulnerabilityNegotiator(
             "invulnerability",
@@ -66,7 +67,7 @@ public sealed class ModBootstrap : IDisposable
             "silk-shield",
             50,
             new SilkShieldPolicy(),
-            () => false, // MOT 模块接线后置为 true
+            () => shieldState.IsActive, // MOT 模块在未来填充阶段调用 SetActive
             () => game.CurrentSilk,
             () => (int)balance.SilkMother.SilkPerMaskDamage));
         var charmRegistry = new CharmEnhancementRegistry();
@@ -78,6 +79,7 @@ public sealed class ModBootstrap : IDisposable
         container.Register(pipeline);
         container.Register<IRandom>(random);
         container.Register(leaseService);
+        container.Register(shieldState);
         container.Register(negotiation);
         container.Register(charmRegistry);
         container.Register<ITemporaryCharmLevelProjection>(new InMemoryCharmLevelProjection());

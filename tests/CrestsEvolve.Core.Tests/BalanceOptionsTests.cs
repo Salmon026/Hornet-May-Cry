@@ -93,11 +93,48 @@ public sealed class BalanceOptionsTests
         var options = new BalanceOptions(
             HunterBalanceOptions.Defaults with { StackDurationSeconds = 0 },
             SilkMotherBalanceOptions.Defaults with { MaxStage = 0 },
-            SafetyOptions.Defaults);
+            SafetyOptions.Defaults,
+            HealthBalanceOptions.Defaults,
+            ToolBalanceOptions.Defaults);
 
         var errors = options.Validate();
 
         Assert.Contains(errors, e => e.Contains("StackDurationSeconds"));
         Assert.Contains(errors, e => e.Contains("MaxStage"));
+    }
+
+    [Fact]
+    public void Health_InvalidValues_Rejected()
+    {
+        Assert.Contains(
+            (HealthBalanceOptions.Defaults with { RedMarkedCap = 0 }).Validate(),
+            e => e.Contains("RedMarkedCap"));
+        Assert.Contains(
+            (HealthBalanceOptions.Defaults with { ShardConversionUnit = 0 }).Validate(),
+            e => e.Contains("ShardConversionUnit"));
+    }
+
+    [Fact]
+    public void Tools_InvalidValues_Rejected()
+    {
+        Assert.Contains(
+            (ToolBalanceOptions.Defaults with { MagazineCapacity = 0 }).Validate(),
+            e => e.Contains("MagazineCapacity"));
+    }
+
+    [Fact]
+    public void Root_AggregatesHealthAndToolsErrors()
+    {
+        var options = new BalanceOptions(
+            HunterBalanceOptions.Defaults,
+            SilkMotherBalanceOptions.Defaults,
+            SafetyOptions.Defaults,
+            HealthBalanceOptions.Defaults with { BlueMarkedCap = 0 },
+            ToolBalanceOptions.Defaults with { ToolReplenishTarget = -1 });
+
+        var errors = options.Validate();
+
+        Assert.Contains(errors, e => e.Contains("BlueMarkedCap"));
+        Assert.Contains(errors, e => e.Contains("ToolReplenishTarget"));
     }
 }

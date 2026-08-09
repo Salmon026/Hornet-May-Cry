@@ -16,7 +16,9 @@ public static class BalanceBinder
         var options = new BalanceOptions(
             BindHunter(config),
             BindSilkMother(config),
-            BindSafety(config));
+            BindSafety(config),
+            BindHealth(config),
+            BindTools(config));
 
         var errors = options.Validate();
         if (errors.Count == 0) return options;
@@ -59,4 +61,18 @@ public static class BalanceBinder
         MaxDamageMultiplier: config.Bind("Safety", "MaxDamageMultiplier", 50.0, "Global damage multiplier clamp.").Value,
         MaxAdditionalDamageDepth: config.Bind("Safety", "MaxAdditionalDamageDepth", 1, "Max additional-damage recursion depth.").Value,
         MaxInvulnerabilityLeaseSeconds: config.Bind("Safety", "MaxInvulnerabilityLeaseSeconds", 10.0, "Max invulnerability lease duration.").Value);
+
+    private static HealthBalanceOptions BindHealth(ConfigFile config) => new(
+        Enabled: config.Bind("Health", "Enabled", true, "Enable marked health systems (startup condition).").Value,
+        RedMarkedCap: config.Bind("Health", "RedMarkedCap", 9, "Beast red marked health cap (BEA-004).").Value,
+        GreenMarkedCap: config.Bind("Health", "GreenMarkedCap", 9, "Witch green marked health cap (WIT-005).").Value,
+        PurpleMarkedCap: config.Bind("Health", "PurpleMarkedCap", 8, "Architect purple marked health cap (ARC-049).").Value,
+        BlueMarkedCap: config.Bind("Health", "BlueMarkedCap", 99, "Blue health cap (WIT-025).").Value,
+        ShardRepairCapacity: config.Bind("Health", "ShardRepairCapacity", 9, "Fractured mask repair count cap (BEA-023).").Value,
+        ShardConversionUnit: config.Bind("Health", "ShardConversionUnit", 3, "Raw healing points per fractured mask repair (BEA-023).").Value);
+
+    private static ToolBalanceOptions BindTools(ConfigFile config) => new(
+        Enabled: config.Bind("Tools", "Enabled", true, "Enable virtual tool systems (startup condition).").Value,
+        MagazineCapacity: config.Bind("Tools", "MagazineCapacity", 80, "Architect magazine capacity (ARC-034).").Value,
+        ToolReplenishTarget: config.Bind("Tools", "ToolReplenishTarget", 1, "Virtual tool replenish target count.").Value);
 }

@@ -123,15 +123,69 @@ public sealed record SafetyOptions(
     }
 }
 
+public sealed record HealthBalanceOptions(
+    bool Enabled,
+    int RedMarkedCap,
+    int GreenMarkedCap,
+    int PurpleMarkedCap,
+    int BlueMarkedCap,
+    int ShardRepairCapacity,
+    int ShardConversionUnit)
+{
+    public static HealthBalanceOptions Defaults { get; } = new(
+        Enabled: true,
+        RedMarkedCap: 9,
+        GreenMarkedCap: 9,
+        PurpleMarkedCap: 8, // ARC-049 紫血上限
+        BlueMarkedCap: 99, // WIT-025 蓝血上限
+        ShardRepairCapacity: 9, // BEA-023 碎面甲恢复上限
+        ShardConversionUnit: 3); // 3 点治疗 = 1 次碎面甲恢复
+
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+        if (RedMarkedCap <= 0) errors.Add("Health.RedMarkedCap must be > 0");
+        if (GreenMarkedCap <= 0) errors.Add("Health.GreenMarkedCap must be > 0");
+        if (PurpleMarkedCap <= 0) errors.Add("Health.PurpleMarkedCap must be > 0");
+        if (BlueMarkedCap <= 0) errors.Add("Health.BlueMarkedCap must be > 0");
+        if (ShardRepairCapacity < 0) errors.Add("Health.ShardRepairCapacity must be >= 0");
+        if (ShardConversionUnit <= 0) errors.Add("Health.ShardConversionUnit must be > 0");
+        return errors;
+    }
+}
+
+public sealed record ToolBalanceOptions(
+    bool Enabled,
+    int MagazineCapacity,
+    int ToolReplenishTarget)
+{
+    public static ToolBalanceOptions Defaults { get; } = new(
+        Enabled: true,
+        MagazineCapacity: 80, // ARC-034 弹夹固定 80 发
+        ToolReplenishTarget: 1);
+
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+        if (MagazineCapacity <= 0) errors.Add("Tools.MagazineCapacity must be > 0");
+        if (ToolReplenishTarget < 0) errors.Add("Tools.ToolReplenishTarget must be >= 0");
+        return errors;
+    }
+}
+
 public sealed record BalanceOptions(
     HunterBalanceOptions Hunter,
     SilkMotherBalanceOptions SilkMother,
-    SafetyOptions Safety)
+    SafetyOptions Safety,
+    HealthBalanceOptions Health,
+    ToolBalanceOptions Tools)
 {
     public static BalanceOptions Defaults { get; } = new(
         HunterBalanceOptions.Defaults,
         SilkMotherBalanceOptions.Defaults,
-        SafetyOptions.Defaults);
+        SafetyOptions.Defaults,
+        HealthBalanceOptions.Defaults,
+        ToolBalanceOptions.Defaults);
 
     public IReadOnlyList<string> Validate()
     {
@@ -139,6 +193,8 @@ public sealed record BalanceOptions(
         errors.AddRange(Hunter.Validate());
         errors.AddRange(SilkMother.Validate());
         errors.AddRange(Safety.Validate());
+        errors.AddRange(Health.Validate());
+        errors.AddRange(Tools.Validate());
         return errors;
     }
 }

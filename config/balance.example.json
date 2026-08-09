@@ -35,5 +35,19 @@
     "maxDamageMultiplier": 50.0,
     "maxAdditionalDamageDepth": 1,
     "maxInvulnerabilityLeaseSeconds": 10.0
+  },
+  "health": {
+    "enabled": true,
+    "redMarkedCap": 9,
+    "greenMarkedCap": 9,
+    "purpleMarkedCap": 8,
+    "blueMarkedCap": 99,
+    "shardRepairCapacity": 9,
+    "shardConversionUnit": 3
+  },
+  "tools": {
+    "enabled": true,
+    "magazineCapacity": 80,
+    "toolReplenishTarget": 1
   }
 }

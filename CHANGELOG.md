@@ -97,3 +97,12 @@
   - 生命与工具：`MarkedHealthPool.ConsumeAll`（切换纹章转换用）；`Magazine` 弹夹念珠守恒事务（装填/消耗/卸载全额归还）。
   - UI/输入：`UiProjection` 增加护符临时等级/丝线护盾/亡怒剩余字段；`InputChordRouter` 增加 `上/下+治疗`、`蓄力+治疗` 组合键助手。
 - 本机验证：`dotnet test` 166 通过 / 0 失败（新增 58）；契约校验 PASSED（4 个既有警告）；构建 0 警告；已部署到游戏插件目录。
+
+## 0.12.0-horizontal-2 - 2026-08-09
+
+- M0：提交 0.11.0 及之前全部工作为干净基线（commit 72390f1）。
+- 生命资源系统：`Core/Health/MarkedHealthLedger`——红/绿/紫/蓝四池 + 碎面甲恢复计数（3 点=1 次，上限 9）；`TransferMarkedToBlue()`（切换纹章红/绿/紫转蓝血，BEA-014/WIT-014）、`ResetTransient()`；负数/上限/余数钳制。
+- 虚拟工具系统：`Core/Resources/VirtualToolInventory`——虚拟库存（不改原版 ToolItemManager）、`TryConsume/Add/Replenish`、`ToolShortage`/`ToolReplenishRequested` 事件；`VirtualToolService.TryUseVirtual`（虚拟库存 + 资源事务 + 动作失败/异常自动归还，库存守恒）。
+- 丝线承伤接线：`Core/Combat/SilkShieldStateService`——`SetActive(source)` 由未来 MOT 模块调用，`ModBootstrap` 把 `SilkShieldNegotiator.IsActive` 改为读取该服务（纯横向默认关闭，游戏内行为不变）。
+- Balance 中心补 `Health`/`Tools` 分节（标记血上限、碎面甲、弹夹容量、补给目标），走 `BalanceBinder` 校验。
+- 本机验证：`dotnet test` 200 通过 / 0 失败（新增 34）；契约校验 PASSED（4 个既有警告）；构建 0 警告；部署成功。
