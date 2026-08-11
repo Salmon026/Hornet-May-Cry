@@ -43,22 +43,37 @@ public static class WhiteUniversalSlotSync
             var targetData = playerData.ToolEquips.GetData(target.name);
             if (currentData.Slots == null || targetData.Slots == null) return;
 
+            var targetWhiteIndices = Enumerable.Range(0, target.Slots.Length)
+                .Where(i => target.Slots[i].Type == WhiteType.Value)
+                .ToArray();
             var changed = false;
-            foreach (var index in whiteIndices)
+
+            // 先清空目标白槽，避免旧存档/旧同步造成的同一工具重复占位。
+            foreach (var targetIndex in targetWhiteIndices)
             {
-                if (index >= target.Slots.Length
-                    || target.Slots[index].Type != WhiteType.Value
-                    || index >= targetData.Slots.Count
-                    || index >= currentData.Slots.Count)
+                if (targetIndex >= targetData.Slots.Count) continue;
+                var slot = targetData.Slots[targetIndex];
+                if (slot.EquippedTool != "")
                 {
-                    continue;
+                    slot.EquippedTool = "";
+                    targetData.Slots[targetIndex] = slot;
+                    changed = true;
                 }
-                var sourceTool = currentData.Slots[index].EquippedTool;
-                if (targetData.Slots[index].EquippedTool != sourceTool)
+            }
+
+            // 按“第几个白槽”对应复制，而不是按原始槽位索引，避免各纹章普通槽数量不同导致错位。
+            var copyCount = Math.Min(whiteIndices.Length, targetWhiteIndices.Length);
+            for (var k = 0; k < copyCount; k++)
+            {
+                var sourceIndex = whiteIndices[k];
+                var targetIndex = targetWhiteIndices[k];
+                if (sourceIndex >= currentData.Slots.Count || targetIndex >= targetData.Slots.Count) continue;
+                var sourceTool = currentData.Slots[sourceIndex].EquippedTool;
+                var slot = targetData.Slots[targetIndex];
+                if (slot.EquippedTool != sourceTool)
                 {
-                    var slot = targetData.Slots[index];
                     slot.EquippedTool = sourceTool;
-                    targetData.Slots[index] = slot;
+                    targetData.Slots[targetIndex] = slot;
                     changed = true;
                 }
             }
@@ -66,6 +81,8 @@ public static class WhiteUniversalSlotSync
             if (changed)
             {
                 playerData.ToolEquips.SetData(target.name, targetData);
+                ToolItemManager.RefreshEquippedState();
+                ToolItemManager.SendEquippedChangedEvent(true);
                 _log?.LogDebug($"[WhiteUniversalSlot] synced {whiteIndices.Length} white slots to '{target.name}'.");
             }
         }

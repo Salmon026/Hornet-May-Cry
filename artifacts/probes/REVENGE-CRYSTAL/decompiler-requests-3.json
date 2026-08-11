@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "method": "tools/call",
+    "name": "search_members",
+    "arguments": {
+      "query": "TakeDamage",
+      "declaringTypeFilter": "HeroController",
+      "limit": 50,
+      "contextAlias": "game"
+    }
+  },
+  {
+    "id": 2,
+    "method": "tools/call",
+    "name": "search_members",
+    "arguments": {
+      "query": "TakeHealth",
+      "declaringTypeFilter": "PlayerData",
+      "limit": 50,
+      "contextAlias": "game"
+    }
+  },
+  {
+    "id": 3,
+    "method": "tools/call",
+    "name": "search_members",
+    "arguments": {
+      "query": "StartRevengeWindow",
+      "limit": 50,
+      "contextAlias": "game"
+    }
+  }
+]

@@ -6,14 +6,17 @@ namespace CrestsEvolve.Core.Tests;
 public sealed class FracturedMaskStateTests
 {
     [Fact]
-    public void SetInitial_ClampsLevelToCharges()
+    public void SetInitial_AlwaysThree()
     {
         var state = new FracturedMaskState();
 
         state.SetInitial(1);
-        Assert.Equal(1, state.Charges);
+        Assert.Equal(3, state.Charges);
 
         state.SetInitial(3);
+        Assert.Equal(3, state.Charges);
+
+        state.SetInitial(6);
         Assert.Equal(3, state.Charges);
     }
 
@@ -21,31 +24,38 @@ public sealed class FracturedMaskStateTests
     public void Break_DecrementsAndRequestsRepair()
     {
         var state = new FracturedMaskState();
-        state.SetInitial(2);
+        state.SetInitial(1);
 
         Assert.True(state.OnBreak());
-        Assert.Equal(1, state.Charges);
+        Assert.Equal(2, state.Charges);
     }
 
     [Fact]
-    public void BreakAtZero_DoesNotRepair()
+    public void BreakAtOne_BreaksWithoutRepair()
     {
         var state = new FracturedMaskState();
         state.SetInitial(1);
 
         Assert.True(state.OnBreak());
+        Assert.True(state.OnBreak());
         Assert.False(state.OnBreak());
         Assert.Equal(0, state.Charges);
+        Assert.False(state.OnBreak());
     }
 
     [Fact]
     public void EnemyKilledInWhiteSlot_IncrementsAndCapsAtMax()
     {
         var state = new FracturedMaskState(max: 6);
-        state.SetInitial(6);
+        state.SetInitial(1);
 
+        for (var i = 0; i < 3; i++)
+        {
+            state.OnEnemyKilledInWhiteSlot();
+        }
+
+        Assert.Equal(6, state.Charges);
         state.OnEnemyKilledInWhiteSlot();
-
         Assert.Equal(6, state.Charges);
     }
 
@@ -53,7 +63,7 @@ public sealed class FracturedMaskStateTests
     public void Reset_ClearsCharges()
     {
         var state = new FracturedMaskState();
-        state.SetInitial(3);
+        state.SetInitial(1);
 
         state.Reset();
 

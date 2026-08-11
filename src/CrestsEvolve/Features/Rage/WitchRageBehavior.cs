@@ -35,7 +35,7 @@ public sealed class WitchRageBehavior : IRageBehavior
     public int AttacksPerBonus => 6;
 
     public RageHealDecision HandleHealRequest(RageContext context, RageHealRequest heal) =>
-        RageHealDecision.Consume; // WIT-025：回血 2:1 转为蓝血
+        RageHealDecision.Allow; // 2026-08-12 用户确认移除 2:1 蓝血转换，超级亡怒治疗恢复正常流程
 
     public RageDamageResponse OnPlayerDamaged(RageContext context, RageDamageEvent damage) =>
         RageDamageResponse.Keep;

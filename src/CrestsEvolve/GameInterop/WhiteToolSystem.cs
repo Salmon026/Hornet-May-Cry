@@ -18,6 +18,15 @@ public static class WhiteToolSystem
     public static ToolItemType? WhiteType { get; private set; }
     public static bool Installed { get; private set; }
 
+    /// <summary>工具面板 White 分类标题贴图（部署自 assets/19-240px-Runes_Reforged.png）。</summary>
+    private const string WhiteHeaderTexture = "19.png";
+
+    /// <summary>
+    /// 分类标题期望世界宽度（单位）；240px 贴图按此宽度反算 Sprite PPU（240 / 1.0 = 240）。
+    /// 克隆自原版 Blue 标题的 transform 缩放决定实际显示尺寸，数值待游戏内验证后调整。
+    /// </summary>
+    private const float WhiteHeaderWorldWidth = 1.0f;
+
     /// <summary>
     /// 查询工具是否佩戴在当前纹章的白色槽位中（白槽特殊功能唯一门控）。
     /// 找不到/未安装白槽时返回 false，调用方按“非白槽”降级。
@@ -49,10 +58,38 @@ public static class WhiteToolSystem
         return false;
     }
 
+    /// <summary>
+    /// 佩戴判定：优先走原版 <c>ToolItemManager.IsToolEquipped</c>，
+    /// 再兜底检查当前纹章白槽的 EquippedTool，避免自定义白色工具在 UI 可见但原版查询返回 false。
+    /// </summary>
+    public static bool IsEquippedAnywhere(string toolName)
+    {
+        if (string.IsNullOrEmpty(toolName)) return false;
+        try
+        {
+            if (ToolItemManager.IsToolEquipped(toolName)) return true;
+        }
+        catch (Exception ex)
+        {
+            UnityEngine.Debug.LogWarning($"[WhiteToolSystem] IsToolEquipped query failed for '{toolName}': {ex.Message}");
+        }
+        return IsEquippedInWhiteSlot(toolName);
+    }
+
     public static bool TryInstall(NeedleforgeAdapter adapter, ManualLogSource log)
     {
         if (Installed) return true;
         if (!adapter.TryAddWhiteToolColor(out var type)) return false;
+
+        var headerSprite = LoadIconSprite(log, WhiteHeaderTexture, targetWorldWidth: WhiteHeaderWorldWidth);
+        if (headerSprite != null)
+        {
+            adapter.TrySetWhiteToolHeader(headerSprite);
+        }
+        else
+        {
+            log.LogWarning("[WhiteToolSystem] white section header texture missing; keeping the cloned Blue header.");
+        }
 
         var ionia = LoadIconSprite(log, "Ionia.png", ppuOverride: 200f / 0.9f);
         if (ionia == null) return false;

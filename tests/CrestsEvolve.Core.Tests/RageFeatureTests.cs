@@ -90,7 +90,7 @@ public sealed class RageFeatureTests
         Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
 
         rage.Tick(5.0);
-        Assert.True(rage.Snapshot.RemainingSeconds <= 5.0 + 0.001);
+        Assert.Equal(HunterBalanceOptions.Defaults.SuperRageDurationSeconds, rage.Snapshot.RemainingSeconds);
 
         var consumed = events.InterceptHeal(new HealEvent(1, 0, "heal.test"));
 
@@ -135,7 +135,7 @@ public sealed class RageFeatureTests
     }
 
     [Fact]
-    public void ManualSuperRage_SetsMaxHealthToOne_AndRestoresOnExit()
+    public void ManualSuperRage_SetsMaxHealthToOne_AndPersistsUntilDeathOrToolUnequip()
     {
         var (events, game, rage) = Create(crestId: "hunter", health: 1, maxHealth: 5);
         events.Publish(new CrestChangedEvent("none", "hunter"));
@@ -151,9 +151,8 @@ public sealed class RageFeatureTests
         game.CurrentHealth = 5;
         rage.Tick(0);
 
-        Assert.Equal(RageMode.None, rage.CurrentMode);
-        Assert.Equal(5, game.MaxHealth);
-        Assert.Contains((int?)null, game.MaxHealthProjections);
+        Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
+        Assert.Equal(1, game.MaxHealth);
     }
 
     [Fact]
@@ -174,19 +173,17 @@ public sealed class RageFeatureTests
     }
 
     [Fact]
-    public void AutoSuperRage_OnlyOnMaxHealthChange()
+    public void SuperRage_PersistsAcrossTimerAndMaxHealthChanges()
     {
         var (_, game, rage) = Create(crestId: "none", health: 1, maxHealth: 1);
         Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
 
-        rage.Tick(10.1); // 到期退出并收敛回普通亡怒（自动重进被抑制）
-        Assert.Equal(RageMode.Rage, rage.CurrentMode);
-        rage.Tick(0);
-        Assert.Equal(RageMode.Rage, rage.CurrentMode);
+        rage.Tick(10.1); // 不再计时退出
+        Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
 
         game.MaxHealth = 3;
         rage.Tick(0);
-        Assert.Equal(RageMode.Rage, rage.CurrentMode);
+        Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
 
         game.MaxHealth = 1;
         rage.Tick(0);
@@ -194,7 +191,7 @@ public sealed class RageFeatureTests
     }
 
     [Fact]
-    public void BenchRested_ResetsToNone()
+    public void BenchRested_DoesNotResetSuperRage()
     {
         var (events, game, rage) = Create(crestId: "hunter", health: 1, maxHealth: 1);
         events.Publish(new CrestChangedEvent("none", "hunter"));
@@ -203,7 +200,7 @@ public sealed class RageFeatureTests
         game.CurrentHealth = 5;
         events.PublishBenchRested();
 
-        Assert.Equal(RageMode.None, rage.CurrentMode);
+        Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
     }
 
     [Fact]

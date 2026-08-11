@@ -15,17 +15,20 @@ public sealed class CrestPassiveIconDriver : IDisposable
     private readonly StatusIconLedger _ledger;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<(string Key, string Owner)>> _targets;
     private readonly Func<string> _currentCrestId;
+    private readonly Func<bool> _isPassiveToolEquipped;
 
     public CrestPassiveIconDriver(
         GameEventHub events,
         StatusIconLedger ledger,
         IReadOnlyDictionary<string, IReadOnlyList<(string Key, string Owner)>> targets,
-        Func<string> currentCrestId)
+        Func<string> currentCrestId,
+        Func<bool> isPassiveToolEquipped)
     {
         _events = events;
         _ledger = ledger;
         _targets = targets;
         _currentCrestId = currentCrestId;
+        _isPassiveToolEquipped = isPassiveToolEquipped ?? throw new ArgumentNullException(nameof(isPassiveToolEquipped));
     }
 
     public void Start(string currentCrestId)
@@ -49,16 +52,16 @@ public sealed class CrestPassiveIconDriver : IDisposable
 
     private void Apply(string crestId)
     {
-        if (!PassiveEffects.PassivesActive)
+        if (!_isPassiveToolEquipped())
         {
-        foreach (var pair in _targets)
-        {
-            foreach (var icon in pair.Value)
+            foreach (var pair in _targets)
             {
-                if (_ledger.IsRegistered(icon.Key))
-                    _ledger.SetVisible(icon.Key, icon.Owner, false);
+                foreach (var icon in pair.Value)
+                {
+                    if (_ledger.IsRegistered(icon.Key))
+                        _ledger.SetVisible(icon.Key, icon.Owner, false);
+                }
             }
-        }
             return;
         }
 

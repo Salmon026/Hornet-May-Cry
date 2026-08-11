@@ -8,14 +8,12 @@ namespace CrestsEvolve.Core.State;
 /// </summary>
 public sealed class ReserveBindState
 {
-    public int Level { get; private set; }
+    public const int Max = 6;
+    public const int Initial = 3;
+
     public int Charges { get; private set; }
 
-    public void SetInitial(int level)
-    {
-        Level = Math.Clamp(level, 1, 3);
-        Charges = Level;
-    }
+    public void SetInitial(int level) => Charges = Initial;
 
     public bool OnFreeBindUsed()
     {
@@ -25,7 +23,7 @@ public sealed class ReserveBindState
     }
 
     public void OnEnemyKilledInWhiteSlot() =>
-        Charges = Math.Min(Level, Charges + 1);
+        Charges = Math.Min(Max, Charges + 1);
 
     public void Reset() => Charges = 0;
 }

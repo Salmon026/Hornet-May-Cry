@@ -72,7 +72,7 @@ public sealed class GameEventHub
 }
 
 public sealed record PlayerDamageEvent(int MaskDamage, string SourceTag, bool Cancelled = false);
-public sealed record HealEvent(int Requested, int Applied, string SourceTag);
+public sealed record HealEvent(int Requested, int Applied, string SourceTag, int MissingWhiteHealth = 0);
 public sealed record ResourceEvent(int Previous, int Current, int Delta, string Reason);
 public sealed record CrestChangedEvent(string Previous, string Current);
 public sealed record EnemyKilledEvent(int EnemyInstanceId, string EnemyName);

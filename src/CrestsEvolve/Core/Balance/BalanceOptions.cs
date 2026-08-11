@@ -187,7 +187,6 @@ public sealed record RageBalanceOptions(
     double WandererSuperRageCritPerBonus,
     double ReaperExplosionDamageMultiplier,
     double ReaperExplosionRadius,
-    int BeastSuperRageRepairCap,
     int WitchDashSilkPerHit,
     double WitchSuperRageBindDamageMultiplier,
     double WitchSuperRageBindRangeMultiplier,
@@ -209,7 +208,6 @@ public sealed record RageBalanceOptions(
         WandererSuperRageCritPerBonus: 0.02, // WAN-021：超级亡怒每 6 次命中 +2% 暴击率
         ReaperExplosionDamageMultiplier: 1.0, // REA-024：暴击燃爆伤害 = 该次暴击最终伤害 × 倍率 [待实测]
         ReaperExplosionRadius: 3.0, // REA-024：暴击燃爆半径 [待实测，对齐建筑师电刑默认]
-        BeastSuperRageRepairCap: 6, // BEA-023（xlsx）：碎面甲修复次数上限 6
         WitchDashSilkPerHit: 1, // WIT-024（xlsx）：超级亡怒冲刺每命中恢复 1 丝 [待实测]
         WitchSuperRageBindDamageMultiplier: 2.0, // WIT-025（xlsx）：超级亡怒缚丝回血技能伤害 ×2 [待实测]
         WitchSuperRageBindRangeMultiplier: 2.0, // WIT-025（xlsx）：超级亡怒缚丝回血技能范围 ×2 [待实测]
@@ -234,7 +232,6 @@ public sealed record RageBalanceOptions(
             errors.Add("Rage.WandererSuperRageCritPerBonus must be in [0,1]");
         if (ReaperExplosionDamageMultiplier <= 0) errors.Add("Rage.ReaperExplosionDamageMultiplier must be > 0");
         if (ReaperExplosionRadius <= 0) errors.Add("Rage.ReaperExplosionRadius must be > 0");
-        if (BeastSuperRageRepairCap <= 0) errors.Add("Rage.BeastSuperRageRepairCap must be > 0");
         if (WitchDashSilkPerHit <= 0) errors.Add("Rage.WitchDashSilkPerHit must be > 0");
         if (WitchSuperRageBindDamageMultiplier <= 0) errors.Add("Rage.WitchSuperRageBindDamageMultiplier must be > 0");
         if (WitchSuperRageBindRangeMultiplier <= 0) errors.Add("Rage.WitchSuperRageBindRangeMultiplier must be > 0");

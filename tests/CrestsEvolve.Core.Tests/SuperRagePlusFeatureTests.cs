@@ -40,7 +40,7 @@ public sealed class SuperRagePlusFeatureTests
     }
 
     [Fact]
-    public void Beast_ManualRequest_IgnoredWithoutFracturedMask()
+    public void Beast_ManualRequest_EntersWithoutFracturedMask()
     {
         var (events, _, rage) = Create("warrior", 1, 5, fractured: false);
         events.PublishAfter(new PlayerDamageEvent(1, "hazard.spikes"));
@@ -49,7 +49,7 @@ public sealed class SuperRagePlusFeatureTests
         rage.SetManualSuperRageRequested(true);
         rage.Tick(0);
 
-        Assert.Equal(RageMode.Rage, rage.CurrentMode);
+        Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
     }
 
     [Fact]
@@ -66,13 +66,13 @@ public sealed class SuperRagePlusFeatureTests
     }
 
     [Fact]
-    public void Witch_SuperRage_ConsumesHeals()
+    public void Witch_SuperRage_AllowsHeals()
     {
         var (events, _, rage) = Create("witch", 1, 1);
         events.PublishAfter(new PlayerDamageEvent(1, "hazard.spikes"));
         Assert.Equal(RageMode.SuperRage, rage.CurrentMode);
 
-        Assert.True(events.InterceptHeal(new HealEvent(1, 0, "heal.addhealth")));
+        Assert.False(events.InterceptHeal(new HealEvent(1, 0, "heal.addhealth")));
     }
 
     [Fact]

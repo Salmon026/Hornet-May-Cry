@@ -129,8 +129,7 @@ public sealed class ReserveBindHudDriver : IDisposable
     {
         var key = StatusIconDefaults.ToolKey(ToolName);
         var equipped = SafeEquipped();
-        var level = Math.Max(1, _state.Level);
-        _ledger.SetMax(key, IconOwner, level);
+        _ledger.SetMax(key, IconOwner, ReserveBindState.Max);
         _ledger.SetVisible(key, IconOwner, equipped);
         _ledger.Set(key, IconOwner, equipped ? _state.Charges : 0);
         _ledger.SetColorOverride(key, IconOwner, null);

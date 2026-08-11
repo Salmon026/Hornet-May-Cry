@@ -190,9 +190,6 @@ public sealed class BalanceOptionsTests
             (RageBalanceOptions.Defaults with { ReaperExplosionRadius = 0 }).Validate(),
             e => e.Contains("ReaperExplosionRadius"));
         Assert.Contains(
-            (RageBalanceOptions.Defaults with { BeastSuperRageRepairCap = 0 }).Validate(),
-            e => e.Contains("BeastSuperRageRepairCap"));
-        Assert.Contains(
             (RageBalanceOptions.Defaults with { WitchDashSilkPerHit = 0 }).Validate(),
             e => e.Contains("WitchDashSilkPerHit"));
         Assert.Contains(

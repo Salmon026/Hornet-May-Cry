@@ -7,7 +7,8 @@ using CrestsEvolve.Features.Rage;
 namespace CrestsEvolve.Features.StatusIcons;
 
 /// <summary>
-/// 亡怒图标驱动：消费 RageFeature 的 RageSnapshot，亡怒/超级亡怒时图标 1/1，其余 0/1。
+/// 亡怒图标驱动：消费 RageFeature 的 RageSnapshot；
+/// 普通亡怒（1 滴血生效）显示 0/1，超级亡怒/亡怒plus 显示 1/1，未进入亡怒隐藏。
 /// </summary>
 public sealed class RageStatusDriver : IDisposable
 {
@@ -38,8 +39,13 @@ public sealed class RageStatusDriver : IDisposable
         _started = false;
         _rage.Changed -= OnChanged;
         _ledger.Set(IconKey, IconOwner, 0);
+        _ledger.SetVisible(IconKey, IconOwner, false);
     }
 
-    private void OnChanged(RageSnapshot snapshot) =>
-        _ledger.Set(IconKey, IconOwner, snapshot.Mode == RageMode.None ? 0 : 1);
+    private void OnChanged(RageSnapshot snapshot)
+    {
+        var active = snapshot.Mode != RageMode.None;
+        _ledger.SetVisible(IconKey, IconOwner, active);
+        _ledger.Set(IconKey, IconOwner, snapshot.Mode == RageMode.SuperRage ? 1 : 0);
+    }
 }

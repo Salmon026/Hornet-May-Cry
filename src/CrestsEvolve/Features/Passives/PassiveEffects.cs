@@ -62,7 +62,9 @@ public sealed class PassiveEffects : IDisposable
         Action<int> addSilk,
         Func<int, bool> trySpendSilk,
         Func<int> currentSilk,
-        Action<int> setTemporaryCharmOffset)
+        Action<int> setTemporaryCharmOffset,
+        Action<float>? addReaperDuration = null,
+        Action? clearReaperDuration = null)
     {
         _enabled = options.Enabled;
         _log = log;
@@ -84,13 +86,15 @@ public sealed class PassiveEffects : IDisposable
             options.Reaper, log, events, ledger, clock, reaperOptions,
             isReaperModeActive, reaperSecondsLeft, currentCrestId,
             spawnSubBladeExplosion, applyFireVisual,
-            new PassiveGate("reaper", PassiveCrestIds.Reaper, options.Reaper));
+            new PassiveGate("reaper", PassiveCrestIds.Reaper, options.Reaper),
+            addReaperDuration,
+            clearReaperDuration);
         _effects.Add(Reaper);
         Beast = new BeastPassive(
             options.Beast, log, events, ledger, clock, beastRemainingSeconds,
             addBeastDuration, beastPredatorChargeHit,
             new PassiveGate("beast", PassiveCrestIds.Beast, options.Beast),
-            iconOptions.GetIcon("beast.enhancement").Max,
+            99,
             iconOptions.GetIcon("beast.predator").Max);
         _effects.Add(Beast);
         Witch = new WitchPassive(

@@ -8,6 +8,8 @@ namespace CrestsEvolve.Core.State;
 /// </summary>
 public sealed class FracturedMaskState
 {
+    public const int Initial = 3;
+
     private readonly int _max;
 
     public FracturedMaskState(int max = 6)
@@ -20,11 +22,15 @@ public sealed class FracturedMaskState
     public int Max => _max;
 
     public void SetInitial(int level) =>
-        Charges = Math.Clamp(level, 0, _max);
+        Charges = Math.Min(Initial, _max);
 
     public bool OnBreak()
     {
-        if (Charges <= 0) return false;
+        if (Charges <= 1)
+        {
+            Charges = 0;
+            return false;
+        }
         Charges--;
         return true;
     }

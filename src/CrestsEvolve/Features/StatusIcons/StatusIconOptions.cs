@@ -59,16 +59,15 @@ public static class StatusIconDefaults
         new IconDefault("hunter.conqueror", "hunter", 12, YellowColor, Texture: "1.png"),
         new IconDefault("architect.charge", "architect-electrocute", 3, RedColor, Texture: "2.png"),
         new IconDefault("wanderer.combo", "wanderer", 6, YellowColor, Texture: "3.png"),
-        new IconDefault("beast.enhancement", "beast", 10, RedColor, Texture: "4.png"),
+        new IconDefault("beast.enhancement", "beast", 24, RedColor, Texture: "4.png"),
         new IconDefault("beast.predator", "beast-predator", 10, RedColor, Texture: "16.png"),
         new IconDefault("witch.cycle", "witch", 4, GreenColor, Texture: "5.png"),
         new IconDefault("witch.swift", "witch-swift", 10, YellowColor, Texture: "10.png"),
         new IconDefault("architect.cycle", "architect", 10, BlueColor, Texture: "6.png"),
         new IconDefault("shaman.cycle", "shaman", 10, BlueColor, Texture: "7.png"),
         new IconDefault("shaman.phase", "shaman-phase", 8, BlueColor, Texture: "17.png"),
-        new IconDefault("reaper.strong", "reaper-strong", 16, YellowColor, Texture: "9.png"),
+        new IconDefault("reaper.strong", "reaper-strong", 24, YellowColor, Texture: "9.png"),
         new IconDefault("reaper.subblade", "reaper-subblade", 3, RedColor, Texture: "11.png"),
-        new IconDefault("reaper.fireblade", "reaper-fireblade", 3, RedColor, Texture: "game:tool:Flintslate"),
         new IconDefault("rage.fury", "rage", 1, RedColor, Texture: "placeholder"),
         new IconDefault("hunter.super-rage", "rage-plus", 10, "#FFFFFF", Texture: "placeholder"),
         new IconDefault("wanderer.super-rage", "rage-plus", 10, "#FFFFFF", Texture: "placeholder"),
@@ -96,7 +95,7 @@ public static class StatusIconDefaults
         foreach (var def in All)
         {
             var texture = def.Texture ?? "placeholder";
-            var enabled = def.Key != "rage.fury";
+            var enabled = true;
             result[def.Key] = new StatusIconEntryOptions(enabled, def.Max, def.ColorHex, texture, def.IconColorHex);
         }
         foreach (var tool in ToolIcons)

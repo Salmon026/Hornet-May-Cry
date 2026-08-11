@@ -24,6 +24,7 @@ using CrestsEvolve.Features.Passives;
 using CrestsEvolve.Features.Rage;
 using CrestsEvolve.Features.StatusIcons;
 using CrestsEvolve.Features.Tools;
+using CrestsEvolve.Features.Tools.Blue;
 using CrestsEvolve.GameInterop;
 using CrestsEvolve.GameInterop.Binding;
 using CrestsEvolve.GameInterop.Input;
@@ -32,6 +33,7 @@ using CrestsEvolve.UI;
 using GlobalEnums;
 using GlobalSettings;
 using HutongGames.PlayMaker;
+using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 
 namespace CrestsEvolve.Bootstrap;
@@ -51,11 +53,13 @@ public sealed class ModBootstrap : IDisposable
     private MarkedHealthFeature? _markedFeature;
     private MethodBase? _blueHealthMarkActiveMethod;
     private MethodBase? _blueHealthCheckPoisonMethod;
+    private MethodBase? _setPoisonTintOverrideMethod;
     private MethodBase? _getConstantsValueOnEnterMethod;
     private MethodBase? _addBlueHealthQueuedMethod;
     private MethodBase? _queueLifeBloodStateQuickMethod;
     private MethodBase? _enterLifebloodStateQuickMethod;
     private MethodBase? _hitMaxBlueHealthMethod;
+    private MethodBase? _trySetCorrectFacingMethod;
     private StatusIconLedger? _statusLedger;
     private StatusIconProjector? _statusProjector;
     private StatusIconFeature? _statusIcons;
@@ -75,8 +79,19 @@ public sealed class ModBootstrap : IDisposable
     private MethodBase? _nailParryMethod;
     private MethodBase? _slotTypeGetter;
     private MethodBase? _crestHasSlotMethod;
+    private MethodBase? _startSelectionMethod;
+    private MethodBase? _endSelectionMethod;
+    private MethodBase? _slotSetEquippedMethod;
+    private MethodBase? _placeToolMethod;
+    private MethodBase? _isSlotInvalidMethod;
+    private MethodBase? _refreshToolsMethod;
+    private MethodBase? _toolUpdateEquippedDisplayMethod;
+    private MethodBase? _inventorySetCurrentCrestMethod;
+    private MethodBase? _inventoryGetEquippedForSlotsMethod;
     private MethodBase? _setEquippedCrestMethod;
     private MethodBase? _takeDamageMethod;
+    private RevengeCrystalSpawner? _revengeCrystalSpawner;
+    private RevengeCrystalWhiteSlotDriver? _revengeWhiteDriver;
     private MethodBase? _downspikeStartMethod;
     private MethodBase? _playMakerStartMethod;
     private MethodBase? _languageGetMethod;
@@ -97,8 +112,6 @@ public sealed class ModBootstrap : IDisposable
     private BeastRageDriver? _beastRageDriver;
     private FracturedMaskHudDriver? _fracturedMask;
     private ReserveBindHudDriver? _reserveBind;
-    private RagePlusHudDriver? _ragePlusHud;
-    private SuperRageHealConversionDriver? _superRageHealConversion;
     private MethodBase? _playerTakeHealthMethod;
     private MethodBase? _reserveBindSetter;
     private MethodBase? _bindCompletedMethod;
@@ -120,6 +133,20 @@ public sealed class ModBootstrap : IDisposable
             "StatusIconSnapshotLogging",
             false,
             "Log full status-icon snapshots on every revision (heavy; keep false).");
+        var toolEquipsDiagnostics = _config.Bind(
+            "Debug",
+            "ToolEquipsDiagnostics",
+            false,
+            "Log per-crest ToolEquips snapshots around quick switching and inventory crest selection (diagnostic; keep false).");
+        ToolEquipsDiagnostics.Enabled = toolEquipsDiagnostics.Value;
+        if (traceEvents.Value || toolEquipsDiagnostics.Value || statusIconSnapshotLogging.Value)
+        {
+            _log.LogInfo(
+                $"[DebugFlags] enabled: TraceEvents={traceEvents.Value}, " +
+                $"ToolEquipsDiagnostics={toolEquipsDiagnostics.Value}, " +
+                $"StatusIconSnapshotLogging={statusIconSnapshotLogging.Value} " +
+                "(may cause frame drops; turn off for normal play).");
+        }
         if (!enabled.Value)
         {
             _log.LogInfo("CrestsEvolve is disabled by configuration.");
@@ -148,7 +175,7 @@ public sealed class ModBootstrap : IDisposable
         var toolOptions = ToolEffectsBinder.Bind(_config, _log);
         var beastState = new BeastStateAccessor(_log);
         var spiritFlame = new SpiritFlameSpawner(_log);
-        Action<float> addBeastDuration = seconds => beastState.AddRageTime(seconds, max: 10f);
+        Action<float> addBeastDuration = seconds => beastState.AddRageTime(seconds, max: 99f);
         Action<double>? beastPredatorHit = null;
         Action<double> beastPredatorHitProxy = damage => beastPredatorHit?.Invoke(damage);
         Func<string, HealSourceKind>? witchClassify = null;
@@ -185,7 +212,7 @@ public sealed class ModBootstrap : IDisposable
         {
             try
             {
-                return ToolItemManager.IsToolEquipped("Ionia");
+                return WhiteToolSystem.IsEquippedAnywhere("Ionia");
             }
             catch
             {
@@ -207,7 +234,7 @@ public sealed class ModBootstrap : IDisposable
         {
             try
             {
-                return ToolItemManager.IsToolEquipped(passiveOptions.PassiveToolName);
+                return WhiteToolSystem.IsEquippedAnywhere(passiveOptions.PassiveToolName);
             }
             catch (Exception ex)
             {
@@ -225,7 +252,7 @@ public sealed class ModBootstrap : IDisposable
         {
             try
             {
-                return ToolItemManager.IsToolEquipped(rageToolOptions.ToolName);
+                return WhiteToolSystem.IsEquippedAnywhere(rageToolOptions.ToolName);
             }
             catch (Exception ex)
             {
@@ -262,7 +289,9 @@ public sealed class ModBootstrap : IDisposable
             amount => game.AddSilk(amount, "witch.bind-refund"),
             amount => game.TrySpendSilk(amount, "MOT-stage-up"),
             () => game.CurrentSilk,
-            offset => game.SetTemporaryCharmLevelOffset(offset, "MOT-004"));
+            offset => game.SetTemporaryCharmLevelOffset(offset, "MOT-004"),
+            reaperState.AddReaperModeDuration,
+            reaperState.ResetExtraDuration);
         ReaperPassiveBridge.IsDropRateOverrideActive = () => passives.Reaper?.Strong?.IsDropRateOverrideActive ?? false;
         ReaperPassiveBridge.SubBladeChargedAttacksRemaining = () => passives.Reaper?.SubBlade?.ChargedAttacksRemaining ?? 0;
         ReaperPassiveBridge.IsAutoCollectEnabled = () =>
@@ -318,16 +347,13 @@ public sealed class ModBootstrap : IDisposable
             () => HeroController.instance?.playerData?.healthBlue ?? 0,
             () => GameManager.instance?.QueuedBlueHealth ?? 0,
             () => game.CurrentCrestId,
-            () => _rage != null &&
-                  _rage.CurrentMode == RageMode.SuperRage &&
-                  string.Equals(game.CurrentCrestId, "Witch", StringComparison.OrdinalIgnoreCase),
             amount =>
             {
                 game.SetBlueHealth(amount, "marked-health");
                 // 直接写 healthBlue 后立即让原版 HUD 重建面罩，保证“计算值 = 显示值”。
                 game.RefreshBlueHealthHud(null, "marked-health");
-            },
-            balance.Rage.BeastSuperRageRepairCap);
+            });
+        markedHealth.Diagnostic = message => _log.LogInfo($"[MarkedHealth][probe] {message}");
         var markedBridge = new MarkedHealthBridge(_log, resolver, balance.Health);
         var markedFeature = new MarkedHealthFeature(
             _log,
@@ -339,6 +365,7 @@ public sealed class ModBootstrap : IDisposable
             () => markedBridge.IsBeastEnhancementActive());
         BlueHealthTintBridge.Configure(_log);
         BlueHealthTintBridge.CurrentCrestId = () => game.CurrentCrestId;
+        BlueHealthHudRebuildDriver.Configure(_log);
         _markedHealth = markedHealth;
         _markedBridge = markedBridge;
         _markedFeature = markedFeature;
@@ -397,7 +424,6 @@ public sealed class ModBootstrap : IDisposable
                 passives.Hunter != null && passives.Hunter.Combo.LayerCount >= balance.Hunter.Level2Threshold,
             isRageToolEquipped: () => RageToolBridge.IsActive());
         _rage = rage;
-        rage.Changed += OnRageChangedForMarkedHealth;
 
         var hunterState = new HunterStateAccessor(_log);
         _hunterState = hunterState;
@@ -497,33 +523,15 @@ public sealed class ModBootstrap : IDisposable
 
         statusIcons = new StatusIconFeature(
             _log, events, game, statusLedger, statusOptions, passives,
-            name => ToolItemManager.IsToolEquipped(name),
+            WhiteToolSystem.IsEquippedAnywhere,
+            isPassiveToolEquipped,
+            name => WhiteToolSystem.IsEquippedInWhiteSlot(name),
             toolLevels, toolExclusive, rage);
         if (StatusIconFeature.ShouldStart(statusOptions))
         {
             rage.Start();
             hunterToolLevelProjection.Start();
             statusIcons.Start(game.CurrentCrestId);
-            var ragePlusHud = new RagePlusHudDriver(
-                rage,
-                statusLedger,
-                () => PlayerData.instance?.nailDamage ?? 0,
-                () =>
-                {
-                    var hc = HeroController.instance;
-                    return hc != null ? Gameplay.WandererCritChance * hc.GetLuckModifier() : 0.0;
-                },
-                balance.Hunter.SuperRageFlatDamagePerBonus,
-                balance.Rage.WandererSuperRageCritPerBonus);
-            ragePlusHud.Start();
-            _ragePlusHud = ragePlusHud;
-            var superRageHealConversion = new SuperRageHealConversionDriver(
-                _log,
-                events,
-                markedHealth,
-                rage);
-            superRageHealConversion.Start();
-            _superRageHealConversion = superRageHealConversion;
         }
         else
         {
@@ -646,6 +654,145 @@ public sealed class ModBootstrap : IDisposable
                 _log.LogWarning("[WhiteSlotFilter] InventoryItemToolManager.CrestHasSlot not found; tool-list hint disabled.");
             }
 
+            _startSelectionMethod = AccessTools.Method(
+                typeof(InventoryItemToolManager),
+                "StartSelection",
+                new[] { typeof(InventoryToolCrestSlot) });
+            if (_startSelectionMethod != null)
+            {
+                _harmony.Patch(
+                    _startSelectionMethod,
+                    prefix: new HarmonyMethod(typeof(WhiteSlotToolFilterPatch), nameof(WhiteSlotToolFilterPatch.StartSelectionPrefix)));
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryItemToolManager.StartSelection not found; white-slot tool selection disabled.");
+            }
+
+            _endSelectionMethod = AccessTools.Method(
+                typeof(InventoryItemToolManager),
+                "EndSelection",
+                new[] { typeof(InventoryItemTool) });
+            if (_endSelectionMethod != null)
+            {
+                _harmony.Patch(
+                    _endSelectionMethod,
+                    prefix: new HarmonyMethod(typeof(WhiteSlotToolFilterPatch), nameof(WhiteSlotToolFilterPatch.EndSelectionPrefix)));
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryItemToolManager.EndSelection not found; white-slot tool confirm disabled.");
+            }
+
+            _slotSetEquippedMethod = AccessTools.Method(
+                typeof(InventoryToolCrestSlot),
+                "SetEquipped",
+                new[] { typeof(ToolItem), typeof(bool), typeof(bool) });
+            if (_slotSetEquippedMethod != null)
+            {
+                _harmony.Patch(
+                    _slotSetEquippedMethod,
+                    postfix: new HarmonyMethod(typeof(WhiteSlotToolFilterPatch), nameof(WhiteSlotToolFilterPatch.SetEquippedPostfix)));
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryToolCrestSlot.SetEquipped not found; white-slot cache refresh disabled.");
+            }
+
+            _placeToolMethod = AccessTools.Method(
+                typeof(InventoryItemToolManager),
+                "PlaceTool",
+                new[] { typeof(InventoryToolCrestSlot), typeof(bool) });
+            if (_placeToolMethod != null)
+            {
+                var placePrefix = new HarmonyMethod(
+                    typeof(WhiteSlotToolFilterPatch),
+                    nameof(WhiteSlotToolFilterPatch.PlaceToolPrefix))
+                {
+                    priority = HarmonyLib.Priority.First,
+                };
+                _harmony.Patch(_placeToolMethod, prefix: placePrefix);
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryItemToolManager.PlaceTool not found; white-tool slot restriction disabled.");
+            }
+
+            _isSlotInvalidMethod = AccessTools.Method(
+                typeof(InventoryToolCrestSlot),
+                "IsSlotInvalid",
+                new[] { typeof(ToolItemType), typeof(InventoryToolCrestSlot) });
+            if (_isSlotInvalidMethod != null)
+            {
+                _harmony.Patch(
+                    _isSlotInvalidMethod,
+                    postfix: new HarmonyMethod(typeof(WhiteSlotToolFilterPatch), nameof(WhiteSlotToolFilterPatch.IsSlotInvalidPostfix)));
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryToolCrestSlot.IsSlotInvalid not found; white-slot navigation disabled.");
+            }
+
+            _refreshToolsMethod = AccessTools.Method(
+                typeof(InventoryItemToolManager),
+                "RefreshTools",
+                new[] { typeof(bool), typeof(bool) });
+            if (_refreshToolsMethod != null)
+            {
+                _harmony.Patch(
+                    _refreshToolsMethod,
+                    postfix: new HarmonyMethod(typeof(WhiteSlotToolFilterPatch), nameof(WhiteSlotToolFilterPatch.RefreshToolsPostfix)));
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryItemToolManager.RefreshTools(bool,bool) not found; white-slot list highlighting disabled.");
+            }
+
+            _toolUpdateEquippedDisplayMethod = AccessTools.Method(
+                typeof(InventoryItemTool),
+                "UpdateEquippedDisplay",
+                new[] { typeof(bool) });
+            if (_toolUpdateEquippedDisplayMethod != null)
+            {
+                _harmony.Patch(
+                    _toolUpdateEquippedDisplayMethod,
+                    postfix: new HarmonyMethod(typeof(WhiteSlotToolFilterPatch), nameof(WhiteSlotToolFilterPatch.UpdateEquippedDisplayPostfix)));
+            }
+            else
+            {
+                _log.LogWarning("[WhiteSlotFilter] InventoryItemTool.UpdateEquippedDisplay(bool) not found; white-slot tool highlighting disabled.");
+            }
+
+            ToolEquipsDiagnosticsPatches.Configure(_log);
+            _inventorySetCurrentCrestMethod = AccessTools.Method(
+                typeof(InventoryToolCrestList),
+                "SetCurrentCrest",
+                new[] { typeof(InventoryToolCrest), typeof(bool), typeof(bool) });
+            if (_inventorySetCurrentCrestMethod != null)
+            {
+                _harmony.Patch(
+                    _inventorySetCurrentCrestMethod,
+                    postfix: new HarmonyMethod(typeof(ToolEquipsDiagnosticsPatches), nameof(ToolEquipsDiagnosticsPatches.SetCurrentCrestPostfix)));
+            }
+            else
+            {
+                _log.LogWarning("[ToolEquipsDiagnostics] InventoryToolCrestList.SetCurrentCrest not found; inventory-switch diagnostics disabled.");
+            }
+
+            _inventoryGetEquippedForSlotsMethod = AccessTools.Method(
+                typeof(InventoryToolCrest),
+                "GetEquippedForSlots");
+            if (_inventoryGetEquippedForSlotsMethod != null)
+            {
+                _harmony.Patch(
+                    _inventoryGetEquippedForSlotsMethod,
+                    postfix: new HarmonyMethod(typeof(ToolEquipsDiagnosticsPatches), nameof(ToolEquipsDiagnosticsPatches.GetEquippedForSlotsPostfix)));
+            }
+            else
+            {
+                _log.LogWarning("[ToolEquipsDiagnostics] InventoryToolCrest.GetEquippedForSlots not found; inventory-load diagnostics disabled.");
+            }
+
             _setEquippedCrestMethod = AccessTools.Method(
                 typeof(ToolItemManager),
                 "SetEquippedCrest",
@@ -717,13 +864,7 @@ public sealed class ModBootstrap : IDisposable
                 _log, events, statusLedger, fracturedMaskOptions,
                 () => ToolItemManager.IsToolEquipped(FracturedMaskHudDriver.ToolName),
                 toolLevels,
-                () => WhiteToolSystem.IsEquippedInWhiteSlot(FracturedMaskHudDriver.ToolName),
-                () =>
-                    _rage != null &&
-                    _rage.CurrentMode == RageMode.SuperRage &&
-                    string.Equals(_rage.Snapshot.BehaviorCrestId, "warrior", StringComparison.OrdinalIgnoreCase),
-                () => markedHealth.Snapshot.ShardRepairCount,
-                () => markedHealth.TryConsumeBeastSuperRageRepair());
+                () => WhiteToolSystem.IsEquippedInWhiteSlot(FracturedMaskHudDriver.ToolName));
             fracturedMask.Start();
             _fracturedMask = fracturedMask;
             FracturedMaskBridge.IsEquipped = () => ToolItemManager.IsToolEquipped(FracturedMaskHudDriver.ToolName);
@@ -958,6 +1099,18 @@ public sealed class ModBootstrap : IDisposable
             AccessTools.PropertyGetter(typeof(PlayerData), "CurrentSilkMax"),
             nameof(BlueToolEffectPatches.SilkMaxPostfix),
             "PlayerData.CurrentSilkMax");
+        var drawSpool = AccessTools.Method(typeof(SilkSpool), "DrawSpool", new[] { typeof(int) });
+        if (drawSpool != null)
+        {
+            _harmony.Patch(
+                drawSpool,
+                prefix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.DrawSpoolPrefix)));
+            _blueToolEffectMethods.Add(drawSpool);
+        }
+        else
+        {
+            _log.LogWarning("[BlueToolEffects] SilkSpool.DrawSpool(int) not found; spool extender UI sync disabled.");
+        }
         var brollyHit = AccessTools.Method(typeof(HealthManager), "Hit", new[] { typeof(HitInstance) });
         if (brollyHit != null)
         {
@@ -994,11 +1147,37 @@ public sealed class ModBootstrap : IDisposable
         {
             _log.LogWarning("[BlueToolEffects] DamageEnemies.DoDamage not found; dice crit window disabled.");
         }
-        if (_takeDamageMethod != null)
+        var blueTakeDamage = AccessTools.Method(typeof(HeroController), "TakeDamage");
+        if (blueTakeDamage != null)
         {
             _harmony.Patch(
-                _takeDamageMethod,
+                blueTakeDamage,
                 postfix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.DazzleWhiteTakeDamagePostfix)));
+            _harmony.Patch(
+                blueTakeDamage,
+                prefix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.RevengeCrystalTakeDamagePrefix)),
+                postfix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.RevengeCrystalTakeDamagePostfix)));
+            _blueToolEffectMethods.Add(blueTakeDamage);
+        }
+        else
+        {
+            _log.LogWarning("[BlueToolEffects] HeroController.TakeDamage not found; Dazzle white / Revenge Crystal L2-L3 disabled.");
+        }
+        // Revenge Crystal L2/L3 受击补足：除 TakeDamage（敌人/自伤）外，
+        // 尖刺/酸液/冰冻等直接伤害走 HeroController.DoSpecialDamage，
+        // 原版冰雕在两条路径都会出现，补足必须覆盖两条路径。
+        var blueSpecialDamage = AccessTools.Method(typeof(HeroController), "DoSpecialDamage");
+        if (blueSpecialDamage != null)
+        {
+            _harmony.Patch(
+                blueSpecialDamage,
+                prefix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.RevengeCrystalTakeDamagePrefix)),
+                postfix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.RevengeCrystalSpecialDamagePostfix)));
+            _blueToolEffectMethods.Add(blueSpecialDamage);
+        }
+        else
+        {
+            _log.LogWarning("[BlueToolEffects] HeroController.DoSpecialDamage not found; Revenge Crystal hazard damage extras disabled.");
         }
         PatchBluePrefix(
             AccessTools.Method(typeof(PlayerData), "AddShards"),
@@ -1364,6 +1543,25 @@ public sealed class ModBootstrap : IDisposable
         MarkedHealthGamePatches.IsCustomModeActive = () => markedHealth.IsCustomModeActive;
         MarkedHealthGamePatches.RedirectAddBlueHealth = amount => markedHealth.TryAddBlueHealth(amount);
         MarkedHealthGamePatches.CurrentCap = () => markedHealth.CurrentCap;
+        MarkedHealthGamePatches.OnBlueHealthDiscardedAtCap = amount => markedHealth.AccumulateOverflowForCurrentCrest(amount);
+        MarkedHealthGamePatches.Diagnostic = message => _log.LogInfo($"[MarkedHealth][probe] {message}");
+        TurnBlockedProbePatch.Configure(_log);
+        _trySetCorrectFacingMethod = AccessTools.Method(
+            typeof(HeroController),
+            "TrySetCorrectFacing",
+            new[] { typeof(bool) });
+        if (_trySetCorrectFacingMethod != null)
+        {
+            _harmony.Patch(
+                _trySetCorrectFacingMethod,
+                postfix: new HarmonyMethod(
+                    typeof(TurnBlockedProbePatch),
+                    nameof(TurnBlockedProbePatch.TrySetCorrectFacingPostfix)));
+        }
+        else
+        {
+            _log.LogWarning("[TurnBlockedProbe] HeroController.TrySetCorrectFacing not found; probe disabled.");
+        }
 
         _getConstantsValueOnEnterMethod = AccessTools.Method(typeof(GetConstantsValue), nameof(GetConstantsValue.OnEnter));
         if (_getConstantsValueOnEnterMethod != null)
@@ -1401,6 +1599,20 @@ public sealed class ModBootstrap : IDisposable
         else
         {
             _log.LogWarning("[BlueHealthTint] BlueHealth.CheckPoison not found; poison recoloring disabled.");
+        }
+
+        _setPoisonTintOverrideMethod = AccessTools.Method(typeof(SetPoisonTintOverride), nameof(SetPoisonTintOverride.OnEnter));
+        if (_setPoisonTintOverrideMethod != null)
+        {
+            _harmony.Patch(
+                _setPoisonTintOverrideMethod,
+                postfix: new HarmonyMethod(
+                    typeof(BlueHealthTintBridge),
+                    nameof(BlueHealthTintBridge.SetPoisonTintOverridePostfix)));
+        }
+        else
+        {
+            _log.LogWarning("[BlueHealthTint] SetPoisonTintOverride.OnEnter not found; FSM re-tint disabled.");
         }
 
         events.CrestChanged += OnMarkedTintCrestChanged;
@@ -1471,6 +1683,46 @@ public sealed class ModBootstrap : IDisposable
         BlueToolEffectPatches.Configure(_log);
         BlueToolEffectPatches.GetLevel = name => toolLevels.EffectiveLevel(name);
         BlueToolEffectPatches.IsEquippedInWhiteSlot = name => WhiteToolSystem.IsEquippedInWhiteSlot(name);
+        events.ToolUsed += BlueToolEffectPatches.OnToolUsed;
+        _revengeCrystalSpawner = new RevengeCrystalSpawner(_log);
+        events.SceneChanged += OnRevengeSpawnerSceneChanged;
+        BlueToolEffectPatches.SpawnRevengeCrystals = count => _revengeCrystalSpawner?.SpawnStaggered(count);
+        _revengeWhiteDriver = new RevengeCrystalWhiteSlotDriver(
+            _log,
+            events,
+            markedBridge.Classify,
+            name => WhiteToolSystem.IsEquippedInWhiteSlot(name),
+            BlueToolEffectPatches.EffectsFor,
+            count => _revengeCrystalSpawner?.Spawn(count));
+        _revengeWhiteDriver.Start();
+
+        BlueToolEffectPatches.AddExtraBlueHealth = amount =>
+        {
+            if (amount <= 0) return;
+            try
+            {
+                if (MarkedHealthGamePatches.IsCustomModeActive()
+                    && MarkedHealthGamePatches.RedirectAddBlueHealth != null)
+                {
+                    // 野兽/女巫自定义模式：走标记血服务统一钳制，一次性原子加蓝。
+                    MarkedHealthGamePatches.RedirectAddBlueHealth(amount);
+                    return;
+                }
+
+                // 非自定义模式：走原版排队加蓝（QueuedBlueHealth + ADD QUEUED BLUE HEALTH），
+                // 与 HealthFlyer 多格加蓝同一条安全路径，不重复发送 ADD BLUE HEALTH 事件。
+                var gameManager = GameManager.instance;
+                if (gameManager == null) return;
+                for (var i = 0; i < amount; i++)
+                {
+                    gameManager.AddBlueHealthQueued();
+                }
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning($"[BlueToolEffects] AddExtraBlueHealth failed: {ex.Message}");
+            }
+        };
         DeadPurseAutoRepairPatch.IsEquippedInWhiteSlot = name => WhiteToolSystem.IsEquippedInWhiteSlot(name);
         WhiteSlotToolFilterPatch.IsCompassWhiteActive = () => WhiteToolSystem.IsEquippedInWhiteSlot("Compass");
 
@@ -1693,6 +1945,45 @@ public sealed class ModBootstrap : IDisposable
             _log.LogWarning("[BlueToolEffects] HeroController.ThrowTool not found; Quick Sling upgrades disabled.");
         }
 
+        var throwToolEnd = AccessTools.Method(typeof(HeroController), "ThrowToolEnd");
+        if (throwToolEnd != null)
+        {
+            _harmony.Patch(
+                throwToolEnd,
+                postfix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.ThrowToolEndPostfix)));
+            _blueToolEffectMethods.Add(throwToolEnd);
+        }
+        else
+        {
+            _log.LogWarning("[BlueToolEffects] HeroController.ThrowToolEnd not found; white-extra pending state may linger.");
+        }
+
+        var activateQuickening = AccessTools.Method(typeof(HeroController), "ActivateQuickening");
+        if (activateQuickening != null)
+        {
+            _harmony.Patch(
+                activateQuickening,
+                postfix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.ActivateQuickeningPostfix)));
+            _blueToolEffectMethods.Add(activateQuickening);
+        }
+        else
+        {
+            _log.LogWarning("[BlueToolEffects] HeroController.ActivateQuickening not found; Flea Brew duration multiplier disabled.");
+        }
+
+        var nailImbuementSetElement = AccessTools.Method(typeof(HeroNailImbuement), "SetElement");
+        if (nailImbuementSetElement != null)
+        {
+            _harmony.Patch(
+                nailImbuementSetElement,
+                postfix: new HarmonyMethod(typeof(BlueToolEffectPatches), nameof(BlueToolEffectPatches.NailImbuementSetElementPostfix)));
+            _blueToolEffectMethods.Add(nailImbuementSetElement);
+        }
+        else
+        {
+            _log.LogWarning("[BlueToolEffects] HeroNailImbuement.SetElement not found; Flintstone duration multiplier disabled.");
+        }
+
         PatchBluePrefix(
             AccessTools.Method(typeof(HeroController), "AddToMaggotCharmTimer"),
             nameof(BlueToolEffectPatches.AddToMaggotCharmTimerPrefix),
@@ -1817,10 +2108,16 @@ public sealed class ModBootstrap : IDisposable
         {
             _events.BindCompleted -= ReaperSilkBundleAutoCollect.NotifyBindCompleted;
             if (_markedBridge != null) _events.BindCompleted -= _markedBridge.NotifyBindCompleted;
+            _events.ToolUsed -= BlueToolEffectPatches.OnToolUsed;
         }
+        BlueToolEffectPatches.AddExtraBlueHealth = null;
+        BlueToolEffectPatches.SpawnRevengeCrystals = null;
+        _revengeWhiteDriver?.Dispose();
+        _revengeWhiteDriver = null;
+        if (_events != null) _events.SceneChanged -= OnRevengeSpawnerSceneChanged;
+        _revengeCrystalSpawner = null;
         if (_markedHealth != null) _markedHealth.Changed -= OnMarkedHealthChanged;
         _markedFeature?.Dispose();
-        if (_rage != null) _rage.Changed -= OnRageChangedForMarkedHealth;
         if (_events != null)
         {
             _events.CrestChanged -= OnMarkedTintCrestChanged;
@@ -1834,10 +2131,16 @@ public sealed class ModBootstrap : IDisposable
         {
             _harmony.Unpatch(_blueHealthCheckPoisonMethod, HarmonyPatchType.Postfix, _harmony.Id);
         }
+        if (_setPoisonTintOverrideMethod != null)
+        {
+            _harmony.Unpatch(_setPoisonTintOverrideMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
         BlueHealthTintBridge.CurrentCrestId = null;
         MarkedHealthGamePatches.IsCustomModeActive = () => false;
         MarkedHealthGamePatches.RedirectAddBlueHealth = null;
         MarkedHealthGamePatches.CurrentCap = null;
+        MarkedHealthGamePatches.OnBlueHealthDiscardedAtCap = null;
+        MarkedHealthGamePatches.Diagnostic = null;
         if (_getConstantsValueOnEnterMethod != null)
         {
             _harmony.Unpatch(_getConstantsValueOnEnterMethod, HarmonyPatchType.Prefix, _harmony.Id);
@@ -1857,6 +2160,10 @@ public sealed class ModBootstrap : IDisposable
         if (_hitMaxBlueHealthMethod != null)
         {
             _harmony.Unpatch(_hitMaxBlueHealthMethod, HarmonyPatchType.Prefix, _harmony.Id);
+        }
+        if (_trySetCorrectFacingMethod != null)
+        {
+            _harmony.Unpatch(_trySetCorrectFacingMethod, HarmonyPatchType.Postfix, _harmony.Id);
         }
         if (_skillSignalGo != null) GameObject.Destroy(_skillSignalGo);
         if (_rageInputGo != null) GameObject.Destroy(_rageInputGo);
@@ -1936,6 +2243,43 @@ public sealed class ModBootstrap : IDisposable
         {
             _harmony.Unpatch(_crestHasSlotMethod, HarmonyPatchType.Postfix, _harmony.Id);
         }
+        if (_startSelectionMethod != null)
+        {
+            _harmony.Unpatch(_startSelectionMethod, HarmonyPatchType.Prefix, _harmony.Id);
+        }
+        if (_endSelectionMethod != null)
+        {
+            _harmony.Unpatch(_endSelectionMethod, HarmonyPatchType.Prefix, _harmony.Id);
+        }
+        if (_slotSetEquippedMethod != null)
+        {
+            _harmony.Unpatch(_slotSetEquippedMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
+        if (_placeToolMethod != null)
+        {
+            _harmony.Unpatch(_placeToolMethod, HarmonyPatchType.Prefix, _harmony.Id);
+        }
+        if (_isSlotInvalidMethod != null)
+        {
+            _harmony.Unpatch(_isSlotInvalidMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
+        if (_refreshToolsMethod != null)
+        {
+            _harmony.Unpatch(_refreshToolsMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
+        if (_toolUpdateEquippedDisplayMethod != null)
+        {
+            _harmony.Unpatch(_toolUpdateEquippedDisplayMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
+        if (_inventorySetCurrentCrestMethod != null)
+        {
+            _harmony.Unpatch(_inventorySetCurrentCrestMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
+        if (_inventoryGetEquippedForSlotsMethod != null)
+        {
+            _harmony.Unpatch(_inventoryGetEquippedForSlotsMethod, HarmonyPatchType.Postfix, _harmony.Id);
+        }
+        ToolEquipsDiagnostics.Enabled = false;
         if (_setEquippedCrestMethod != null)
         {
             _harmony.Unpatch(_setEquippedCrestMethod, HarmonyPatchType.Prefix, _harmony.Id);
@@ -2129,10 +2473,6 @@ public sealed class ModBootstrap : IDisposable
         _fracturedMask = null;
         _reserveBind?.Dispose();
         _reserveBind = null;
-        _ragePlusHud?.Dispose();
-        _ragePlusHud = null;
-        _superRageHealConversion?.Dispose();
-        _superRageHealConversion = null;
         _statusLedger = null;
         _wandererEnhancement?.Dispose();
         _wandererEnhancement = null;
@@ -2190,6 +2530,7 @@ public sealed class ModBootstrap : IDisposable
     private void OnMultibindRefresh() => OnBindFsmRefresh();
     private void OnMultibindRefresh(CrestChangedEvent e) => OnBindFsmRefresh();
     private void OnMultibindRefresh(string scene) => OnBindFsmRefresh();
+    private void OnRevengeSpawnerSceneChanged(string scene) => _revengeCrystalSpawner?.OnSceneChanged();
     private static void OnBindFsmRefresh()
     {
         MultibindFsmPatch.RefreshAll();
@@ -2207,11 +2548,4 @@ public sealed class ModBootstrap : IDisposable
 
     private void OnMarkedTintSceneChanged(string scene) => BlueHealthTintBridge.RefreshAll();
 
-    private void OnRageChangedForMarkedHealth(CrestsEvolve.Core.Rage.RageSnapshot snapshot)
-    {
-        var isWitchSuperRage = _rage != null &&
-                               snapshot.Mode == CrestsEvolve.Core.State.RageMode.SuperRage &&
-                               string.Equals(_game?.CurrentCrestId ?? string.Empty, "Witch", StringComparison.OrdinalIgnoreCase);
-        _markedHealth?.TickSuperRage(isWitchSuperRage);
-    }
 }

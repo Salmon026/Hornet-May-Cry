@@ -12,6 +12,8 @@ namespace CrestsEvolve.Features.Health;
 /// <summary>
 /// 标记血运行接线：把游戏治疗/伤害/生命周期事件转成 MarkedHealthService 的调用。
 /// 生质液瓶佩戴与治疗来源分类通过注入的函数/桥接提供，不在本层猜游戏 Key。
+/// 治疗缺口在 GameEventPatches 的 AddHealth Prefix 中捕获并随 HealEvent 携带，
+/// 不再维护请求/结算配对队列，避免被拦截治疗导致错位。
 /// </summary>
 public sealed class MarkedHealthFeature : IDisposable
 {
@@ -22,7 +24,6 @@ public sealed class MarkedHealthFeature : IDisposable
     private readonly Func<string, HealSourceKind> _classify;
     private readonly Func<bool> _isSyringeEquipped;
     private readonly Func<bool> _isBeastEnhancementActive;
-    private readonly Queue<PendingHeal> _pendingHeals = new();
     private readonly HashSet<long> _handledChargedAttacks = new();
     private bool _lastBeastEnhancementActive;
 
@@ -66,46 +67,34 @@ public sealed class MarkedHealthFeature : IDisposable
         _events.BenchRested -= OnBenchRested;
         _events.PlayerDied -= OnPlayerDied;
         _events.SceneChanged -= OnSceneChanged;
-        _pendingHeals.Clear();
         _handledChargedAttacks.Clear();
     }
 
     private void OnHealRequested(HealEvent e)
     {
         if (e.Requested <= 0) return;
+        UpdateBeastEnhancementState();
+    }
+
+    private void OnHealResolved(HealEvent e)
+    {
+        if (e.Requested <= 0) return;
+        var applied = e.Applied > 0 ? e.Applied : e.Requested;
         var beastEnhanced = UpdateBeastEnhancementState();
-        _pendingHeals.Enqueue(new PendingHeal(
-            e.Requested,
-            Math.Max(0, _game.MaxHealth - _game.CurrentHealth),
+        var result = _service.HandleHeal(new HealContext(
+            applied,
+            Math.Max(0, e.MissingWhiteHealth),
             e.SourceTag,
             _classify(e.SourceTag),
             IsBeastCrest(_game.CurrentCrestId),
             IsWitchCrest(_game.CurrentCrestId),
             _isSyringeEquipped(),
             beastEnhanced));
-        while (_pendingHeals.Count > 16) _pendingHeals.Dequeue();
-    }
-
-    private void OnHealResolved(HealEvent e)
-    {
-        if (_pendingHeals.Count == 0) return;
-        var pending = _pendingHeals.Dequeue();
-        var applied = e.Applied > 0 ? e.Applied : e.Requested;
-        var result = _service.HandleHeal(new HealContext(
-            applied,
-            pending.MissingWhiteHealth,
-            pending.SourceTag,
-            pending.SourceKind,
-            pending.BeastCrest,
-            pending.WitchCrest,
-            pending.SyringeEquipped,
-            pending.BeastEnhancement));
-        if (result.ConvertedUnits > 0)
-        {
-            _log.LogDebug(
-                $"[MarkedHealth] overflow converted: source={pending.SourceKind} " +
-                $"overflow={result.Overflow} converted={result.ConvertedUnits} kind={result.ConvertedTo}");
-        }
+        _log.LogInfo(
+            $"[MarkedHealth][probe] heal resolved: requested={e.Requested} applied={applied} " +
+            $"missingWhite={e.MissingWhiteHealth} white={result.WhiteHealthApplied} " +
+            $"overflow={result.Overflow} converted={result.ConvertedUnits} kind={result.ConvertedTo ?? "none"} " +
+            $"crest={_game.CurrentCrestId} source={_classify(e.SourceTag)}");
     }
 
     private void OnEnemyDamageResolved(AttackEvent e)
@@ -147,24 +136,20 @@ public sealed class MarkedHealthFeature : IDisposable
         _service.OnCrestSwitch();
         var wasCustom = IsBeastCrest(e.Previous) || IsWitchCrest(e.Previous);
         var nowCustom = IsBeastCrest(e.Current) || IsWitchCrest(e.Current);
-        var previousBlue = _service.Snapshot.Blue;
 
-        if (wasCustom && !nowCustom)
+        if (nowCustom)
         {
-            _game.ClearBlueHealth("marked.leave");
-            _game.AddBlueHealth(8, "marked.leave");
-            _log.LogDebug("[MarkedHealth] left Beast/Witch; blue health set to 8.");
-        }
-        else if (!wasCustom && nowCustom)
-        {
-            _game.ClearBlueHealth("marked.enter");
+            var previousBlue = _service.Snapshot.Blue;
             _service.SetHealthBlueForEntry(previousBlue);
-            _log.LogDebug($"[MarkedHealth] entered Beast/Witch; converted {previousBlue} blue health to marked.");
+            _log.LogInfo(
+                $"[MarkedHealth][probe] entered Beast/Witch: crest={e.Current} " +
+                $"blue={previousBlue} -> {_service.Snapshot.Blue} (tint applied).");
         }
-        else if (wasCustom && nowCustom)
+        else if (wasCustom)
         {
-            _service.SetHealthBlueForEntry(previousBlue);
-            _log.LogDebug("[MarkedHealth] Beast<->Witch switch; recolored same marked count.");
+            _log.LogInfo(
+                $"[MarkedHealth][probe] left Beast/Witch: crest={e.Current} " +
+                $"keeps blue={_service.Snapshot.Blue} (tint reverts to vanilla blue).");
         }
 
         _log.LogDebug($"[MarkedHealth] crest switch {e.Previous} -> {e.Current}; beast quota reset.");
@@ -173,13 +158,13 @@ public sealed class MarkedHealthFeature : IDisposable
     private void OnBenchRested()
     {
         _service.OnBenchRested();
-        _log.LogDebug("[MarkedHealth] bench rest; beast quota reset (vanilla blue health handled by game).");
+        _log.LogInfo("[MarkedHealth][probe] bench rest; beast quota reset (vanilla blue health handled by game).");
     }
 
     private void OnPlayerDied()
     {
         _service.OnPlayerDied();
-        _log.LogDebug("[MarkedHealth] player died; beast quota reset (vanilla blue health cleared by game).");
+        _log.LogInfo("[MarkedHealth][probe] player died; beast quota reset (vanilla blue health cleared by game).");
     }
 
     private void OnSceneChanged(string scene) => _service.OnSceneChanged();
@@ -189,14 +174,4 @@ public sealed class MarkedHealthFeature : IDisposable
 
     public static bool IsWitchCrest(string crestId) =>
         string.Equals(crestId, "Witch", StringComparison.OrdinalIgnoreCase);
-
-    private sealed record PendingHeal(
-        int Requested,
-        int MissingWhiteHealth,
-        string SourceTag,
-        HealSourceKind SourceKind,
-        bool BeastCrest,
-        bool WitchCrest,
-        bool SyringeEquipped,
-        bool BeastEnhancement);
 }

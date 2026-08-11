@@ -1,0 +1,70 @@
+{
+  "responses": [
+    {
+      "result": {
+        "protocolVersion": "2024-11-05",
+        "capabilities": {
+          "logging": {},
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "serverInfo": {
+          "name": "DecompilerServer",
+          "version": "1.3.7.0"
+        },
+        "instructions": "DecompilerServer inspects loaded .NET assemblies. Use search_symbols first for fragments; use resolve_member_id first for fully-qualified or XML-doc-like guessed symbols.\nCommon parameter names: search_types/search_members use query, not pattern; resolve_member_id/get_decompiled_source/find_usages use memberId; find_callers/find_callees/get_overrides use methodId; get_types_in_namespace uses ns.\nAfter resolving a type, use list_members or get_members_of_type before guessing method names. If a lookup fails, inspect structured error.details, candidates, and hints before retrying.\nUse status/list_contexts to confirm loaded and registered aliases; passing contextAlias activates a registered alias on demand. Use get_server_stats for detailed cache/index diagnostics."
+      },
+      "id": 0,
+      "jsonrpc": "2.0"
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"ok\",\"data\":{\"memberId\":\"d16b7df8836a4f5694711c32983a4eee:020001F8:T\",\"language\":\"C#\",\"totalLines\":41,\"hash\":\"bd3d2f2304ed842fc863570516dfc7885e33b6bb97cf7ad586eb6bd32ef2ac9a\",\"lines\":[\"using System;\",\"using System.Collections.Generic;\",\"using UnityEngine;\",\"\",\"[CreateAssetMenu(menuName = \\u0022Hornet/Spawn Queue Group\\u0022)]\",\"public class SpawnQueueGroup : ScriptableObject\",\"{\",\"\\tprivate const string QUEUE_POP_FSM_EVENT = \\u0022SPAWN DEQUEUED\\u0022;\",\"\",\"\\tprivate const string QUEUE_POP_SCRIPT_MESSAGE = \\u0022OnSpawnDequeued\\u0022;\",\"\",\"\\t[SerializeField]\",\"\\tprivate int groupLimit;\",\"\",\"\\t[NonSerialized]\",\"\\tprivate List\\u003CGameObject\\u003E recycleQueue;\",\"\",\"\\tpublic void AddSpawned(GameObject obj)\",\"\\t{\",\"\\t\\tif ((bool)obj)\",\"\\t\\t{\",\"\\t\\t\\tif (recycleQueue == null)\",\"\\t\\t\\t{\",\"\\t\\t\\t\\trecycleQueue = new List\\u003CGameObject\\u003E(groupLimit);\",\"\\t\\t\\t}\",\"\\t\\t\\tif (recycleQueue.Count \\u003E= groupLimit)\",\"\\t\\t\\t{\",\"\\t\\t\\t\\tGameObject gameObject = recycleQueue[0];\",\"\\t\\t\\t\\trecycleQueue.RemoveAt(0);\",\"\\t\\t\\t\\tgameObject.SendMessage(\\u0022OnSpawnDequeued\\u0022, SendMessageOptions.DontRequireReceiver);\",\"\\t\\t\\t\\tFSMUtility.SendEventToGameObject(gameObject, \\u0022SPAWN DEQUEUED\\u0022);\",\"\\t\\t\\t}\",\"\\t\\t\\tRecycleResetHandler.Add(obj, (Action)delegate\",\"\\t\\t\\t{\",\"\\t\\t\\t\\trecycleQueue.Remove(obj);\",\"\\t\\t\\t});\",\"\\t\\t\\trecycleQueue.Add(obj);\",\"\\t\\t}\",\"\\t}\",\"}\",\"\"],\"includeHeader\":true,\"sourceKind\":\"decompiled\"}}"
+          }
+        ]
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"ok\",\"data\":{\"items\":[{\"inMember\":\"d16b7df8836a4f5694711c32983a4eee:06007DDF:M\",\"inType\":\"HutongGames.PlayMaker.Actions.AddSpawnedToQueueGroup\",\"kind\":\"Call\"}],\"hasMore\":false,\"totalEstimate\":1}}"
+          }
+        ]
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"ok\",\"data\":{\"items\":[],\"hasMore\":false,\"totalEstimate\":0}}"
+          }
+        ]
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    },
+    {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"ok\",\"data\":{\"items\":[],\"hasMore\":false,\"totalEstimate\":0}}"
+          }
+        ]
+      },
+      "id": 4,
+      "jsonrpc": "2.0"
+    }
+  ]
+}

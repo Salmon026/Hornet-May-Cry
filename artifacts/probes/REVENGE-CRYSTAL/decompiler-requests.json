@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "method": "tools/call",
+    "name": "load_assembly",
+    "arguments": {
+      "gameDir": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hollow Knight Silksong",
+      "assemblyFile": "Assembly-CSharp.dll",
+      "contextAlias": "game"
+    }
+  },
+  {
+    "id": 2,
+    "method": "tools/call",
+    "name": "search_symbols",
+    "arguments": {
+      "query": "SpawnQueueGroup",
+      "limit": 50,
+      "contextAlias": "game"
+    }
+  },
+  {
+    "id": 3,
+    "method": "tools/call",
+    "name": "search_symbols",
+    "arguments": {
+      "query": "Revenge",
+      "limit": 50,
+      "contextAlias": "game"
+    }
+  },
+  {
+    "id": 4,
+    "method": "tools/call",
+    "name": "search_symbols",
+    "arguments": {
+      "query": "SpawnFromGroup",
+      "limit": 50,
+      "contextAlias": "game"
+    }
+  }
+]

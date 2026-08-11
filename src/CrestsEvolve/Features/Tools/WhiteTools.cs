@@ -10,10 +10,12 @@ public static class WhiteTools
 {
     public const string IoniaName = "Ionia";
 
-    /// <summary>不显示 HUD 图标的白色工具（Ionia / 国王之魂 / 编织者之歌）。</summary>
+    /// <summary>不显示 HUD 图标的白色工具（仅亡者之怒保留 HUD 图标）。</summary>
     public static readonly IReadOnlyList<string> HiddenFromHud = new[]
     {
         IoniaName,
+        "Void Heart",
+        "Hiveblood",
         "Kingsoul",
         "Weaversong",
     };

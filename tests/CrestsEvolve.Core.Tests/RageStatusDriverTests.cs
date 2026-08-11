@@ -11,13 +11,15 @@ namespace CrestsEvolve.Core.Tests;
 
 public sealed class RageStatusDriverTests
 {
-    private static (GameEventHub Events, StatusIconLedger Ledger, DriverTestGameApi Game, RageStatusDriver Driver) Create()
+    private static (GameEventHub Events, StatusIconLedger Ledger, DriverTestGameApi Game, RageStatusDriver Driver) Create(
+        int health = 5,
+        int maxHealth = 5)
     {
         var log = new ManualLogSource("test");
         var events = new GameEventHub(log, trace: false);
         var ledger = new StatusIconLedger();
         ledger.Register(new StatusIconDefinition(RageStatusDriver.IconKey, RageStatusDriver.IconOwner, 1));
-        var game = new DriverTestGameApi { MaxHealth = 5, CurrentHealth = 5 };
+        var game = new DriverTestGameApi { MaxHealth = maxHealth, CurrentHealth = health };
         var behaviors = new RageBehaviorRegistry();
         behaviors.Register(new DefaultRageBehavior(RageBalanceOptions.Defaults));
         var rage = new RageFeature(log, events, game, behaviors, RageBalanceOptions.Defaults);
@@ -30,7 +32,7 @@ public sealed class RageStatusDriverTests
         ledger.Snapshot().Icons.Single(i => i.Key == RageStatusDriver.IconKey).Current;
 
     [Fact]
-    public void OneMask_EntersRage_IconOne()
+    public void OneMask_EntersRage_IconZeroVisible()
     {
         var (events, ledger, game, driver) = Create();
         driver.Start();
@@ -38,12 +40,26 @@ public sealed class RageStatusDriverTests
 
         events.PublishAfter(new PlayerDamageEvent(1, "hazard.spikes"));
 
-        Assert.Equal(1, Current(ledger));
+        var icon = ledger.Snapshot().Icons.Single(i => i.Key == RageStatusDriver.IconKey);
+        Assert.Equal(0, icon.Current);
+        Assert.True(icon.Visible);
         driver.Dispose();
     }
 
     [Fact]
-    public void Healthy_IconZero()
+    public void SuperRage_IconOneVisible()
+    {
+        var (_, ledger, _, driver) = Create(health: 1, maxHealth: 1);
+        driver.Start();
+
+        var icon = ledger.Snapshot().Icons.Single(i => i.Key == RageStatusDriver.IconKey);
+        Assert.Equal(1, icon.Current);
+        Assert.True(icon.Visible);
+        driver.Dispose();
+    }
+
+    [Fact]
+    public void Healthy_IconZeroHidden()
     {
         var (events, ledger, game, driver) = Create();
         driver.Start();
@@ -51,7 +67,9 @@ public sealed class RageStatusDriverTests
 
         events.PublishAfter(new PlayerDamageEvent(0, "test"));
 
-        Assert.Equal(0, Current(ledger));
+        var icon = ledger.Snapshot().Icons.Single(i => i.Key == RageStatusDriver.IconKey);
+        Assert.Equal(0, icon.Current);
+        Assert.False(icon.Visible);
         driver.Dispose();
     }
 
@@ -62,12 +80,13 @@ public sealed class RageStatusDriverTests
         driver.Start();
         game.CurrentHealth = 1;
         events.PublishAfter(new PlayerDamageEvent(1, "hazard.spikes"));
-        Assert.Equal(1, Current(ledger));
+        Assert.Equal(0, Current(ledger));
 
         game.CurrentHealth = 5;
         events.PublishResolved(new HealEvent(4, 4, "test.heal"));
 
         Assert.Equal(0, Current(ledger));
+        Assert.False(ledger.Snapshot().Icons.Single(i => i.Key == RageStatusDriver.IconKey).Visible);
         driver.Dispose();
     }
 

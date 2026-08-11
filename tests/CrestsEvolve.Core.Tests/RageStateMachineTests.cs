@@ -147,8 +147,7 @@ public sealed class RageStateMachineTests
         machine.Update(Ctx(health: 1, manual: true), 0);
         Assert.Contains("enter-super", behavior.Calls);
 
-        behavior.ShouldExitResult = true;
-        machine.Update(Ctx(health: 1), 0);
+        machine.Reset(ResetReason.Died);
         Assert.Contains(behavior.Calls, c => c.StartsWith("exit:"));
     }
 
@@ -178,22 +177,7 @@ public sealed class RageStateMachineTests
     }
 
     [Fact]
-    public void SuperRage_TimerExpires_Exits()
-    {
-        var machine = new RageStateMachine(new DefaultRageBehavior(superRageDurationSeconds: 10.0));
-        machine.Update(Ctx(health: 1), 0);
-        machine.Update(Ctx(health: 1, maxHealth: 1, maxChanged: true), 0);
-        Assert.Equal(RageMode.SuperRage, machine.Current);
-
-        machine.Update(Ctx(health: 1), 9.9);
-        Assert.Equal(RageMode.SuperRage, machine.Current);
-
-        machine.Update(Ctx(health: 1), 0.2);
-        Assert.Equal(RageMode.None, machine.Current);
-    }
-
-    [Fact]
-    public void SuperRage_TimerExpiry_DoesNotImmediatelyReenter()
+    public void SuperRage_DoesNotExpireByTimer()
     {
         var machine = new RageStateMachine(new DefaultRageBehavior(superRageDurationSeconds: 10.0));
         machine.Update(Ctx(health: 1), 0);
@@ -201,28 +185,30 @@ public sealed class RageStateMachineTests
         Assert.Equal(RageMode.SuperRage, machine.Current);
 
         machine.Update(Ctx(health: 1), 10.1);
-        Assert.Equal(RageMode.None, machine.Current);
-
-        machine.Update(Ctx(health: 1), 0);
-
-        Assert.Equal(RageMode.Rage, machine.Current);
+        Assert.Equal(RageMode.SuperRage, machine.Current);
     }
 
     [Fact]
-    public void SuperRage_AfterExpiry_ManualRequest_Reenters()
+    public void SuperRage_NoTimerExit_StaysUntilReset()
+    {
+        var machine = new RageStateMachine(new DefaultRageBehavior(superRageDurationSeconds: 10.0));
+        machine.Update(Ctx(health: 1), 0);
+        machine.Update(Ctx(health: 1, maxHealth: 1, maxChanged: true), 0);
+        Assert.Equal(RageMode.SuperRage, machine.Current);
+
+        machine.Update(Ctx(health: 1), 10.1);
+        Assert.Equal(RageMode.SuperRage, machine.Current);
+    }
+
+    [Fact]
+    public void SuperRage_ManualRequestWhileActive_StaysActive()
     {
         var machine = new RageStateMachine(new DefaultRageBehavior(superRageDurationSeconds: 10.0));
         machine.Update(Ctx(health: 1, maxHealth: 1), 0);
         machine.Update(Ctx(health: 1, maxHealth: 1, maxChanged: true), 0);
         Assert.Equal(RageMode.SuperRage, machine.Current);
 
-        machine.Update(Ctx(health: 1, maxHealth: 1), 10.1);
-        Assert.Equal(RageMode.None, machine.Current);
-
-        machine.Update(Ctx(health: 1, maxHealth: 1), 0); // 回到普通亡怒（自动重进被抑制）
-        Assert.Equal(RageMode.Rage, machine.Current);
-
-        machine.Update(Ctx(health: 1, maxHealth: 1, manual: true), 0);
+        machine.Update(Ctx(health: 1, maxHealth: 1, manual: true), 0.1);
 
         Assert.Equal(RageMode.SuperRage, machine.Current);
     }

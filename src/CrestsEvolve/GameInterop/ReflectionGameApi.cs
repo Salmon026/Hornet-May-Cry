@@ -195,22 +195,23 @@ public sealed class ReflectionGameApi : IGameApi
             if (gameManager == null || playerData == null) return;
 
             var target = Math.Max(0, targetCount ?? playerData.healthBlue);
-            // 自定义模式下 Blue Health Control 的 MAX_BLUE_HEALTH 已被覆盖为 CurrentCap，
-            // 因此女巫亡怒plus 可逐格显示到 99；非自定义仍按原版 9 格。
+            // 自定义模式下 Blue Health Control 的 MAX_BLUE_HEALTH 已被覆盖为 CurrentCap（野兽/女巫 8）。
             var display = target;
+
+            if (BlueHealthHudRebuildDriver.IsRebuilding)
+            {
+                // 重建进行中：只更新目标，不重复清空/重启，避免掩码位置错乱。
+                BlueHealthHudRebuildDriver.RequestRebuild(display, reason);
+                return;
+            }
 
             gameManager.QueuedBlueHealth = 0;
             EventRegister.SendEvent(EventRegisterEvents.UpdateBlueHealth);
             gameManager.UpdateBlueHealth(); // 清空现有面罩与 healthBlue
 
             if (display <= 0) return;
-            gameManager.QueuedBlueHealth = display;
-            for (var i = 0; i < display; i++)
-            {
-                EventRegister.SendEvent(EventRegisterEvents.AddQueuedBlueHealth);
-            }
-
-            _log.LogDebug($"[BlueHealthHud] refreshed to {display} (logical={target}, reason={reason}).");
+            BlueHealthHudRebuildDriver.StartRebuild(display, reason);
+            _log.LogDebug($"[BlueHealthHud] rebuild scheduled: logical={display} (reason={reason}).");
         }
         catch (Exception ex)
         {
@@ -245,6 +246,7 @@ public sealed class ReflectionGameApi : IGameApi
                 {
                     playerData.health = playerData.maxHealth;
                 }
+                EventRegister.SendEvent(EventRegisterEvents.HealthUpdate);
                 _log.LogDebug($"[Rage] temporary max health projection -> {maxHealth.Value} (original={_originalMaxHealth}).");
                 return;
             }
@@ -256,6 +258,7 @@ public sealed class ReflectionGameApi : IGameApi
                     playerData.maxHealth = _originalMaxHealth.Value;
                     _trackedMaxHealth = _originalMaxHealth.Value;
                 }
+                EventRegister.SendEvent(EventRegisterEvents.HealthUpdate);
                 _maxHealthProjected = false;
                 _originalMaxHealth = null;
                 _log.LogDebug("[Rage] temporary max health projection restored.");

@@ -98,6 +98,11 @@ public sealed class MarkedHealthBridge
 
     public HealSourceKind Classify(string sourceTag)
     {
+        var hero = HeroController.instance;
+        if (hero != null && hero.cState != null && (hero.cState.focusing || hero.cState.isBinding))
+        {
+            return HealSourceKind.Bind;
+        }
         var now = Time.unscaledTimeAsDouble;
         if (_bindWindowEnd > now) return HealSourceKind.Bind;
         if (_chargedWindowEnd > now) return HealSourceKind.ChargedAttack;

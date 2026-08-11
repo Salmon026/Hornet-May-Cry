@@ -47,8 +47,8 @@ public sealed class ReserveBindHudDriverTests
 
         var icon = Icon(ledger);
         Assert.True(icon.Visible);
-        Assert.Equal(2, icon.Max);
-        Assert.Equal(2, icon.Current);
+        Assert.Equal(6, icon.Max);
+        Assert.Equal(3, icon.Current);
         Assert.Null(icon.ColorOverride);
         driver.Dispose();
     }
@@ -69,6 +69,8 @@ public sealed class ReserveBindHudDriverTests
         var (_, ledger, driver, _) = Create(level: 1);
 
         Assert.True(driver.TryRestore());
+        Assert.True(driver.TryRestore());
+        Assert.True(driver.TryRestore());
         Assert.False(driver.TryRestore());
         Assert.Equal(0, Icon(ledger).Current);
         driver.Dispose();
@@ -80,11 +82,12 @@ public sealed class ReserveBindHudDriverTests
         var (events, ledger, driver, _) = Create(level: 2);
         driver.TryRestore();
         driver.TryRestore();
+        driver.TryRestore();
         Assert.Equal(0, Icon(ledger).Current);
 
         events.PublishBenchRested();
 
-        Assert.Equal(2, Icon(ledger).Current);
+        Assert.Equal(3, Icon(ledger).Current);
         driver.Dispose();
     }
 
@@ -93,6 +96,8 @@ public sealed class ReserveBindHudDriverTests
     {
         var (events, ledger, driver, _) = Create(level: 1, whiteSlot: true);
         driver.TryRestore();
+        driver.TryRestore();
+        driver.TryRestore();
         Assert.Equal(0, Icon(ledger).Current);
 
         events.Publish(new EnemyKilledEvent(1, "test-enemy"));
@@ -100,7 +105,7 @@ public sealed class ReserveBindHudDriverTests
         Assert.Equal(1, Icon(ledger).Current);
 
         events.Publish(new EnemyKilledEvent(2, "test-enemy-2"));
-        Assert.Equal(1, Icon(ledger).Current);
+        Assert.Equal(2, Icon(ledger).Current);
         driver.Dispose();
     }
 
@@ -112,7 +117,7 @@ public sealed class ReserveBindHudDriverTests
 
         events.Publish(new EnemyKilledEvent(1, "test-enemy"));
 
-        Assert.Equal(0, Icon(ledger).Current);
+        Assert.Equal(2, Icon(ledger).Current);
         driver.Dispose();
     }
 
@@ -133,12 +138,12 @@ public sealed class ReserveBindHudDriverTests
     {
         var (_, ledger, driver, levels) = Create(level: 2);
         driver.TryRestore();
-        Assert.Equal(1, Icon(ledger).Current);
+        Assert.Equal(2, Icon(ledger).Current);
 
         levels.SetLevel(ReserveBindHudDriver.ToolName, 3);
 
         Assert.Equal(3, Icon(ledger).Current);
-        Assert.Equal(3, Icon(ledger).Max);
+        Assert.Equal(6, Icon(ledger).Max);
         driver.Dispose();
     }
 }

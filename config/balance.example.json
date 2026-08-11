@@ -53,7 +53,6 @@
     "wandererSuperRageCritPerBonus": 0.02,
     "reaperExplosionDamageMultiplier": 1.0,
     "reaperExplosionRadius": 3.0,
-    "beastSuperRageRepairCap": 6,
     "witchDashSilkPerHit": 1,
     "witchSuperRageBindDamageMultiplier": 2.0,
     "witchSuperRageBindRangeMultiplier": 2.0,

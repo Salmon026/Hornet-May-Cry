@@ -72,11 +72,13 @@ public sealed class CrestSwitchService
                 _heroReflection.NormalizeDashExit(hero, zeroHorizontalVelocity: true);
             }
 
+            ToolEquipsSnapshot.Log(_log, $"switch-before:{reason}:{target.name}");
             _heroReflection.ApplyInvincibility(hero, Math.Max(0f, _invulnerabilitySeconds.Value));
 
             hero.ResetAllCrestState();
             ToolItemManager.SetEquippedCrest(target.name);
             ToolItemManager.SendEquippedChangedEvent(true);
+            ToolEquipsSnapshot.Log(_log, $"switch-after:{reason}:{target.name}");
             hero.playerData.silk = silkBefore;
 
             if (fromDash)

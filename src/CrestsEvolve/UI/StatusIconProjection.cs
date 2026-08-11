@@ -25,6 +25,22 @@ public interface IStatusIconPresenter
 /// </summary>
 public sealed class StatusIconProjector : IDisposable
 {
+    /// <summary>
+    /// 层数/当前值为 0 时仍允许显示的“计时器类”被动图标
+    /// （正计时/充能倒计时在 0 时也代表计时进行中）。
+    /// 亡怒图标单独例外：普通亡怒生效时为 0/1，由 RageStatusDriver 控制显隐。
+    /// </summary>
+    private static readonly HashSet<string> ZeroVisibleTimerKeys = new(StringComparer.Ordinal)
+    {
+        "architect.cycle",
+        "shaman.cycle",
+        "beast.predator",
+        "beast.enhancement",
+        "reaper.strong",
+        "reaper.subblade",
+        "architect.charge",
+    };
+
     public static StatusIconProjector? Current { get; private set; }
 
     private readonly StatusIconLedger _ledger;
@@ -62,8 +78,18 @@ public sealed class StatusIconProjector : IDisposable
     {
         var icons = new List<StatusIconState>(snapshot.Icons.Count);
         foreach (var icon in snapshot.Icons)
+        {
+            var visible = icon.Visible;
+            if (visible
+                && icon.Current <= 0
+                && !ZeroVisibleTimerKeys.Contains(icon.Key)
+                && icon.Key != "rage.fury")
+            {
+                visible = false;
+            }
             icons.Add(new StatusIconState(
-                icon.Key, icon.Current, icon.Max, icon.Visible, icon.ColorOverride, icon.Text));
+                icon.Key, icon.Current, icon.Max, visible, icon.ColorOverride, icon.Text));
+        }
 
         _presenter.Present(new StatusIconProjection(snapshot.Revision, icons));
     }

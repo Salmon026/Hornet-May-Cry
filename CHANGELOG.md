@@ -1,5 +1,215 @@
 # Changelog
 
+## 0.58.9-revenge-spacing-0-1s-and-remove-probes - 2026-08-12
+
+- 受伤额外冰雕间距由 0.3 秒改回 0.1 秒（`WaitForSeconds(0.1f)`）。
+- 移除本次调试加入的全部探针日志：`[RevengeL23][probe]`（enter/postfix/actual/special damage）与 `[RevengeCrystalWhiteSlot][probe]`；保留静态字段血量门控逻辑。
+- 验证：`dotnet test` 704 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；已构建部署。
+
+## 0.58.8-revenge-damage-postfix-state-and-0-3s-spacing - 2026-08-12
+
+- 修复受伤补足 postfix 一直不生效：日志显示 `enter method=TakeDamage` 正常但 `actual damage` 从未输出，根因是 Harmony `__state` 未从前缀传到后缀，血量门控恒成立提前 return。改为静态字段 `_revengeHealthBefore` 记录受伤前血量，并在 postfix 入口加探针日志。
+- 受伤额外冰雕间距由 6 帧改为 0.3 秒（`WaitForSeconds(0.3f)`），降低同帧密集生成造成的冲突概率。
+- 验证：`dotnet test` 704 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；已构建部署。
+
+## 0.58.7-revenge-group-limit-and-special-damage - 2026-08-12
+
+- 修复 `SpawnQueueGroup.groupLimit` 从未抬到 3：改为优先从 `Resources.FindObjectsOfTypeAll<SpawnQueueGroup>()` 和已加载 AssetBundle 中直接 `LoadAsset` 获取组对象（不再依赖会重复报错的 `LoadFromFile`），对每个实例写 `groupLimit=3`；场景切换后重置标志，下次 spawn 重新抬高。
+- 修复伤害补足在 `DoSpecialDamage`（尖刺/酸液/冰冻等）路径不触发：新增 `RevengeCrystalSpecialDamagePostfix`，不做“实际掉血”门控（对齐原版无条件发 `HERO DAMAGED EXTRA`）；`TakeDamage` 路径保留血量门控。
+- 受伤补丁前缀增加入口探针（`[RevengeL23][probe] enter method=...`），区分“补丁未触发”与“门控 return”；prefab 解析改为 Addressables → 运行时对象 → bundle，消除 `localpoolprefabs` 重复加载报错。
+- 验证：`dotnet test` 704 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；已构建部署。
+
+## 0.58.6-revenge-damage-paths-hud-timing-bundle-fix - 2026-08-12
+
+- 修复“受伤只生成 1 个冰雕”：受击补足不再以“白槽优先”跳过，白槽 L2/L3 受击同样补足；并新增 `HeroController.DoSpecialDamage` 补丁，覆盖尖刺/酸液/冰冻等不走 `TakeDamage` 的直接伤害路径（原版冰雕在这两条路径都会出现）。
+- 修复 HUD 图标提前出现：`HudStatusIconHost` 的图标创建/显示门控到原生 `TOOLS APPEAR` 事件之后，每次从菜单进入游戏跟随原生 HUD 一起出现；宿主晚于事件创建时按原生工具图标是否已激活兜底。
+- 修复 `SpawnQueueGroup.groupLimit` 抬不到 3：`RevengeCrystalSpawner` 改为先复用游戏/Addressables 已加载的同名 AssetBundle，不再重复 `LoadFromFile` 触发 “same files already loaded” 错误。
+- 验证：`dotnet test` 通过；契约校验 PASSED（4 个既有警告）；已构建部署。
+
+## 0.58.5-revenge-crystal-staggered-damage-spawns - 2026-08-12
+
+- 受伤 L2/L3 额外冰雕改为交错生成：每个额外冰雕间隔 6 帧生成，避免同一帧全部堆在 Hero 位置。
+- 新增 `RevengeCrystalStatueOffsetter`：冰雕出现动画结束后移到 Hero 附近不同偏移，避免多个雕像完全重叠。
+- 白槽仍走即时 `Spawn(1)`，不受交错影响。
+- 验证：`dotnet test` 703 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；已构建部署。
+
+## 0.58.4-revenge-crystal-limit-3-and-damage-spawner - 2026-08-12
+
+- 冰雕共存上限从 16 改为 3（`SpawnQueueGroup.groupLimit=3`）。
+- 受伤 L2/L3 移除“复制原版冰雕”方案，改回和白槽相同的 `RevengeCrystalSpawner.Spawn(extras)`：L2 补 1、L3 补 2，叠加原版第 1 个共 2/3 个。
+- 删除 `RevengeCrystalClonePatch`、`RevengeCrystalCloneMarker`、`RevengeCrystalCloneOffsetter` 及对应 Harmony 注册。
+- 白槽逻辑不变：完整 Bind 即触发，多重缚丝每段 1 个；超过 3 个时原版队列会把最早冰雕挤爆。
+- 验证：`dotnet test` 703 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；已构建部署。
+
+## 0.58.3-revenge-crystal-clone-and-bind-trigger - 2026-08-12
+
+- 白槽记忆晶石改为“完整 Bind 即触发”：不再要求实际回血 `Applied>0`，满血 Bind 也生成 1 个冰像；多重缚丝每一段治疗各触发 1 个。
+- 受伤 L2/L3 改为复制原版第一个冰雕：新增 `RevengeCrystalClonePatch` 监听 `SpawnQueueGroup.AddSpawned`，在原版冰雕入队后下一帧复制 `count-1` 个额外冰雕；复制体带 `RevengeCrystalCloneMarker` 防递归，并带偏移组件避免多雕像完全重叠。
+- `RevengeCrystalTakeDamagePostfix` 不再用 prefab 补额外冰雕；`SpawnQueueGroup.groupLimit` 抬到 16。
+- 验证：`dotnet test` 703 通过 / 0 失败；契约校验 PASSED（4 个既有警告）。游戏内白槽多重 Bind 每段生成、L2/L3 受击复制待本机验证。
+
+## 0.58.2-hud-icon-template-rollback - 2026-08-12
+
+- 回退 0.58.0 的 HUD 图标“纯视觉壳”方案：`HudStatusIconHost` 不再对克隆体整树 `GetComponentsInChildren<MonoBehaviour>` 禁用/销毁——该操作会把圆环 `Image` 一并销毁，导致其它 HUD 图标的框全部消失。
+- 恢复上一版克隆方式：克隆根上仅销毁 `ToolHudIcon`/`RadialHudSwitchModeSettings`/`EventRegister`/`EventResponder`，保留圆环 `Image` 与中心 SpriteRenderer；`CaptureNativeRing` 恢复直接引用原版 `ToolHudIcon` 模板（不再创建自有隐藏模板副本）。隐藏图标销毁不占位（0.55.0）与丝轴延展器 36 上限（0.58.0 ①）保留。
+- 当前已知：克隆白框技能图标的复刻问题在回退后仍可能存在；后续需定位克隆体子树中具体改写中心贴图的组件，不再采用无差别销毁 MonoBehaviour 的兜底做法。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）；已部署。游戏内其它 HUD 图标框恢复情况待本机验证。
+
+## 0.58.1-revenge-crystal-prefab-path-fix - 2026-08-12
+
+- 修复记忆晶石冰像生成“日志已 spawn 但游戏内不生效”：`Revenge Crystal Hornet` 名字同时是 `spawnqueuegroups.bundle` 的 Spawn Queue Group 资产，按名字 Addressables 加载可能拿错对象。
+- `RevengeCrystalSpawner` 改为：先按 `Assets/Prefabs/Heroes/Tools/Revenge Crystal Hornet.prefab` 加载并通过 FSM 特征校验（FSM 名 `FSM` + `Form Antic Pt`/`Enemy Damager` 变量）；失败再直接 `AssetBundle.LoadFromFile` 读 `localpoolprefabs_assets_shared.bundle`；最后才按唯一运行时对象名兜底。
+- 生成后强制激活根节点并把 FSM 重置回 `Init Wait`，修复对象池复用停在 `Recycle` 导致“已 spawn 但游戏内无冰像”。
+- `SpawnQueueGroup` 会在队列达到 `groupLimit` 时把最早冰像发 `SPAWN DEQUEUED` 挤爆；`RevengeCrystalSpawner` 首次生成前把 `Revenge Crystal Hornet` 组的 `groupLimit` 反射抬到 9，使多次触发的冰像能同时存在（单次动作仍最多 3 个）。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）。游戏内受击 1/2/3 冰像与白槽回血 1 冰像待本机验证。
+
+## 0.58.0-spool-cap-36-and-ring-template-root-fix - 2026-08-12
+
+- 丝轴延展器上限按 mod 设计改为 36（基础 9 + 加成最高 27）：`SilkMaxCapacity=36`，`SilkSpool.DrawSpool` 前缀按升级后上限绘制右端盖帽，丝线轴不再停留在基础 9。
+- 根修 HUD 图标“蓝框/圆环贴图偶发消失”：`HudStatusIconHost` 原先直接引用原版 `ToolHudIcon` 作克隆模板，原版 HUD 会在装备变化时重建/销毁工具图标，模板一旦失效，克隆图标的圆环贴图就消失。现在首次捕获时创建自有的隐藏模板副本（`ownedTemplate`），后续克隆全部来自自有副本；克隆失败有自定义构建兜底，圆环贴图为空时使用自有 `RingSprite`。（该方案已在 0.58.2 回退）
+- 根修“多余图标复刻中间白框技能 HUD、换技能时跟着变”：克隆体上残留的 `ToolHudIcon` 仍订阅静态 `BoundAttackToolUpdated`/`EventRegister` 事件，换技能/换纹章时会改写克隆体中心贴图。现在克隆后把整个克隆体的游戏逻辑组件全部移除（事件类 `DestroyImmediate`、动画类禁用后 `Destroy`），克隆体变为纯视觉壳，中心贴图只由我们的贴图服务控制。（该方案已在 0.58.2 回退）
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）。
+
+## 0.57.0-root-fixes-passive-icons-and-spool-ui - 2026-08-12
+
+- 根修“卸下 Ionia 后 HUD 残留蓝色被动图标”：`CrestPassiveIconDriver` 不再读取同一次事件里可能滞后的静态 `PassivesActive`，改为直接查询被动工具（Ionia）佩戴状态；建筑师先攻（`architect.cycle`）/萨满奥术彗星（`shaman.cycle`）等蓝色计时图标在卸下 Ionia 后立即隐藏，HUD 宿主随即删除临时克隆图标。工具贴图映射经运行配置与日志核对无误（每个 `tool.*` key 都对应 `game:tool:<同名工具>`），并非贴图选择错误。
+- 根修丝轴延展器右端消失：原版 `SilkSpool.DrawSpool` 只按 `CurrentSilkMaxBasic` 计算右端盖帽位置，不会跟随升级后的 `CurrentSilkMax`；新增 `DrawSpool` Prefix 把加成差值并入 `maxOffset`，丝线轴按升级后的实际上限绘制；丝线上限限制在原版容量 18（成就 `ALL_SILK_SPOOLS` 上限），避免超出设计范围。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败（新增“被动工具卸下后隐藏全部图标”回归测试）；契约 PASSED（4 个既有警告）。
+
+## 0.56.0-reserve-fractured-spool-caps - 2026-08-12
+
+- 丝轴延展器：丝线上限钳制到原版丝线轴 UI 最大容量 18（成就 `ALL_SILK_SPOOLS` 按 `(silkMax-9)*2` 计到 18），修复升级过多时丝线轴右端盖帽跑出屏幕消失的问题。
+- 储备缚丝与碎面甲统一为 3/6 语义：储备缚丝上限固定 6/6、初始 3/3（不再随工具等级变化），免费缚丝使用 -1、白槽击杀 +1（上限 6）、坐椅回 3；碎面甲同样固定初始 3/3、上限 6/6，破碎/击杀/坐椅逻辑不变。
+- 强攻（`reaper.strong`）与黑暗收割（`beast.enhancement`）图标上限改为 24/24（默认、驱动与运行配置同步，备份 `.bak-0.56.0`）。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 701 通过 / 0 失败；契约 PASSED（4 个既有警告）。
+
+## 0.55.0-hud-and-slot-fixes - 2026-08-12
+
+- 亡怒 HUD：移除白色 10/10 圆环（`hunter.super-rage`/`wanderer.super-rage` 不再启动），亡怒统一为红色 `rage.fury`——未触发时隐藏、普通亡怒 0/1、亡怒plus 1/1。
+- 不灭之握：固定 4/4——运行时旧配置残留 `UI.StatusIcons.witch.cycle Max=10`（备份 `.bak-0.55.0`），代码侧 `StatusIconBinder` 强制收敛为 4。
+- 隐藏 HUD 图标不再占位：`HudStatusIconHost` 在图标变为隐藏时销毁其视图并从布局集合移除，可见图标不再被挤到后面（手动布局与 TransformLayoutGrid 网格模式都生效）。
+- 绿血位置混乱：`RefreshBlueHealthHud` 在重建进行中不再清空/重启，只更新目标；当前重建结束后合并到最终目标并统一清空重建，避免快速多次染色时掩码位置错乱。
+- 白色工具只能装白槽：新增 `InventoryItemToolManager.PlaceTool` 高优先级 Prefix，白色工具（Ionia 等）尝试放入蓝/黄/红槽时取消放置；白槽正常放置不受影响。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）；构建部署成功。
+
+## 0.54.3-startup-crash-hotfix - 2026-08-12
+
+- 修复 0.54.2 导致整个 Mod 不生效：`WhiteSlotToolFilterPatch.Configure` 用 `PropertyInfo.GetSetMethod()` 取 `SelectedSlot/EquipState` 的 setter，但游戏里这些属性是 `private set`，`GetSetMethod()` 返回 null 触发 NullReferenceException，直接中断 `ModBootstrap.Start()`（日志：`NullReferenceException ... WhiteSlotToolFilterPatch.Configure`）。已改为 `GetGetMethod(true)/GetSetMethod(true)` 包含非 public 访问器，并给 `Configure` 整体加 try/catch——即使某个反射访问器失败，也只禁用白槽相关功能，不再拖垮插件启动。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）；构建部署成功。
+
+## 0.54.2-inventory-performance - 2026-08-12
+
+- 修复打开装备面板掉帧：`WhiteSlotToolFilterPatch` 热路径（`Type` getter、`UpdateEquippedDisplay`、`RefreshTools`、`IsSlotInvalid`、Start/EndSelection）从 `FieldInfo.GetValue/PropertyInfo` 反射改为编译期 `AccessTools.FieldRef` 字段访问与类型化属性委托；`TypePostfix` 对非白槽且未启用罗盘互串直接返回，不再每次调用反射。
+- 关闭调试遗留：运行时 `Debug.TraceEvents` 与 `Debug.ToolEquipsDiagnostics` 置为 false（原配置备份为 `local.crestsevolve.cfg.bak-0.54.1`），装备面板不再对 11 个纹章全量打印槽位诊断；新增启动 `[DebugFlags]` 提示，便于发现误开。
+- 验证：`dotnet build` 0 警告 0 错误；`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）；构建部署成功。
+
+## 0.54.1-white-slot-hud-hotfix - 2026-08-12
+
+- 修复 HUD 图标全乱：`InventoryToolCrestSlot.SetEquipped` Postfix 原先对非手动调用（背包初始化/换纹章显示）也会触发 `RefreshEquippedState` + `SendEquippedChangedEvent`，在装备状态半成品时反复重建 HUD 图标；现在仅 `isManual=true`（玩家手动放置/卸下）才刷新。
+- 修复选中白槽后光标无法移动：移除我们自己重复的 `InventoryItemTool.GetNextSelectable` 后置补丁（含 Harmony 反向补丁），白槽跨区导航完全交给 Needleforge 原生 `MultiColorNav`（白槽 `ValidTypes` 已含 Blue/Yellow/White）；此前该补丁因 `TypePostfix` 悬停伪造从未执行，本次 `TypePostfix` 修复后才首次生效并导致卡死。
+- 验证：`dotnet test` 702 通过 / 0 失败；契约 PASSED（4 个既有警告）；构建部署成功。
+
+## 0.54.0-revenge-mask-moss-fixes - 2026-08-12
+
+- 修复记忆晶石白槽不触发：根因是 Bind 治疗分类窗口在 `BindCompleted` 才打开，而 `AddHealth` 更早发生；`MarkedHealthBridge.Classify` 增加 Bind 进行中判定（`HeroController.cState.focusing/isBinding`，E1 反编译/反射证据），单次 Bind 回血现在能被识别为 `HealSourceKind.Bind`。记忆晶石白槽/L2-L3 增加 `[RevengeCrystalWhiteSlot][probe]`、`[RevengeL23][probe]` 与生成器日志，用于本机定位剩余门控。
+- 修复碎面甲计数语义：HUD 数值=剩余可抗次数；充能 >1 时破碎 -1 并立即修复，充能 =1 时受击即破碎且不再修复，HUD 归 0 隐藏（`FracturedMaskState.OnBreak` + `FracturedMaskHudDriver.Write`）。
+- 修复德鲁伊之眼/双瞳：L2/L3 第二次受击按每击丝球数转丝线（Tool1 2/4、Tool2 4/8），不再固定 1/2；白槽直给丝线（1/2）并清理残留绿球；佩戴判定改走 `WhiteToolSystem.IsEquippedAnywhere`，避免白槽缓存未刷新时整个分支被跳过。
+- 修复白槽“偶尔只能在蓝区选择”：`WhiteSlotToolFilterPatch.TypePostfix` 原先在 SelectTool 导航期间用悬停工具伪造白槽 Type，导致 Needleforge 与自身的导航补丁都判定槽位为蓝/黄而失效；现在仅在非 SelectTool（浏览兼容槽位/PlaceTool）时使用悬停/手持类型，导航、高亮、置灰判定改读真实 `slotInfo.Type`；新增 `InventoryToolCrestSlot.SetEquipped` Postfix 统一刷新白槽装备缓存，覆盖 Needleforge 放置路径。
+- 女巫绿血：根因与记忆晶石一致——单次 Bind 的 `AddHealth` 早于 `BindCompleted`，`HealSourceKind.Bind` 判定失败，女巫 Bind 溢出 + 生质液瓶不转绿血（野兽红血不要求 Bind 分类所以正常）；0.54.0 的 `cState.focusing/isBinding` 分类修复生效后转绿与染绿应恢复正常。
+- 验证：`dotnet test` 702 通过 / 0 失败（更新碎面甲语义测试、新增 Moss 规则测试）；契约 PASSED（4 个既有警告）；构建部署成功。游戏内冰像生成、碎面甲计数、丝球转丝线待本机验证。
+
+## 0.53.0-revenge-crystal-and-dazzle-white-slot - 2026-08-12
+
+- 修复爪镜/双生爪镜白槽“受伤触发闪光”不生效：`DazzleWhiteTakeDamagePostfix` 原先在 `_takeDamageMethod` 赋值前注册，补丁从未挂载；改为在 blue-tool-effects 区块内本地解析 `HeroController.TakeDamage` 并注册（与记忆晶石受击补足补丁同块）。爪镜定义选择改走 `WhiteToolSystem.IsEquippedAnywhere`（升级版优先），白槽门控不变；闪光生成改走原版全局池 `ObjectPoolExtensions.Spawn`（E1）。
+- 记忆晶石 L2/L3 接线：受击且实际掉血（前后 `health + healthBlue` 差）时按“原版 1 个 + 补足”生成额外冰像（L2 共 2 个、L3 共 3 个）；普通槽 + 有效等级≥2 生效，白槽优先不叠加。
+- 记忆晶石白槽接线：Bind 治疗完成且实际回血（`HealSourceKind.Bind` + `Applied>0`）时生成 1 个冰像；坐椅/再生/被打断不触发；多重缚丝每段触发一次。
+- 新增 `RevengeCrystalSpawner`（GameInterop 唯一生成器）：Addressables 反射加载 `Revenge Crystal Hornet`（FSM dump E1，地址 key U 待本机验证）→ 运行时唯一同名对象兜底；生成走原版对象池保证 `RecycleSelf` 回收；失败只禁用对应效果并限频日志。
+- 验证：`dotnet test` 692 通过 / 0 失败（新增白槽驱动、L2/L3 规则、爪镜选择规则测试）；契约 PASSED（4 个既有警告）；构建部署成功。游戏内冰像出现/爆裂/回收、白槽回血触发、爪镜白槽闪光待本机验证。
+
+## 0.52.0-marked-health-fsm-tint-overflow - 2026-08-12
+
+- 修复红/绿血染色被原版 FSM 覆盖：`blue_health_display` 初始化在 `MarkActive/CheckPoison` 之后执行 `SetPoisonTintOverride`（`PoisonTintBase.SetPoisoned(false)` 把 sprite 重置回默认蓝）。新增 `SetPoisonTintOverride.OnEnter` Postfix，在原版重置后立即按当前纹章重新染色（野兽红/女巫绿，紫血跳过）。
+- 修复“最多只能出现 1~2 个面罩”：`RefreshBlueHealthHud` 不再同步连发 N 个 `ADD QUEUED BLUE HEALTH`；新增 `BlueHealthHudRebuildDriver` 按原版 FSM 空闲周期逐格发送（等队列被消耗 → 等 `BlueHealth.ActiveCount` 增加 → 等一帧回 Idle → 发下一格），2 秒无进展告警并停止。
+- 新增红/绿溢出累计：满 8 后多余的红/绿不再直接丢弃，`MarkedHealthService` 按 `RedOverflow/GreenOverflow` 分开记录；mod 自己的路径（溢出转换/被动直给）在 `TryAddBlueHealth` 累计，生质液瓶/原版 FSM 被上限挡掉的部分在 `GetConstantsValue` 的 `At Max?` 判定处累计（非紫血）；坐椅/死亡/换纹章清空，切场景保留。
+- 探针：cap 覆盖、每次染色、溢出累计、逐格重建、FSM 丢弃判定均输出 `[MarkedHealth][probe]`；`BenchRested` 改为只在 `SetOnBench(false→true)` 边沿发布，消除日志刷屏。
+- 验证：`dotnet test` 672 通过 / 0 失败（新增溢出累计与重建节奏状态机测试）；契约 PASSED（4 个既有警告）；构建部署成功。游戏内回归待进行。
+
+## 0.51.1-quick-sling-white-slot-runtime-fix - 2026-08-12
+
+- 修复白槽修饰不生效：`ThrowToolEndPostfix` 不再清掉待生效的倍率状态（原 `ThrowTool` 内部会先走 `CancelAttack → ThrowToolEnd`，导致跳蚤蜜酿/燧石板/生质液瓶的增强在 FSM 效果前被清空）；现在只在 `ActivateQuickeningPostfix`、`NailImbuementSetElementPostfix`、`OnToolUsed` 消费后清理。
+- 修复 Quick Sling 门控：`ThrowToolPrefix/Postfix` 改为“原版佩戴 OR 白槽佩戴”判断，白槽下的速射索不再被 `Gameplay.QuickSlingTool.Status.IsEquipped` 缓存挡在门外。
+- 修复白槽 HUD 不刷新：`WhiteSlotInstaller`、`WhiteUniversalSlotSync`、`WhiteSlotToolFilterPatch.EndSelectionPrefix` 写白槽后补发 `ToolItemManager.SendEquippedChangedEvent(true)`，HUD 立即重扫显示。
+- 命名收敛：`QuickSlingWhiteExtraRules` → `QuickSlingWhiteSlotRules`，`QuickSlingWhiteExtras` → `QuickSlingWhiteSlotModifier`，不再使用“例外工具”概念。
+- 移除验证用 `[QuickSling][white-slot]` 探针日志，保留功能逻辑。
+- 修复长爪（Longneedle）连续挥刀攻击距离无限累乘：Prefix 改为缓存 `NailAttackBase.scale` 基础字段，不再缓存上一刀残留的 `transform.localScale`，每刀从同一原始尺寸按等级倍率计算。
+- 验证：`dotnet test` 665 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；构建部署成功。游戏内白槽 HUD、三工具 n=2/3/4 待本机验证。
+
+## 0.51.0-marked-health-cleanup - 2026-08-12
+
+- 按用户要求移除超级亡怒旧转换：删除 `SuperRageHealConversionDriver`；野兽 3:1 碎面甲修复次数、女巫 2:1 蓝血转换（含 99 上限）全部移除；野兽/女巫 `HandleHealRequest` 恢复 `Allow`，超级亡怒治疗走正常流程；`RageHealDecision.Consume`、`Rage.BeastSuperRageRepairCap` 一并删除。
+- 红绿血系统整理：`MarkedHealthService` 删除碎面甲/女巫余数状态与 `TickSuperRage`；`MarkedHealthSnapshot` 去掉 `ShardRepairCount/ShardRepairRemainder`；`UiProjection`/`FracturedMaskHudDriver` 去掉超级亡怒覆盖；女巫蓝血上限固定 8。
+- 修复治疗配对错位：`HealEvent` 增加 `MissingWhiteHealth`，`HeroController.AddHealth` Prefix 记录治疗前缺口、Postfix 用前后血量差算实际治疗量；`MarkedHealthFeature` 删除 pending 队列，被拦截/重建 HUD 触发的治疗不再污染下一次转换。
+- 换纹章只改染色不改数量：进入野兽/女巫时按当前上限（8）钳制，离开时保留原蓝血数量交由 `BlueHealthTintBridge` 重染；坐椅/死亡不再重复清蓝（原版管理）。
+- 探针：`MarkedHealthService.Diagnostic` + `MarkedHealthFeature` LogInfo 输出每次治疗/加蓝/换纹章的关键值；测试时配合 `Debug.TraceEvents=true`。
+- 验证：`dotnet test` 664 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；构建部署成功。游戏内红/绿血转换、换纹章染色、坐椅/死亡生命周期待本机验证。
+
+## 0.50.0-quick-sling-white-extra-fix-and-white-cache-fixes - 2026-08-12
+
+- 直接修复“使用等离子药瓶后角色贴图不再转身（倒着走）”：根因是旧速射索自定义连投链在投掷**液体/非抛掷工具**（等离子药瓶走 `ThrowTool` 的事件分支）时写入了 `queuedAutoThrowTool=true`；液体工具不会进入 `cState.isToolThrowing`，`HeroController.Update`（2050 行）永远不会触发自动补投来清掉该标记，于是 `CanTurn`（1413 行）恒为 false——角色能移动但不转身。修复：白槽修饰工具（燧石板/跳蚤酿造/等离子药瓶）改为**单次动作增强**（`QuickSlingWhiteSlotRules`：燧石板/跳蚤酿造按重投系数 n 延长持续时间，等离子药瓶一次动作 +n 蓝血/紫血，n=2/3/4），不再进入连投链、不写 `queuedAutoThrowTool`；连投只保留给普通红工具（L2=3、L3=4）。药瓶的额外蓝血/紫血改为**原子补加**（自定义模式 `RedirectAddBlueHealth(amount)`、非自定义 `GameManager.AddBlueHealthQueued()` 排队），不再重复发送 `ADD BLUE HEALTH` 事件（药瓶是使用型工具，不吃多重释放）。未使用任何每帧兜底/哨兵方案。
+- 修复“蓝/黄工具装入白槽后 HUD 变白但白槽特殊功能不生效”：白槽数据在安装/换纹章同步/白槽装备路径直接写 `PlayerData.ToolEquips`，未刷新 `ToolItemManager.toolCache`；功能层 `Gameplay.XXXTool.Status.IsEquipped` 走缓存会拿到过期 false。现在 `WhiteSlotInstaller`、`WhiteUniversalSlotSync`、`WhiteSlotToolFilterPatch.EndSelectionPrefix` 在写白槽后调用 `ToolItemManager.RefreshEquippedState()`（E1 反编译 `ToolItemManager.RefreshEquippedState/ClearToolCache`）。
+- 修复“选中白槽后光标只能在蓝区、去不了黄区/白区”：白槽自定义颜色在 Needleforge 里登记 `ColorData.ValidTypes = Blue/Yellow/White`（`NeedleforgeAdapter.TryAddWhiteToolColor`），让 Needleforge 原生 `MultiSlotNav`/`HighlightTools` 把蓝/黄工具识别为白槽兼容项；白工具本身仍只进白槽（蓝/黄槽走原版类型校验，不受 ValidTypes 放行）。
+- 验证：`dotnet test` 670 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。游戏内复现与回归（等离子药瓶后转身、白槽导航与功能触发、三例外工具 n=2/3/4）待本机验证。
+
+## 0.49.0-white-slot-hud-indicator - 2026-08-12
+
+- 修复蓝/黄工具装入白槽后 HUD 不显示、不变白：`ToolEquipIconDriver` 新增白槽佩戴判定，蓝/黄工具只要在当前纹章白槽中就在 HUD 显示（等级 1 也显示），并强制白色圆环/图标（与专属变白同色）。
+- 白槽特殊功能门控不变（仍走 `WhiteToolSystem.IsEquippedInWhiteSlot`），本次只补齐 HUD 视觉指示，便于确认白槽功能已生效。
+- 验证：`dotnet test` 649 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
+## 0.48.0-tool-equips-diagnostics - 2026-08-11
+
+- 新增只读诊断：`Debug.ToolEquipsDiagnostics=false`（默认关闭）开启后，快捷切换前/后、工具页切换纹章、工具页加载槽位时输出每个纹章的 `ToolEquips.Slots` 快照。
+- 新增 `ToolEquipsSnapshot`：纯字符串格式化 + “槽位数量超长/同一工具重复”告警，不改任何存档数据。
+- 新增 Harmony 诊断补丁：`InventoryToolCrestList.SetCurrentCrest` 与 `InventoryToolCrest.GetEquippedForSlots` Postfix，用于定位“蓝黄工具并集”写入点。
+- 新增绑定 `inventory.crest.set-current` / `inventory.crest.load-slots` 并同步 Key 注册表。
+- 验证：`dotnet test` 648 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
+## 0.47.0-white-tool-header-icon - 2026-08-11
+
+- 白色工具分类标题图标：注册 White 色后通过 Needleforge 原生 `ColorData.header` 设置背包工具面板分类标题贴图（`assets/19-240px-Runes_Reforged.png` → 插件 `Textures/19.png`）。此前新颜色标题由 `InventoryCloning.AddHeaders` 在 `InventoryItemToolManager.OnValidate` 克隆 `listSectionHeaders[1]`（Blue）且未设 header 时保持蓝色（E2：Needleforge 0.9.0 源码；E1：反编译 `InventoryItemToolManager.Awake→OnValidate`）。贴图缺失时降级为蓝色标题并告警。标题渲染尺寸（PPU=240，1.0 世界单位宽）待游戏内验证。
+- 验证：`dotnet test` 全绿；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
+## 0.46.0-white-slot-ionia-hud-fixes - 2026-08-11
+
+- 修复佩戴艾欧尼亚后被动不生效：Ionia/亡者之怒等白色工具佩戴判定统一走 `WhiteToolSystem.IsEquippedAnywhere`（原版 `IsToolEquipped` + 白槽 `EquippedTool` 兜底），并同步用于工具 HUD 佩戴查询。
+- 修复选中白槽后光标卡在工具区：补 `InventoryItemToolManager.RefreshTools` 高亮（蓝/黄区段点亮）、`InventoryItemTool.UpdateEquippedDisplay` 图标不灰、`InventoryItemTool.GetNextSelectable` 跨蓝/黄/白工具导航三个补丁。
+- 火刀 HUD 暂不注册/不显示：`reaper.fireblade` 从状态图标目录移除，`ReaperPassive` 不再启动 FireBladeDriver（代码保留待后续启用），不再占位挤动丛刃图标。
+- 修复 Ionia 偶尔占两个白槽：`WhiteSlotInstaller` 每次对齐后清理白槽重复工具（保留第一个）；`WhiteUniversalSlotSync` 改为按“第几个白槽”映射复制，并在复制前清空目标白槽，避免各纹章普通槽数量不同导致错位/重复。
+- 验证：`dotnet test` 643 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
+## 0.45.0-rage-plus-manual-gate-lifecycle - 2026-08-11
+
+- 修复上+治疗进入亡怒plus后 HUD 血条上限不同步：`SetTemporaryMaxHealth` 写入 `PlayerData.maxHealth` 后立即发送 `EventRegisterEvents.HealthUpdate`，恢复原值时同样刷新。
+- 亡怒plus 手动进入条件放宽：只要处于亡怒状态（1 滴血）按上+治疗即可进入；移除野兽“需碎面甲”、女巫“不得有碎面甲”等额外手动门槛。
+- 亡怒plus 退出条件收紧：不再计时退出、不再因治疗回血/坐椅子/切场景/换纹章退出；只有死亡或脱下亡者之怒（`ResetReason.ToolGate`）才退出。超级亡怒持续时间保留为满值显示。
+- 验证：`dotnet test` 643 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
+## 0.44.0-dynamic-hud-max-stack - 2026-08-11
+
+- HUD 图标内置数量改为动态上限：强攻/黑暗收割的 `Max` 随强化当前持续时间实时变化（`StatusIconLedger.SetMax`），像原版红色工具数量一样显示 当前值/当前上限。
+- 强攻：初始上限=进入强化时的剩余秒（默认原版 10/10）；再次缚丝完成时叠加强化持续时间（新增 `Reaper.StrongAttack.StackDurationSeconds=7.0`，可配置），图标变为 17/17 等；强化状态受伤不打断；`ReaperStateAccessor` 增加额外时长叠加并在亡怒刷新时保留。
+- 黑暗收割：图标上限改为当前强化持续时间（击杀 +4 秒后从初始上限增长，如 5/5→9/9）；击杀时长上限从 10 放宽到 99。
+- 丛刃：保持“每 10 秒填满 3 层、攻速 +30%、每次普攻 -1 层、3 次后清空”的现有规则，本轮不修改。
+- 验证：`dotnet test` 643 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
+## 0.43.0-white-slot-quick-sling-hud - 2026-08-11
+
+- 修复白槽无法装备蓝/黄工具：补 `InventoryItemToolManager.StartSelection/EndSelection` 与 `InventoryToolCrestSlot.IsSlotInvalid` 三个 Harmony 补丁，白槽可列出并确认蓝/黄/白工具；原 `Type` getter/CrestHasSlot 补丁保留。反编译证据落库 `工具/反编译-2026-08-11_白槽与速射索/`。
+- 修复升级速射索不能连投：自动投掷结束后原版会清空 `willThrowTool`，现在 `ThrowToolPostfix` 在剩余次数 >1 时把同一工具重新写回 `willThrowTool` 再排队下一次自动投掷；等级2=3 次、等级3=4 次，白槽修饰工具保持单次动作。
+- HUD 显隐修正：除计时器类被动（先攻/奥术彗星/掠食者/丛刃/电刑等）与亡怒外，所有当前值为 0 的状态图标在投影层强制隐藏；亡怒图标普通亡怒 0/1 可见、超级亡怒/亡怒plus 1/1 可见、未进入隐藏；`rage.fury` 默认启用。
+- 白色工具 HUD：除亡者之怒外，虚空之心/蜂巢之血/国王之魂/编织者之歌/Ionia 均不再注册到 HUD 工具行。
+- 验证：`dotnet test` 641 通过 / 0 失败；契约校验 PASSED（4 个既有警告）；`tools/build.ps1` 构建部署成功。
+
 ## 0.42.2-marked-health-hud - 2026-08-11
 
 - 红/绿血视觉回归 0.35.x 方案：删除克隆面罩的 `MarkedHealthVisualHost`，新增 `BlueHealthTintBridge` 直接染原版 Blue Health 面罩（野兽红/女巫绿/其他原版蓝，紫血跳过）；`BlueHealth.MarkActive/CheckPoison` Postfix 即时染色，换纹章/切场景 `RefreshAll` 全量重染。
@@ -201,9 +411,9 @@
 - 蓝黄工具表 18/19 号（速射索/纯净花环）等级 2/3 与白槽特殊功能接线：
   - 速射索：`HeroController.ThrowTool(bool)` Prefix/Postfix 用 `queuedAutoThrowTool` 计数实现“手动 1 次 + 自动 N 次”（等级2=3、等级3=4，每次照常消耗弹药）；白槽把多投掷链扩展到 Flintstone/Flea Brew/Lifeblood Syringe 三个工具；
   - 纯净花环：等级3 `AddToMaggotCharmTimer`/`DidMaggotCharmHit` Prefix 完全免疫（`MaggotCharmHits` 不再增加）；等级2 订阅 `HealResolved` 调用私有 `ResetMaggotCharm()` 修复；白槽订阅 `EnemyKilled` 修复。
-- `ToolEffectSpec` 新增 `QuickSlingThrowCount/QuickSlingWhiteExtras`、`MaggotImmune/MaggotRepairOnHeal/MaggotRepairOnKill` 并完成 Merge；两个工具文件登记 E/F/G 数据与文案。
+- `ToolEffectSpec` 新增 `QuickSlingThrowCount/QuickSlingWhiteSlotModifier`、`MaggotImmune/MaggotRepairOnHeal/MaggotRepairOnKill` 并完成 Merge；两个工具文件登记 E/F/G 数据与文案。
 - `丝之歌纹章进化.已同步.xlsx` 更新：WIT-032（净界花环）标记“已接线”；三个 sheet 与格式保留。
-- 本机验证：`dotnet test` 524 通过 / 0 失败；契约 PASSED；`tools/build.ps1` 0 错误 0 警告并部署。速射索白槽例外工具是否实际走自动链待游戏内确认。
+- 本机验证：`dotnet test` 524 通过 / 0 失败；契约 PASSED；`tools/build.ps1` 0 错误 0 警告并部署。速射索白槽修饰工具是否实际生效待游戏内确认。
 
 ## 0.32.0-shaman-phase-rush - 2026-08-11
 

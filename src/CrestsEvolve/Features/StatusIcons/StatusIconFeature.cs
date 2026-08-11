@@ -34,6 +34,8 @@ public sealed class StatusIconFeature : IDisposable
         StatusIconOptions options,
         PassiveEffects passives,
         Func<string, bool> isToolEquipped,
+        Func<bool> isPassiveToolEquipped,
+        Func<string, bool>? isEquippedInWhiteSlot,
         ToolLevelService toolLevels,
         ToolExclusiveCrests toolExclusiveCrests,
         RageFeature rage)
@@ -48,9 +50,10 @@ public sealed class StatusIconFeature : IDisposable
             events,
             ledger,
             passives.BuildCrestIconTargets(),
-            () => game.CurrentCrestId);
+            () => game.CurrentCrestId,
+            isPassiveToolEquipped);
         _toolEquip = new ToolEquipIconDriver(
-            log, events, ledger, isToolEquipped, toolLevels, toolExclusiveCrests,
+            log, events, ledger, isToolEquipped, isEquippedInWhiteSlot, toolLevels, toolExclusiveCrests,
             () => game.CurrentCrestId);
     }
 

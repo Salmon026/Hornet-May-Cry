@@ -146,6 +146,12 @@ public sealed class RageFeature : IDisposable
 
     private void OnCrestChanged(CrestChangedEvent e)
     {
+        if (_machine.Current == RageMode.SuperRage)
+        {
+            // 0.45.0：亡怒plus 只在死亡或脱下亡者之怒时退出，换纹章不重置。
+            Refresh();
+            return;
+        }
         var behavior = _behaviors.Get(e.Current) ?? new DefaultRageBehavior(_options);
         if (!string.Equals(behavior.CrestId, _machine.BehaviorCrestId, StringComparison.OrdinalIgnoreCase))
         {
@@ -177,9 +183,17 @@ public sealed class RageFeature : IDisposable
         Refresh();
     }
 
-    private void OnBenchRested() => Reset(ResetReason.BenchRested);
+    private void OnBenchRested()
+    {
+        if (_machine.Current == RageMode.SuperRage) return;
+        Reset(ResetReason.BenchRested);
+    }
     private void OnPlayerDied() => Reset(ResetReason.Died);
-    private void OnSceneChanged(string scene) => Reset(ResetReason.SceneChanged);
+    private void OnSceneChanged(string scene)
+    {
+        if (_machine.Current == RageMode.SuperRage) return;
+        Reset(ResetReason.SceneChanged);
+    }
 
     private void OnToolEquipsChanged()
     {
@@ -220,9 +234,9 @@ public sealed class RageFeature : IDisposable
         if (_manualRequested)
         {
             var manualContext = BuildContext();
-            if (!_machine.CanManualSuperRage(manualContext))
+            if (_machine.Current != RageMode.Rage || !RageRules.IsOneMask(manualContext))
             {
-                // BEA-022/WIT-024：野兽/女巫有额外手动条件，不满足时忽略本次请求。
+                // 0.45.0：进入条件放宽为“亡怒状态下（1 滴血）按上+治疗”。
                 _manualRequested = false;
             }
         }

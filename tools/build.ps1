@@ -101,7 +101,8 @@ $texturePairs = @(
     @{ Source = "Weaversong.png"; Target = "Weaversong.png" },
     @{ Source = "16-128px-Predator_rune~1.png"; Target = "16.png" },
     @{ Source = "17-128px-Phase_Rush_rune.png"; Target = "17.png" },
-    @{ Source = "12-128px-Aftershock_rune.png"; Target = "12.png" }
+    @{ Source = "12-128px-Aftershock_rune.png"; Target = "12.png" },
+    @{ Source = "19-240px-Runes_Reforged.png"; Target = "19.png" }
 )
 foreach ($pair in $texturePairs) {
     $source = Join-Path (Join-Path $root "assets") $pair.Source

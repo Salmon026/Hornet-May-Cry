@@ -22,6 +22,7 @@ public sealed class NeedleforgeAdapter : IDisposable
 
     public bool IsAvailable { get; private set; }
     public string? InstalledVersion { get; private set; }
+    public ColorData? WhiteColorData { get; private set; }
 
     public void Initialize()
     {
@@ -97,12 +98,39 @@ public sealed class NeedleforgeAdapter : IDisposable
         {
             var color = NeedleforgePlugin.AddToolColor("White", Color.white, isAttackType: false);
             type = color.Type;
+            WhiteColorData = color;
+            // 让白槽在 Needleforge 的多色导航/高亮逻辑中把蓝/黄工具视为兼容：
+            // 白槽可导航、可装备蓝/黄/白工具；白工具本身仍只进白槽
+            // （蓝/黄槽是原版类型，不走 ColorData.ValidTypes 放行）。
+            color.AddValidTypes(ToolItemType.Blue, ToolItemType.Yellow);
             _log.LogInfo($"Needleforge white tool color registered: type={type}");
             return true;
         }
         catch (Exception ex)
         {
             _log.LogError($"Needleforge AddToolColor(White) failed: {ex}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 设置 White 工具类型在背包工具面板的分类标题贴图。
+    /// Needleforge 的 <c>ColorData.header</c> 由
+    /// <c>InventoryItemToolManager.OnValidate</c> 的克隆逻辑消费：
+    /// 未设置时新颜色标题会克隆 <c>listSectionHeaders[1]</c>（Blue）。
+    /// </summary>
+    public bool TrySetWhiteToolHeader(Sprite sprite)
+    {
+        if (!IsAvailable || WhiteColorData == null || sprite == null) return false;
+        try
+        {
+            WhiteColorData.header = sprite;
+            _log.LogInfo("Needleforge white tool section header set.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.LogError($"Needleforge white tool header failed: {ex}");
             return false;
         }
     }

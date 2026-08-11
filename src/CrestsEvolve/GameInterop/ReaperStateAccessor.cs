@@ -24,6 +24,7 @@ public sealed class ReaperStateAccessor
     private bool _rageForced;
     private bool _disabled;
     private bool _warned;
+    private float _extraDuration;
 
     public ReaperStateAccessor(ManualLogSource log, DynamicPatchResolver resolver)
     {
@@ -91,6 +92,27 @@ public sealed class ReaperStateAccessor
         }
     }
 
+    /// <summary>强攻叠加：在原版 Reaper 强化剩余时间上追加秒数，并记录到本 Mod 的额外时长。</summary>
+    public void AddReaperModeDuration(float seconds)
+    {
+        if (_disabled || seconds <= 0f) return;
+        _extraDuration += seconds;
+        WriteState(state =>
+        {
+            if (!state.IsInReaperMode) return;
+            state.ReaperModeDurationLeft = Math.Max(0f, state.ReaperModeDurationLeft) + seconds;
+        });
+        _log.LogDebug($"[ReaperState] extra duration += {seconds} (total extra {_extraDuration}).");
+    }
+
+    /// <summary>强攻结束/生命周期重置时清空叠加时长。</summary>
+    public void ResetExtraDuration()
+    {
+        if (_extraDuration == 0f) return;
+        _extraDuration = 0f;
+        _log.LogDebug("[ReaperState] extra duration reset.");
+    }
+
     /// <summary>亡怒期间强制原版收割者强化：IsInReaperMode=true 且剩余时间刷新为原版时长。</summary>
     public void SetRageModeActive(bool active)
     {
@@ -100,7 +122,7 @@ public sealed class ReaperStateAccessor
             WriteState(state =>
             {
                 state.IsInReaperMode = true;
-                state.ReaperModeDurationLeft = Gameplay.ReaperModeDuration;
+                state.ReaperModeDurationLeft = Gameplay.ReaperModeDuration + _extraDuration;
             });
         }
         else
@@ -113,7 +135,7 @@ public sealed class ReaperStateAccessor
     public void RefreshRageDuration()
     {
         if (!_rageForced) return;
-        WriteState(state => state.ReaperModeDurationLeft = Gameplay.ReaperModeDuration);
+        WriteState(state => state.ReaperModeDurationLeft = Gameplay.ReaperModeDuration + _extraDuration);
     }
 
     private void WriteState(Action<HeroController.ReaperCrestStateInfo> change)

@@ -6,27 +6,26 @@ namespace CrestsEvolve.Core.Tests;
 public sealed class ReserveBindStateTests
 {
     [Fact]
-    public void SetInitial_LevelIsCapAndCharges()
+    public void SetInitial_AlwaysThreeWithMaxSix()
     {
         var state = new ReserveBindState();
 
         state.SetInitial(1);
-        Assert.Equal(1, state.Level);
-        Assert.Equal(1, state.Charges);
+        Assert.Equal(3, state.Charges);
 
         state.SetInitial(3);
-        Assert.Equal(3, state.Level);
         Assert.Equal(3, state.Charges);
+        Assert.Equal(6, ReserveBindState.Max);
     }
 
     [Fact]
     public void FreeBindUsed_DecrementsAndRequestsRestore()
     {
         var state = new ReserveBindState();
-        state.SetInitial(2);
+        state.SetInitial(1);
 
         Assert.True(state.OnFreeBindUsed());
-        Assert.Equal(1, state.Charges);
+        Assert.Equal(2, state.Charges);
     }
 
     [Fact]
@@ -36,30 +35,37 @@ public sealed class ReserveBindStateTests
         state.SetInitial(1);
 
         Assert.True(state.OnFreeBindUsed());
+        Assert.True(state.OnFreeBindUsed());
+        Assert.True(state.OnFreeBindUsed());
         Assert.False(state.OnFreeBindUsed());
         Assert.Equal(0, state.Charges);
     }
 
     [Fact]
-    public void EnemyKilledInWhiteSlot_IncrementsUpToLevel()
+    public void EnemyKilledInWhiteSlot_IncrementsUpToMax()
     {
         var state = new ReserveBindState();
-        state.SetInitial(2);
+        state.SetInitial(1);
         state.OnFreeBindUsed();
-        Assert.Equal(1, state.Charges);
+        state.OnFreeBindUsed();
+        state.OnFreeBindUsed();
+        Assert.Equal(0, state.Charges);
 
-        state.OnEnemyKilledInWhiteSlot();
-        Assert.Equal(2, state.Charges);
+        for (var i = 0; i < ReserveBindState.Max; i++)
+        {
+            state.OnEnemyKilledInWhiteSlot();
+        }
 
+        Assert.Equal(ReserveBindState.Max, state.Charges);
         state.OnEnemyKilledInWhiteSlot();
-        Assert.Equal(2, state.Charges);
+        Assert.Equal(ReserveBindState.Max, state.Charges);
     }
 
     [Fact]
     public void Reset_ClearsCharges()
     {
         var state = new ReserveBindState();
-        state.SetInitial(3);
+        state.SetInitial(1);
 
         state.Reset();
 

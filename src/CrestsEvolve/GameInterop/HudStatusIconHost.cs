@@ -53,13 +53,14 @@ public sealed class HudStatusIconHost : MonoBehaviour, IStatusIconPresenter
     private string? _templateFillPath;
     private string? _templateBgPath;
     private bool _rowProbeLogged;
+    private bool _toolsAppeared;
 
     private void Awake()
     {
         Instance = this;
         EventRegister.GetRegisterGuaranteed(gameObject, "TOOL EQUIPS CHANGED").ReceivedEvent += RebuildLayout;
         EventRegister.GetRegisterGuaranteed(gameObject, "POST TOOL EQUIPS CHANGED").ReceivedEvent += RebuildLayout;
-        EventRegister.GetRegisterGuaranteed(gameObject, "TOOLS APPEAR").ReceivedEvent += RebuildLayout;
+        EventRegister.GetRegisterGuaranteed(gameObject, "TOOLS APPEAR").ReceivedEvent += OnToolsAppear;
     }
 
     private void OnDestroy()
@@ -90,6 +91,16 @@ public sealed class HudStatusIconHost : MonoBehaviour, IStatusIconPresenter
         {
             AttachToRow(rowAnchor);
             LogRowStructure("hud-created");
+            // 宿主要是晚于原生 TOOLS APPEAR 创建（极少见），只要原生工具图标
+            // 已经处于激活状态，就视为 HUD 已出现，避免图标永不显示。
+            foreach (Transform child in rowAnchor)
+            {
+                if (child.GetComponent<ToolHudIcon>() != null && child.gameObject.activeInHierarchy)
+                {
+                    _toolsAppeared = true;
+                    break;
+                }
+            }
         }
         else
         {
@@ -104,6 +115,8 @@ public sealed class HudStatusIconHost : MonoBehaviour, IStatusIconPresenter
     public void Present(StatusIconProjection projection)
     {
         if (projection.Revision == _lastRevision) return;
+        // 跟随原生 HUD 的 TOOLS APPEAR 再创建/显示图标，避免在开局动画前提前出现。
+        if (!_toolsAppeared) return;
         _lastRevision = projection.Revision;
 
         var enabled = projection.Icons
@@ -127,9 +140,14 @@ public sealed class HudStatusIconHost : MonoBehaviour, IStatusIconPresenter
             {
                 visibleKeys.Add(state.Key);
                 EnsureIcon(state.Key);
+                if (_icons.TryGetValue(state.Key, out var view))
+                    view.Set(state);
             }
-            if (_icons.TryGetValue(state.Key, out var view))
-                view.Set(state);
+            else if (_icons.TryGetValue(state.Key, out var hidden))
+            {
+                Destroy(hidden.Root);
+                _icons.Remove(state.Key);
+            }
         }
 
         // 只有可见集合变化才重排；数值变化（圆环刻度/文字）不触发整行布局。
@@ -146,6 +164,13 @@ public sealed class HudStatusIconHost : MonoBehaviour, IStatusIconPresenter
         _icons.Clear();
         _visibleKeys.Clear();
         _lastRevision = -1;
+    }
+
+    private void OnToolsAppear()
+    {
+        _toolsAppeared = true;
+        StatusIconProjector.Current?.Refresh();
+        RebuildLayout();
     }
 
     private void EnsureIcon(string key)

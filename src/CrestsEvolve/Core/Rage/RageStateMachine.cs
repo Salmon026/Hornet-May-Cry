@@ -289,15 +289,7 @@ public sealed class RageStateMachine
                     Exit(context);
                     break;
                 }
-                if (_behavior.ShouldExit(context))
-                {
-                    Exit(context);
-                    break;
-                }
-
-                _superRageRemaining = Math.Max(0, _superRageRemaining - deltaSeconds);
                 _behavior.Tick(deltaSeconds, context);
-                if (_superRageRemaining <= 0) Exit(context, expired: true);
                 break;
         }
     }

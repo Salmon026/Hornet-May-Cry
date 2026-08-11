@@ -48,7 +48,7 @@ public sealed class FracturedMaskHudDriverTests
         var icon = Icon(ledger);
         Assert.True(icon.Visible);
         Assert.Equal(6, icon.Max);
-        Assert.Equal(2, icon.Current);
+        Assert.Equal(3, icon.Current);
         Assert.Equal(StatusIconDefaults.RedColor, icon.ColorOverride);
         driver.Dispose();
     }
@@ -60,17 +60,20 @@ public sealed class FracturedMaskHudDriverTests
 
         Assert.True(driver.TryRepair());
         Assert.Equal(2, Icon(ledger).Current);
+        Assert.True(Icon(ledger).Visible);
         driver.Dispose();
     }
 
     [Fact]
-    public void TryRepair_AtZero_ReturnsFalse()
+    public void TryRepair_AtOne_ReturnsFalseAndHides()
     {
         var (_, ledger, driver, _) = Create(level: 1);
 
         Assert.True(driver.TryRepair());
+        Assert.True(driver.TryRepair());
         Assert.False(driver.TryRepair());
         Assert.Equal(0, Icon(ledger).Current);
+        Assert.False(Icon(ledger).Visible);
         driver.Dispose();
     }
 
@@ -80,11 +83,12 @@ public sealed class FracturedMaskHudDriverTests
         var (events, ledger, driver, _) = Create(level: 2);
         driver.TryRepair();
         driver.TryRepair();
+        driver.TryRepair();
         Assert.Equal(0, Icon(ledger).Current);
 
         events.PublishBenchRested();
 
-        Assert.Equal(2, Icon(ledger).Current);
+        Assert.Equal(3, Icon(ledger).Current);
         driver.Dispose();
     }
 
@@ -92,12 +96,13 @@ public sealed class FracturedMaskHudDriverTests
     public void EnemyKilledInWhiteSlot_Increments()
     {
         var (events, ledger, driver, _) = Create(level: 1, whiteSlot: true);
-        driver.TryRepair();
-        Assert.Equal(0, Icon(ledger).Current);
+        Assert.True(driver.TryRepair());
+        Assert.Equal(2, Icon(ledger).Current);
 
         events.Publish(new EnemyKilledEvent(1, "test-enemy"));
 
-        Assert.Equal(1, Icon(ledger).Current);
+        Assert.Equal(3, Icon(ledger).Current);
+        Assert.True(Icon(ledger).Visible);
         driver.Dispose();
     }
 
@@ -105,11 +110,12 @@ public sealed class FracturedMaskHudDriverTests
     public void EnemyKilledOutsideWhiteSlot_DoesNotIncrement()
     {
         var (events, ledger, driver, _) = Create(level: 1, whiteSlot: false);
-        driver.TryRepair();
+        Assert.True(driver.TryRepair());
 
         events.Publish(new EnemyKilledEvent(1, "test-enemy"));
 
-        Assert.Equal(0, Icon(ledger).Current);
+        Assert.Equal(2, Icon(ledger).Current);
+        Assert.True(Icon(ledger).Visible);
         driver.Dispose();
     }
 
@@ -130,7 +136,7 @@ public sealed class FracturedMaskHudDriverTests
     {
         var (_, ledger, driver, levels) = Create(level: 2);
         driver.TryRepair();
-        Assert.Equal(1, Icon(ledger).Current);
+        Assert.Equal(2, Icon(ledger).Current);
 
         levels.SetLevel(FracturedMaskHudDriver.ToolName, 3);
 

@@ -22,7 +22,7 @@ public sealed class LogUiPresenter : IUiPresenter
             $"stacks={projection.EnhancementStacks} remaining={projection.RemainingSeconds:F1} " +
             $"marked=({projection.RedMarkedHealth}R/{projection.GreenMarkedHealth}G/" +
             $"{projection.PurpleMarkedHealth}P/{projection.BlueMarkedHealth}B/" +
-            $"shard={projection.ShardRepairCount}) " +
+            $"overflow={projection.RedOverflow}R/{projection.GreenOverflow}G) " +
             $"rage={projection.Rage} superRage={projection.SuperRage} special={projection.SpecialMode} " +
             $"charmOffset={projection.CharmLevelOffset} shield={projection.SilkShieldRemaining} " +
             $"rageRemaining={projection.RageRemainingSeconds:F1}");

@@ -13,7 +13,6 @@ public sealed class MarkedHealthServiceTests
         public int Blue { get; set; }
         public int Queued { get; set; }
         public string Crest { get; set; } = "none";
-        public bool WitchSuperRage { get; set; }
         public MarkedHealthService Service { get; }
 
         public Harness(HealthBalanceOptions? options = null)
@@ -23,7 +22,6 @@ public sealed class MarkedHealthServiceTests
                 () => Blue,
                 () => Queued,
                 () => Crest,
-                () => WitchSuperRage,
                 amount =>
                 {
                     Blue = amount;
@@ -57,7 +55,7 @@ public sealed class MarkedHealthServiceTests
     }
 
     [Fact]
-    public void BeastCapEight_DiscardsOverflow()
+    public void BeastCapEight_AccumulatesDiscard()
     {
         var harness = new Harness();
         harness.Crest = "Warrior";
@@ -70,6 +68,8 @@ public sealed class MarkedHealthServiceTests
         Assert.Equal(8, harness.Blue);
         Assert.Equal(0, second.ConvertedUnits);
         Assert.Equal(8, harness.Blue);
+        Assert.Equal(9, harness.Service.RedOverflow); // 第一次丢 4，第二次丢 5
+        Assert.Equal(9, harness.Service.Snapshot.RedOverflow);
     }
 
     [Fact]
@@ -84,35 +84,71 @@ public sealed class MarkedHealthServiceTests
 
         Assert.Equal(0, result.ConvertedUnits);
         Assert.Equal(8, harness.Blue);
+        Assert.Equal(5, harness.Service.GreenOverflow);
     }
 
     [Fact]
-    public void WitchSuperRageCap_NinetyNine()
+    public void WitchDirectGrant_ClampsToEight()
     {
         var harness = new Harness();
         harness.Crest = "Witch";
-        harness.WitchSuperRage = true;
         harness.Blue = 8;
 
         harness.Service.GrantGreen(5);
         harness.Service.GrantGreen(100);
 
-        Assert.Equal(99, harness.Blue);
+        Assert.Equal(8, harness.Blue);
+        Assert.Equal(105, harness.Service.GreenOverflow);
     }
 
     [Fact]
-    public void ExitSuperRage_ClampsToEight()
+    public void NonCustom_DoesNotAccumulateOverflow()
+    {
+        var harness = new Harness();
+        harness.Crest = "Hunter";
+        harness.Blue = 9; // 原版上限 9，已满
+
+        harness.Service.GrantRed(2);
+        harness.Service.GrantGreen(3);
+
+        Assert.Equal(0, harness.Service.RedOverflow);
+        Assert.Equal(0, harness.Service.GreenOverflow);
+    }
+
+    [Fact]
+    public void ResetOverflow_OnCrestSwitchBenchDeath()
     {
         var harness = new Harness();
         harness.Crest = "Witch";
-        harness.WitchSuperRage = true;
-        harness.Service.TickSuperRage(true);
-        harness.Blue = 99;
+        harness.Blue = 8;
+        harness.Service.GrantGreen(5);
+        Assert.Equal(5, harness.Service.GreenOverflow);
 
-        harness.WitchSuperRage = false;
-        harness.Service.TickSuperRage(false);
+        harness.Service.OnCrestSwitch();
+        Assert.Equal(0, harness.Service.GreenOverflow);
 
-        Assert.Equal(8, harness.Blue);
+        harness.Service.GrantGreen(4);
+        harness.Service.OnBenchRested();
+        Assert.Equal(0, harness.Service.GreenOverflow);
+
+        harness.Service.GrantGreen(4);
+        harness.Service.OnPlayerDied();
+        Assert.Equal(0, harness.Service.GreenOverflow);
+    }
+
+    [Fact]
+    public void Snapshot_IncludesOverflow()
+    {
+        var harness = new Harness();
+        harness.Crest = "Warrior";
+        harness.Blue = 8;
+        harness.Service.GrantRed(6);
+        harness.Crest = "Witch";
+        harness.Service.GrantGreen(2);
+
+        var snapshot = harness.Service.Snapshot;
+        Assert.Equal(6, snapshot.RedOverflow);
+        Assert.Equal(2, snapshot.GreenOverflow);
     }
 
     [Fact]
@@ -175,72 +211,6 @@ public sealed class MarkedHealthServiceTests
     }
 
     [Fact]
-    public void BeastSuperRageHeal_ConvertsThreeToOne_WithCap()
-    {
-        var harness = new Harness();
-
-        harness.Service.HandleBeastSuperRageHeal(8);
-
-        Assert.Equal(2, harness.Service.Snapshot.ShardRepairCount);
-        Assert.Equal(2, harness.Service.Snapshot.ShardRepairRemainder);
-
-        harness.Service.HandleBeastSuperRageHeal(1); // 余数 2 + 1 = 3 → +1，上限 6
-        Assert.Equal(3, harness.Service.Snapshot.ShardRepairCount);
-        Assert.Equal(0, harness.Service.Snapshot.ShardRepairRemainder);
-
-        harness.Service.GrantBeastSuperRageRepair(5);
-        Assert.Equal(6, harness.Service.Snapshot.ShardRepairCount); // 3+5=8 封顶 6
-    }
-
-    [Fact]
-    public void BeastSuperRageRepair_ConsumeAndReset()
-    {
-        var harness = new Harness();
-        harness.Service.GrantBeastSuperRageRepair(2);
-
-        Assert.True(harness.Service.TryConsumeBeastSuperRageRepair());
-        Assert.Equal(1, harness.Service.Snapshot.ShardRepairCount);
-        Assert.True(harness.Service.TryConsumeBeastSuperRageRepair());
-        Assert.False(harness.Service.TryConsumeBeastSuperRageRepair());
-
-        harness.Service.GrantBeastSuperRageRepair(3);
-        harness.Service.ResetSuperRageConversion();
-        Assert.Equal(0, harness.Service.Snapshot.ShardRepairCount);
-        Assert.Equal(0, harness.Service.Snapshot.ShardRepairRemainder);
-    }
-
-    [Fact]
-    public void WitchSuperRageHeal_ConvertsTwoToOne_WithCap()
-    {
-        var harness = new Harness();
-        harness.Crest = "Witch";
-        harness.WitchSuperRage = true;
-
-        harness.Service.HandleWitchSuperRageHeal(5);
-
-        Assert.Equal(2, harness.Blue); // 5 → 2 格蓝血，余 1
-        Assert.Equal(2, harness.Service.Snapshot.Green);
-
-        harness.Service.HandleWitchSuperRageHeal(1); // 余 1 + 1 = 2 → +1
-        Assert.Equal(3, harness.Blue);
-    }
-
-    [Fact]
-    public void WitchSuperRageHeal_RespectsCapAndKeepsRemainder()
-    {
-        var harness = new Harness();
-        harness.Crest = "Witch";
-        harness.WitchSuperRage = true;
-        harness.Blue = 99;
-
-        harness.Service.HandleWitchSuperRageHeal(4);
-
-        Assert.Equal(99, harness.Blue); // 满 99 不再转换
-        harness.Service.ResetSuperRageConversion();
-        Assert.Equal(0, harness.Service.Snapshot.ShardRepairCount);
-    }
-
-    [Fact]
     public void Snapshot_IncludesQueuedBlue()
     {
         var harness = new Harness();
@@ -250,18 +220,5 @@ public sealed class MarkedHealthServiceTests
 
         Assert.Equal(5, harness.Service.Snapshot.Blue);
         Assert.Equal(5, harness.Service.Snapshot.Red);
-    }
-
-    [Fact]
-    public void BeastSuperRageRepairCap_ConstructorClampsPositive()
-    {
-        Assert.Throws<System.ArgumentOutOfRangeException>(() => new MarkedHealthService(
-            HealthBalanceOptions.Defaults,
-            () => 0,
-            () => 0,
-            () => "Warrior",
-            () => false,
-            _ => { },
-            0));
     }
 }

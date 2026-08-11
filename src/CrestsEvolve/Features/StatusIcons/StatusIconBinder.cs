@@ -25,7 +25,7 @@ public static class StatusIconBinder
         {
             var section = $"UI.StatusIcons.{def.Key}";
             var textureDefault = def.Texture ?? "placeholder";
-            var enabledDefault = def.Key != "rage.fury";
+            var enabledDefault = true;
             icons[def.Key] = new StatusIconEntryOptions(
                 Enabled: config.Bind(section, "Enabled", enabledDefault, $"Show the {def.Key} icon.").Value,
                 Max: config.Bind(section, "Max", def.Max, $"Maximum value for {def.Key}.").Value,
@@ -40,6 +40,13 @@ public static class StatusIconBinder
                 log.LogWarning($"[StatusIcons] migrating {def.Key} texture to '{def.Texture}' (stale config default).");
                 icons[def.Key] = icons[def.Key] with { Texture = def.Texture };
             }
+        }
+
+        // 不灭之握固定 4/4：旧运行配置里可能残留 Max=10，强制收敛到 4。
+        if (icons.TryGetValue(WitchGraspDriver.IconKey, out var grasp) && grasp.Max != 4)
+        {
+            log.LogWarning($"[StatusIcons] forcing {WitchGraspDriver.IconKey} max to 4 (不灭之握 4/4).");
+            icons[WitchGraspDriver.IconKey] = grasp with { Max = 4 };
         }
 
         foreach (var tool in StatusIconDefaults.ToolIcons)

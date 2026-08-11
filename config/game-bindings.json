@@ -290,6 +290,103 @@
       "returnTypeName": null,
       "required": false
     },
+    "inventory.slot.start-selection": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "InventoryItemToolManager"
+      ],
+      "methodCandidates": [
+        "StartSelection"
+      ],
+      "parameterTypeNames": [
+        "InventoryToolCrestSlot"
+      ],
+      "returnTypeName": null,
+      "required": false
+    },
+    "inventory.slot.end-selection": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "InventoryItemToolManager"
+      ],
+      "methodCandidates": [
+        "EndSelection"
+      ],
+      "parameterTypeNames": [
+        "InventoryItemTool"
+      ],
+      "returnTypeName": null,
+      "required": false
+    },
+    "inventory.slot.invalid": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "InventoryToolCrestSlot"
+      ],
+      "methodCandidates": [
+        "IsSlotInvalid"
+      ],
+      "parameterTypeNames": [
+        "GlobalEnums.ToolItemType",
+        "InventoryToolCrestSlot"
+      ],
+      "returnTypeName": "System.Boolean",
+      "required": false
+    },
+    "inventory.crest.set-current": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "InventoryToolCrestList"
+      ],
+      "methodCandidates": [
+        "SetCurrentCrest"
+      ],
+      "parameterTypeNames": [
+        "InventoryToolCrest",
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "returnTypeName": null,
+      "required": false
+    },
+    "inventory.crest.load-slots": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "InventoryToolCrest"
+      ],
+      "methodCandidates": [
+        "GetEquippedForSlots"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
+    },
+    "hero.tool.throw": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "ThrowTool"
+      ],
+      "parameterTypeNames": [
+        "System.Boolean"
+      ],
+      "returnTypeName": null,
+      "required": false
+    },
     "tool.use.resolved": {
       "assemblyCandidates": [
         "Assembly-CSharp"
@@ -543,6 +640,30 @@
       ],
       "fieldCandidates": [
         "healthBlue"
+      ],
+      "required": false
+    },
+    "hero.tool.willthrow": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "fieldCandidates": [
+        "willThrowTool"
+      ],
+      "required": false
+    },
+    "hero.tool.queued-auto-throw": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "fieldCandidates": [
+        "queuedAutoThrowTool"
       ],
       "required": false
     },

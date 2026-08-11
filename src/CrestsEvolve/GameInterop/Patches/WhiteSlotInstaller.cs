@@ -70,13 +70,32 @@ internal static class WhiteSlotInstaller
             {
                 data.Slots.RemoveRange(slots.Length, data.Slots.Count - slots.Length);
             }
+            SanitizeWhiteSlotDuplicates(data.Slots, slots, WhiteType.Value);
             playerData.ToolEquips.SetData(crest.name, data);
         }
         _log?.LogInfo($"[WhiteSlotInstaller] white slots added to {ToolItemManager.GetAllCrests().Count()} crests.");
+        TryRefreshEquippedState();
         }
         catch (System.Exception ex)
         {
             _log?.LogError($"[WhiteSlotInstaller] failed to add white slots: {ex}");
+        }
+    }
+
+    /// <summary>
+    /// 白槽直接写 PlayerData.ToolEquips 后主动清 ToolItemManager.toolCache，
+    /// 否则 Gameplay.XXXTool.Status.IsEquipped（走缓存）可能拿到过期 false，白槽功能不生效。
+    /// </summary>
+    private static void TryRefreshEquippedState()
+    {
+        try
+        {
+            ToolItemManager.RefreshEquippedState();
+            ToolItemManager.SendEquippedChangedEvent(true);
+        }
+        catch (Exception ex)
+        {
+            _log?.LogWarning($"[WhiteSlotInstaller] RefreshEquippedState/SendEquippedChangedEvent failed: {ex.Message}");
         }
     }
 
@@ -88,6 +107,29 @@ internal static class WhiteSlotInstaller
             AttackBinding = AttackToolBinding.Neutral,
             IsLocked = false,
         };
+
+    /// <summary>
+    /// 同一个工具只能占一个白槽；旧存档/通用槽同步错误导致重复时，保留第一个并清空后续重复项。
+    /// </summary>
+    private static void SanitizeWhiteSlotDuplicates(
+        List<ToolCrestsData.SlotData> dataSlots,
+        ToolCrest.SlotInfo[] slots,
+        ToolItemType whiteType)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < slots.Length && i < dataSlots.Count; i++)
+        {
+            if (slots[i].Type != whiteType) continue;
+            var tool = dataSlots[i].EquippedTool ?? "";
+            if (tool.Length == 0) continue;
+            if (!seen.Add(tool))
+            {
+                var slot = dataSlots[i];
+                slot.EquippedTool = "";
+                dataSlots[i] = slot;
+            }
+        }
+    }
 
     /// <summary>
     /// 按位置最近邻重算 Nav 导航索引（行为参考 BetterBeastCrest ToolSlotNavigationHelper，

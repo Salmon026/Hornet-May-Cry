@@ -4,7 +4,9 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using BepInEx.Logging;
+using CrestsEvolve.Core.Events;
 using CrestsEvolve.Features.Tools;
+using CrestsEvolve.Features.Tools.Blue;
 using GlobalEnums;
 using GlobalSettings;
 using HarmonyLib;
@@ -24,8 +26,15 @@ namespace CrestsEvolve.GameInterop.Patches;
 /// </summary>
 public static class BlueToolEffectPatches
 {
+    /// <summary>丝轴延展器设计上限：基础 9 + 加成最高 27 = 36（用户确认按 mod 设计）。</summary>
+    private const int SilkMaxCapacity = 36;
+
     public static Func<string, int>? GetLevel;
     public static Func<string, bool>? IsEquippedInWhiteSlot;
+    /// <summary>Revenge Crystal 受击 L2/L3 额外冰雕回调；复用白槽同一条 RevengeCrystalSpawner 路径。</summary>
+    public static Action<int>? SpawnRevengeCrystals;
+    /// <summary>生质液瓶白槽修饰的“额外蓝血”原子回调（amount = 超出原版 1 格的补量）。</summary>
+    public static Action<int>? AddExtraBlueHealth;
 
     private static ManualLogSource? _log;
     private static bool _warned;
@@ -50,6 +59,13 @@ public static class BlueToolEffectPatches
     private static double _pendingPoisonMultiplier = 1.0;
     private static double _pendingSilkMultiplier = 1.0;
     private static int _quickSlingRemaining;
+    private static int _revengeHealthBefore = -1;
+    private static ToolItem? _quickSlingTool;
+    private static FieldInfo? _quickeningTimeLeft;
+    private static FieldInfo? _imbuementTimeLeft;
+    private static FieldInfo? _nailAttackBaseScale;
+    private static string? _pendingWhiteSlotTool;
+    private static double _pendingWhiteSlotMultiplier = 1.0;
     private static readonly ConditionalWeakTable<HeroWispLantern, WispCooldownCache> _wispCooldownCache = new();
     private static readonly ConditionalWeakTable<NailAttackBase, SlashScaleCache> _slashScales = new();
 
@@ -99,6 +115,9 @@ public static class BlueToolEffectPatches
         }
         _queuedAutoThrowTool = AccessTools.Field(typeof(HeroController), "queuedAutoThrowTool");
         _willThrowTool = AccessTools.Field(typeof(HeroController), "willThrowTool");
+        _quickeningTimeLeft = AccessTools.Field(typeof(HeroController), "quickeningTimeLeft");
+        _imbuementTimeLeft = AccessTools.Field(typeof(HeroNailImbuement), "imbuementTimeLeft");
+        _nailAttackBaseScale = AccessTools.Field(typeof(NailAttackBase), "scale");
         _resetMaggotCharm = AccessTools.Method(typeof(HeroController), "ResetMaggotCharm");
         _heroCState = AccessTools.Field(typeof(HeroController), "cState");
         _whipLashing = _heroCState == null ? null : AccessTools.Field(_heroCState.FieldType, "whipLashing");
@@ -106,6 +125,9 @@ public static class BlueToolEffectPatches
         _lastWallClinging = false;
         _invulnEndTime = 0f;
         _invulnCoroutineRunning = false;
+        ClearQuickSling();
+        ClearPendingWhiteSlot();
+        _revengeHealthBefore = -1;
     }
 
     /// <summary>工具等级效果自带的伤害倍率（护佑钟/花芯囊 2/3 级），供 ToolUpgradePatches 与中毒管线复用。</summary>
@@ -151,7 +173,13 @@ public static class BlueToolEffectPatches
         var fx = EffectsFor("Longneedle");
         if (fx.NailLengthMultiplier <= 1.0 && fx.NailWidthMultiplier <= 1.0 && fx.NailWhiteLengthMultiplier <= 1.0) return;
         _slashScales.Remove(__instance);
-        _slashScales.Add(__instance, new SlashScaleCache { Original = __instance.transform.localScale });
+        // 必须缓存 NailAttackBase.scale 基础字段，而不是 transform.localScale：
+        // 原版 OnSlashStarting 每次都会用 scale 重新计算，transform.localScale 会残留上一刀的放大结果，
+        // 若缓存它再乘一次，就会变成“一直挥刀一直涨攻击距离”。
+        var baseScale = _nailAttackBaseScale != null
+            ? (Vector3)(_nailAttackBaseScale.GetValue(__instance) ?? Vector3.one)
+            : __instance.transform.localScale;
+        _slashScales.Add(__instance, new SlashScaleCache { Original = baseScale });
     }
 
     public static void LongneedleSlashPostfix(NailAttackBase __instance)
@@ -283,7 +311,28 @@ public static class BlueToolEffectPatches
         {
             bonus *= 2;
         }
-        __result = __instance.CurrentSilkMaxBasic + bonus;
+        // 根修：丝线上限按 mod 设计为 36；
+        // 同时 DrawSpoolPrefix 让丝线轴右端盖帽按实际上限绘制，而不是停留在基础 9。
+        __result = Math.Min(__instance.CurrentSilkMaxBasic + bonus, SilkMaxCapacity);
+    }
+
+    /// <summary>
+    /// 根修：原版 SilkSpool.DrawSpool 只按 CurrentSilkMaxBasic 计算右端盖帽位置，
+    /// 不会跟随我们加成的 CurrentSilkMax；把差值并入 maxOffset，让丝线轴按升级后的上限绘制。
+    /// </summary>
+    public static void DrawSpoolPrefix(ref int maxOffset)
+    {
+        try
+        {
+            var playerData = PlayerData.instance;
+            if (playerData == null) return;
+            var extra = playerData.CurrentSilkMax - playerData.CurrentSilkMaxBasic;
+            if (extra > 0) maxOffset += extra;
+        }
+        catch (Exception ex)
+        {
+            WarnOnce(ex);
+        }
     }
 
     public static void BrollyHitPrefix(ref HitInstance hitInstance)
@@ -334,7 +383,77 @@ public static class BlueToolEffectPatches
             var flash = ReadDazzleFlashPrefab(bindFsm, isUpgraded: def.Name == "Dazzle Bind Upgraded");
             if (flash == null) return;
             var position = __instance.transform.position + new Vector3(0f, 0f, -0.21f);
-            UnityEngine.Object.Instantiate(flash, position, Quaternion.identity);
+            // Vanilla Dazzle? uses SpawnObjectFromGlobalPool; reuse the same pool extension so RecycleSelf works.
+            flash.Spawn(position, Quaternion.identity);
+        }
+        catch (Exception ex)
+        {
+            WarnOnce(ex);
+        }
+    }
+
+    public static void RevengeCrystalTakeDamagePrefix(HeroController __instance)
+    {
+        _revengeHealthBefore = -1;
+        if (__instance == null) return;
+        var pd = __instance.playerData;
+        if (pd == null) return;
+        _revengeHealthBefore = pd.health + pd.healthBlue;
+    }
+
+    /// <summary>
+    /// Revenge Crystal L2/L3: on actual health loss, add extra statues on top of the vanilla 1
+    /// (L2 total 2, L3 total 3). White slot no longer skips the damage extras.
+    /// </summary>
+    public static void RevengeCrystalTakeDamagePostfix(HeroController __instance)
+    {
+        if (__instance == null) return;
+        try
+        {
+            var pd = __instance.playerData;
+            if (pd == null) return;
+            var before = _revengeHealthBefore;
+            _revengeHealthBefore = -1;
+            if (before < 0) return;
+            if (pd.health + pd.healthBlue >= before) return; // blocked/absorbed: no actual damage
+
+            var toolName = RevengeCrystalWhiteSlotDriver.ToolName;
+            var fx = EffectsFor(toolName);
+            var equipped = ToolItemManager.IsToolEquipped(toolName);
+            var white = IsEquippedInWhiteSlot?.Invoke(toolName) ?? false;
+            var level = GetLevel?.Invoke(toolName) ?? 0;
+            var configured = fx.RevengeCrystalCount;
+            var shouldSpawn = RevengeCrystalRules.ShouldSpawnExtras(equipped, white, level, configured);
+            var extras = RevengeCrystalRules.ExtraCount(configured);
+            if (!shouldSpawn || extras <= 0) return;
+            SpawnRevengeCrystals?.Invoke(extras);
+        }
+        catch (Exception ex)
+        {
+            WarnOnce(ex);
+        }
+    }
+
+    /// <summary>
+    /// Revenge Crystal L2/L3 on HeroController.DoSpecialDamage (hazards/quick/frost/tag damage).
+    /// The vanilla path sends HERO DAMAGED EXTRA unconditionally in this method (even when the
+    /// hit is blocked/absorbed), so extras are spawned without the health-delta gate to match it.
+    /// </summary>
+    public static void RevengeCrystalSpecialDamagePostfix(HeroController __instance)
+    {
+        if (__instance == null) return;
+        try
+        {
+            var toolName = RevengeCrystalWhiteSlotDriver.ToolName;
+            var fx = EffectsFor(toolName);
+            var equipped = ToolItemManager.IsToolEquipped(toolName);
+            var white = IsEquippedInWhiteSlot?.Invoke(toolName) ?? false;
+            var level = GetLevel?.Invoke(toolName) ?? 0;
+            var configured = fx.RevengeCrystalCount;
+            var shouldSpawn = RevengeCrystalRules.ShouldSpawnExtras(equipped, white, level, configured);
+            var extras = RevengeCrystalRules.ExtraCount(configured);
+            if (!shouldSpawn || extras <= 0) return;
+            SpawnRevengeCrystals?.Invoke(extras);
         }
         catch (Exception ex)
         {
@@ -676,28 +795,59 @@ public static class BlueToolEffectPatches
     {
         try
         {
-            if (!Gameplay.QuickSlingTool.Status.IsEquipped || ToolItemManager.IsCustomToolOverride)
+            var quickSlingEquipped = Gameplay.QuickSlingTool.Status.IsEquipped
+                || IsEquippedInWhiteSlot?.Invoke("Quick Sling") == true;
+            if (!quickSlingEquipped || ToolItemManager.IsCustomToolOverride)
             {
                 _quickSlingRemaining = 0;
+                _quickSlingTool = null;
                 return;
             }
+
             var tool = _willThrowTool?.GetValue(__instance) as ToolItem;
             if (tool == null)
             {
                 _quickSlingRemaining = 0;
+                _quickSlingTool = null;
                 return;
             }
+
             var fx = EffectsFor("Quick Sling");
             var count = fx.QuickSlingThrowCount > 0 ? fx.QuickSlingThrowCount : 2;
-            var whiteExtra = fx.QuickSlingWhiteExtras && IsWhiteExtraTool(tool.name);
-            if (count <= 2 && !whiteExtra)
+            var whiteSlotModifier = QuickSlingWhiteSlotRules.ShouldApplyWhiteSlotModifier(
+                fx,
+                IsEquippedInWhiteSlot?.Invoke("Quick Sling") == true,
+                tool.name);
+
+            if (whiteSlotModifier)
             {
+                // 白槽修饰工具：只记“单次动作”的增强，不进入连投链，
+                // 也不写 queuedAutoThrowTool（这些工具走 ThrowTool 事件分支，不会触发自动补投）。
                 _quickSlingRemaining = 0;
+                _quickSlingTool = null;
+                if (!isAutoThrow)
+                {
+                    _pendingWhiteSlotTool = tool.name;
+                    _pendingWhiteSlotMultiplier =
+                        string.Equals(tool.name, "Lifeblood Syringe", StringComparison.Ordinal)
+                            ? QuickSlingWhiteSlotRules.SyringeBlueHealth(fx)
+                            : QuickSlingWhiteSlotRules.DurationMultiplier(fx);
+                }
                 return;
             }
-            if (!isAutoThrow)
+
+            if (QuickSlingWhiteSlotRules.ShouldStartThrowChain(false, count))
             {
-                _quickSlingRemaining = count - 1;
+                _quickSlingTool = tool;
+                if (!isAutoThrow)
+                {
+                    _quickSlingRemaining = count - 1;
+                }
+            }
+            else
+            {
+                _quickSlingRemaining = 0;
+                _quickSlingTool = null;
             }
         }
         catch (Exception ex)
@@ -711,37 +861,133 @@ public static class BlueToolEffectPatches
         try
         {
             if (_quickSlingRemaining <= 0) return;
-            if (!Gameplay.QuickSlingTool.Status.IsEquipped || ToolItemManager.IsCustomToolOverride)
+            var quickSlingEquipped = Gameplay.QuickSlingTool.Status.IsEquipped
+                || IsEquippedInWhiteSlot?.Invoke("Quick Sling") == true;
+            if (!quickSlingEquipped || ToolItemManager.IsCustomToolOverride)
             {
                 _quickSlingRemaining = 0;
+                _quickSlingTool = null;
                 return;
             }
+
             if (!isAutoThrow)
             {
-                // 手动投掷：维持自动链（原版常规工具已设置；白槽例外工具需要补设）。
-                if (_quickSlingRemaining >= 1)
-                {
-                    _queuedAutoThrowTool?.SetValue(__instance, true);
-                }
+                // 手动投掷：原版已把 queuedAutoThrowTool 置 true，这里保持链状态即可。
                 return;
             }
+
             var toolAfter = _willThrowTool?.GetValue(__instance) as ToolItem;
             if (toolAfter != null)
             {
                 // 自动投掷未走完（FSM 路径或失败）：停止链，避免无限重试。
                 _quickSlingRemaining = 0;
+                _quickSlingTool = null;
                 _queuedAutoThrowTool?.SetValue(__instance, false);
                 return;
             }
-            if (_quickSlingRemaining > 1)
+
+            if (_quickSlingRemaining > 1 && _quickSlingTool != null)
             {
                 _quickSlingRemaining--;
+                // 原版自动投掷尾部会清空 willThrowTool；必须写回同一工具才能继续下一次自动投掷。
+                _willThrowTool?.SetValue(__instance, _quickSlingTool);
                 _queuedAutoThrowTool?.SetValue(__instance, true);
             }
             else
             {
                 _quickSlingRemaining = 0;
+                _quickSlingTool = null;
             }
+        }
+        catch (Exception ex)
+        {
+            WarnOnce(ex);
+        }
+    }
+
+    public static void ThrowToolEndPostfix(HeroController __instance)
+    {
+        if (_quickSlingRemaining <= 0)
+        {
+            _quickSlingTool = null;
+        }
+    }
+
+    /// <summary>跳蚤蜜酿：原版 ActivateQuickening 写入 quickeningTimeLeft 后按重投系数放大。</summary>
+    public static void ActivateQuickeningPostfix(HeroController __instance)
+    {
+        if (_pendingWhiteSlotTool != "Flea Brew" || _quickeningTimeLeft == null) return;
+        try
+        {
+            if (_pendingWhiteSlotMultiplier <= 1.0) return;
+            var current = (float)(_quickeningTimeLeft.GetValue(__instance) ?? 0f);
+            _quickeningTimeLeft.SetValue(__instance, current * (float)_pendingWhiteSlotMultiplier);
+        }
+        catch (Exception ex)
+        {
+            WarnOnce(ex);
+        }
+        finally
+        {
+            ClearPendingWhiteSlot();
+        }
+    }
+
+    /// <summary>燧石板：原版 SetElement 写入 imbuementTimeLeft 后按重投系数放大。</summary>
+    public static void NailImbuementSetElementPostfix(HeroNailImbuement __instance)
+    {
+        if (_pendingWhiteSlotTool != "Flintstone" || _imbuementTimeLeft == null) return;
+        try
+        {
+            if (_pendingWhiteSlotMultiplier <= 1.0) return;
+            var current = (float)(_imbuementTimeLeft.GetValue(__instance) ?? 0f);
+            _imbuementTimeLeft.SetValue(__instance, current * (float)_pendingWhiteSlotMultiplier);
+        }
+        catch (Exception ex)
+        {
+            WarnOnce(ex);
+        }
+        finally
+        {
+            ClearPendingWhiteSlot();
+        }
+    }
+
+    /// <summary>
+    /// 工具使用成功回调：生质液瓶白槽修饰一次性补足蓝血（原版动作本身已 +1，
+    /// 这里把剩余量通过 AddExtraBlueHealth 原子补上，不再重复发送 ADD BLUE HEALTH 事件）。
+    /// </summary>
+    public static void OnToolUsed(ToolUsedEvent toolUsed)
+    {
+        if (_pendingWhiteSlotTool != "Lifeblood Syringe") return;
+        if (!string.Equals(toolUsed.ToolName, "Lifeblood Syringe", StringComparison.Ordinal)) return;
+        var total = Math.Max(1, (int)Math.Round(_pendingWhiteSlotMultiplier));
+        var bonus = Math.Max(0, total - 1);
+        if (bonus > 0)
+        {
+            AddExtraBlueHealth?.Invoke(bonus);
+        }
+        ClearPendingWhiteSlot();
+    }
+
+    private static void ClearPendingWhiteSlot()
+    {
+        _pendingWhiteSlotTool = null;
+        _pendingWhiteSlotMultiplier = 1.0;
+    }
+
+    private static void ClearQuickSling(HeroController? hero = null)
+    {
+        // 只有确实挂着自定义速射索链时才需要清理排队自动投掷标记；
+        // 否则不能碰原版自己的 queuedAutoThrowTool（避免打断原版 Quick Sling L1 等自动链）。
+        var hadActiveChain = _quickSlingRemaining > 0 || _quickSlingTool != null;
+        _quickSlingRemaining = 0;
+        _quickSlingTool = null;
+        if (hero == null || !hadActiveChain) return;
+        try
+        {
+            // 链中止时必须同时清掉排队自动投掷标记，否则 CanTurn 恒为 false（角色不转身）。
+            _queuedAutoThrowTool?.SetValue(hero, false);
         }
         catch (Exception ex)
         {
@@ -935,18 +1181,25 @@ public static class BlueToolEffectPatches
 
     private static bool HandleMossTool(HeroController hero, ToolItem tool, FieldInfo? hitsField, int silk)
     {
-        if (tool == null || !tool.Status.IsEquipped) return false;
+        if (tool == null) return false;
         var name = tool.name;
+        if (!WhiteToolSystem.IsEquippedAnywhere(name)) return false;
         var level = GetLevel?.Invoke(name) ?? 0;
         var white = IsEquippedInWhiteSlot?.Invoke(name) ?? false;
         var def = ToolCatalog.Find(name);
         var effects = def?.ResolveEffects(level, white) ?? ToolEffectSpec.None;
         if (level == 0 && !white) return false; // 未启用升级时交给原版
 
+        var perHitSpools = MossRules.PerHitSpools(effects.MossSpoolsPerHit, silk);
         if (effects.MossSilkPerWhiteHit > 0)
         {
             // 白槽特殊功能：受击直接产生丝线而不是绿色丝球。
             hero.AddSilk(effects.MossSilkPerWhiteHit, false, SilkSpool.SilkAddSource.Moss);
+            hitsField?.SetValue(hero, 0);
+            GameCameras.instance.silkSpool.SetMossState(0);
+            _log?.LogDebug(
+                $"[Moss][probe] tool={name} level={level} white={white} " +
+                $"branch=white-direct silk={effects.MossSilkPerWhiteHit}");
             return true;
         }
 
@@ -954,13 +1207,18 @@ public static class BlueToolEffectPatches
         if (tracker >= 2)
         {
             hitsField?.SetValue(hero, 0);
-            hero.AddSilk(silk, false, SilkSpool.SilkAddSource.Moss);
+            hero.AddSilk(perHitSpools, false, SilkSpool.SilkAddSource.Moss);
+            _log?.LogDebug(
+                $"[Moss][probe] tool={name} level={level} white={white} " +
+                $"branch=convert silk={perHitSpools}");
         }
         else
         {
             hitsField?.SetValue(hero, tracker);
-            var count = effects.MossSpoolsPerHit > 0 ? effects.MossSpoolsPerHit : silk;
-            GameCameras.instance.silkSpool.SetMossState(1, count);
+            GameCameras.instance.silkSpool.SetMossState(1, perHitSpools);
+            _log?.LogDebug(
+                $"[Moss][probe] tool={name} level={level} white={white} " +
+                $"branch=spools count={perHitSpools}");
         }
         return true;
     }
@@ -974,7 +1232,7 @@ public static class BlueToolEffectPatches
         return def.ResolveEffects(level, white).ColdDebuffImmune;
     }
 
-    private static ToolEffectSpec EffectsFor(string toolName)
+    public static ToolEffectSpec EffectsFor(string toolName)
     {
         var def = ToolCatalog.Find(toolName);
         if (def == null) return ToolEffectSpec.None;
@@ -988,11 +1246,6 @@ public static class BlueToolEffectPatches
             HeroController.instance?.playerData?.CurrentCrestID,
             "Witch",
             StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsWhiteExtraTool(string toolName) =>
-        string.Equals(toolName, "Flintstone", StringComparison.Ordinal)
-        || string.Equals(toolName, "Flea Brew", StringComparison.Ordinal)
-        || string.Equals(toolName, "Lifeblood Syringe", StringComparison.Ordinal);
 
     /// <summary>
     /// 锯齿环命中识别：优先 RepresentingTool，兜底按 Source 对象名含 Brolly（U 启发式，待本机验证）。
@@ -1050,15 +1303,10 @@ public static class BlueToolEffectPatches
 
     private static ToolDefinition? FindDazzleDefinition()
     {
-        if (ToolItemManager.IsToolEquipped("Dazzle Bind Upgraded"))
-        {
-            return ToolCatalog.Find("Dazzle Bind Upgraded");
-        }
-        if (ToolItemManager.IsToolEquipped("Dazzle Bind"))
-        {
-            return ToolCatalog.Find("Dazzle Bind");
-        }
-        return null;
+        var name = DazzleWhiteRules.SelectDefinitionName(
+            upgradedEquipped: WhiteToolSystem.IsEquippedAnywhere(DazzleWhiteRules.UpgradedName),
+            baseEquipped: WhiteToolSystem.IsEquippedAnywhere(DazzleWhiteRules.BaseName));
+        return name == null ? null : ToolCatalog.Find(name);
     }
 
     private static GameObject? ReadDazzleFlashPrefab(PlayMakerFSM? bindFsm, bool isUpgraded)

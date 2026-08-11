@@ -199,8 +199,8 @@ public sealed class RageBehaviorGateTests
         Assert.Equal(RageHealDecision.RefreshSuperRage, new HunterRageBehavior(HunterBalanceOptions.Defaults, () => true).HandleHealRequest(ctx, heal));
         Assert.Equal(RageHealDecision.RefreshSuperRage, new WandererRageBehavior(() => true).HandleHealRequest(ctx, heal));
         Assert.Equal(RageHealDecision.Allow, new ReaperRageBehavior(() => true).HandleHealRequest(ctx, heal));
-        Assert.Equal(RageHealDecision.Consume, new BeastRageBehavior(() => true).HandleHealRequest(ctx, heal));
-        Assert.Equal(RageHealDecision.Consume, new WitchRageBehavior(() => true).HandleHealRequest(ctx, heal));
+        Assert.Equal(RageHealDecision.Allow, new BeastRageBehavior(() => true).HandleHealRequest(ctx, heal));
+        Assert.Equal(RageHealDecision.Allow, new WitchRageBehavior(() => true).HandleHealRequest(ctx, heal));
         Assert.Equal(RageHealDecision.Allow, new ArchitectRageBehavior(() => true).HandleHealRequest(ctx, heal));
         Assert.Equal(RageHealDecision.Allow, new ShamanRageBehavior(() => true).HandleHealRequest(ctx, heal));
     }

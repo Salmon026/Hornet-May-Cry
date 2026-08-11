@@ -34,7 +34,7 @@ public sealed class BeastRageBehavior : IRageBehavior
     public int AttacksPerBonus => 6;
 
     public RageHealDecision HandleHealRequest(RageContext context, RageHealRequest heal) =>
-        RageHealDecision.Consume; // BEA-023：回血转为碎面甲修复次数
+        RageHealDecision.Allow; // 2026-08-12 用户确认移除 3:1 碎面甲修复转换，超级亡怒治疗恢复正常流程
 
     public RageDamageResponse OnPlayerDamaged(RageContext context, RageDamageEvent damage) =>
         RageDamageResponse.Keep;

@@ -227,6 +227,12 @@
       "status": "E1"
     },
     {
+      "logicalId": "tool.effect.longneedle.base-scale",
+      "symbol": "NailAttackBase.scale",
+      "status": "E1",
+      "note": "OnSlashStarting resets localScale from this base field each swing; upgrade multipliers must cache this instead of previous localScale"
+    },
+    {
       "logicalId": "tool.effect.wisp",
       "symbol": "HeroWispLantern.OnEquipsChanged/SpawnWispsRoutine/wispSpawnCooldown + HeroController.TakeSilk(Wisp)",
       "status": "E1"
@@ -300,7 +306,7 @@
       "logicalId": "tool.effect.revenge-crystal",
       "symbol": "Revenge Crystal Hornet/Spikes FSM",
       "status": "E1",
-      "note": "Spawn mount point not yet located in static dump; wiring pending"
+      "note": "Spawn mount point not in static dump; 0.53.0 wires via RevengeCrystalSpawner (Addressables key U, pending in-game verification); full record in 工具/反编译-2026-08-12_记忆晶石FSM/README.md"
     },
     {
       "logicalId": "tool.effect.reserve-bind",
@@ -406,6 +412,69 @@
     {
       "logicalId": "dash.sprint.state",
       "symbol": "HeroController.cState.isSprinting / dashing",
+      "status": "E1"
+    },
+    {
+      "logicalId": "inventory.slot.start-selection",
+      "symbol": "InventoryItemToolManager.StartSelection(InventoryToolCrestSlot)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "inventory.slot.end-selection",
+      "symbol": "InventoryItemToolManager.EndSelection(InventoryItemTool)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "inventory.slot.invalid",
+      "symbol": "InventoryToolCrestSlot.IsSlotInvalid(ToolItemType, InventoryToolCrestSlot)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "inventory.crest.set-current",
+      "symbol": "InventoryToolCrestList.SetCurrentCrest(InventoryToolCrest, bool, bool)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "inventory.crest.load-slots",
+      "symbol": "InventoryToolCrest.GetEquippedForSlots()",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hero.tool.throw",
+      "symbol": "HeroController.ThrowTool(bool)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hero.quickening.activate",
+      "symbol": "HeroController.ActivateQuickening()",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hero.quickening.time-left",
+      "symbol": "HeroController.quickeningTimeLeft",
+      "status": "E1",
+      "note": "Flea Brew Burst -> ActivateQuickening sets this; white Quick Sling multiplies by n"
+    },
+    {
+      "logicalId": "hero.nail-imbuement.time-left",
+      "symbol": "HeroNailImbuement.imbuementTimeLeft",
+      "status": "U",
+      "note": "SetElement sets this; local GameAdjustments reference only, local decompile pending"
+    },
+    {
+      "logicalId": "event.add-blue-health",
+      "symbol": "EventRegister \"ADD BLUE HEALTH\" / \"ADD PURPLE HEALTH\"",
+      "status": "E1",
+      "note": "Lifeblood Syringe FSM emits; Blue Health Control consumes; white Quick Sling re-sends n-1 times"
+    },
+    {
+      "logicalId": "hero.tool.willthrow",
+      "symbol": "HeroController.willThrowTool",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hero.tool.queued-auto-throw",
+      "symbol": "HeroController.queuedAutoThrowTool",
       "status": "E1"
     },
     {

@@ -59,4 +59,21 @@ public sealed class StatusIconFeatureTests
 
         Assert.Equal(revision, ledger.Revision);
     }
+
+    [Fact]
+    public void RegisterAllIcons_OnlyFuryWhiteToolIsRegistered()
+    {
+        var ledger = new StatusIconLedger();
+        var options = new StatusIconOptions();
+
+        StatusIconFeature.RegisterAllIcons(ledger, options, new PassiveEffectOptions { Enabled = true });
+
+        var keys = ledger.Snapshot().Icons.Select(i => i.Key).ToArray();
+        Assert.Contains(StatusIconDefaults.ToolKey("Fury of the Fallen"), keys);
+        Assert.DoesNotContain(StatusIconDefaults.ToolKey("Void Heart"), keys);
+        Assert.DoesNotContain(StatusIconDefaults.ToolKey("Hiveblood"), keys);
+        Assert.DoesNotContain(StatusIconDefaults.ToolKey("Kingsoul"), keys);
+        Assert.DoesNotContain(StatusIconDefaults.ToolKey("Weaversong"), keys);
+        Assert.DoesNotContain(StatusIconDefaults.ToolKey("Ionia"), keys);
+    }
 }

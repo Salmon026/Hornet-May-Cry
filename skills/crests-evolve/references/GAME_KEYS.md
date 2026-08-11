@@ -314,6 +314,7 @@ Feature ID 永不复用。需求修改保留旧 ID 状态并新增 ID。
 | 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
 |---|---|---|---|---|---|
 | 长爪命中框 | `NailAttackBase.OnSlashStarting` / `Gameplay.LongNeedleMultiplier` | 方法/属性 | 普攻/蓄力命中框缩放入口 | E1 | 工具升级反编译 |
+| 长爪基础缩放 | `NailAttackBase.scale` | 字段 | OnSlashStarting 每次用该基础值重算 localScale；升级倍率必须缓存此字段而非上一刀残留的 localScale | E1 | 工具升级反编译/NailAttackBase.decompiled.cs 31/154 |
 | 灵火提灯 | `HeroWispLantern.OnEquipsChanged` / `SpawnWispsRoutine` / `wispSpawnCooldown`；`HeroController.TakeSilk(Wisp)` | 方法/字段 | 召唤间隔与白槽免丝 | E1 | 同上 |
 | 蚤母卵 | `PlayerData.SilkSkillCost` | 属性 getter | 丝技能消耗（满血门控） | E1 | 同上 |
 | 针徽 | `HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime`；`SilkGain(HitInstance)` | 属性/方法 | 蓄力时间与蓄力回丝 | E1 | 同上 |
@@ -325,6 +326,9 @@ Feature ID 永不复用。需求修改保留旧 ID 状态并新增 ID。
 | 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
 |---|---|---|---|---|---|
 | 速射索连投 | `HeroController.ThrowTool(bool)` / `queuedAutoThrowTool` | 方法/字段 | 手动+自动投掷链 | E1 | 工具升级反编译 |
+| 跳蚤蜜酿时长 | `HeroController.ActivateQuickening()` / `quickeningTimeLeft` | 方法/字段 | Flea Brew Burst → ActivateQuickening 写入 `quickeningTimeLeft`；白槽速射索按 n 放大 | E1 | 白槽与速射索/HeroController.cs |
+| 燧石板时长 | `HeroNailImbuement.SetElement()` / `imbuementTimeLeft` | 方法/字段 | SetElement 写入 `imbuementTimeLeft`；GameAdjustments 同挂点 | E3/U | 本地 GameAdjustments 源码；本机反编译待补 |
+| 生质液瓶加蓝 | `EventRegister "ADD BLUE HEALTH" / "ADD PURPLE HEALTH"` | 事件 | 生质液瓶 FSM 发事件，Blue Health Control 消费；白槽速射索补发 n-1 次 | E1 | HEALTH-001 FSM dump |
 | 纯净花环免疫 | `HeroController.AddToMaggotCharmTimer` / `DidMaggotCharmHit` / `PlayerData.MaggotCharmHits` | 方法/字段 | 感染计数入口 | E1 | 同上 |
 | 纯净花环修复 | `HeroController.ResetMaggotCharm` / `EventRegister "MAGGOT CHECK"` | 方法/事件 | 花环归零修复 | E1 | 同上 |
 
@@ -357,7 +361,7 @@ Feature ID 永不复用。需求修改保留旧 ID 状态并新增 ID。
 | 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
 |---|---|---|---|---|---|
 | 爪镜闪光伤害 | `HealthManager.Hit` / `hero_dazzle_flash` | 方法/对象 | 治疗/受伤触发闪光与伤害 | E1（命中识别 U） | 工具升级反编译 + FSM dump |
-| 记忆晶石 | `Revenge Crystal Hornet / Spikes` FSM | FSM | 受击生成冰像/爆炸 | E1 对象存在，接线待证据 | FSM dump（生成挂载点缺失） |
+| 记忆晶石 | `Revenge Crystal Hornet / Spikes` FSM | FSM | 受击生成冰像/爆炸 | E1 对象存在；0.53.0 自建生成器接线，地址 key U 待本机验证 | FSM dump（生成挂载点缺失，`RevengeCrystalSpawner` 直接加载 prefab）；完整记录 `工具/反编译-2026-08-12_记忆晶石FSM/README.md` |
 
 ### 13.9 工具 12 修复 Key（E1，2026-08-11）
 
@@ -431,3 +435,16 @@ Feature ID 永不复用。需求修改保留旧 ID 状态并新增 ID。
 | 液体系补液 | `ToolItemLiquidsData.Data.RefillsLeft/SeenEmptyState/UsedExtra` | public 字段 | Flea Brew/生质液瓶 refills | E1 | Key审计/ToolItemLiquidsData.decompiled.cs |
 | 液体系补满入口 | `ToolItemStatesLiquid.RefillRefills(bool)` / `TakeLiquid(int,bool)` | 方法 | 无直接上 Buff API；Buff 触发链 U | E1/U | 工具升级系统/ToolItemStatesLiquid.decompiled.cs |
 | 蓄力斩冲刺阶段无敌 | 无 vanilla 成员 | — | 保持对象名 `Charge Slash` + 0.35s 租约近似 | U | 工具升级系统/NailAttackBase.decompiled.cs |
+
+## 16. 白槽/速射索修复补充（反编译，2026-08-11，0.43.0）
+
+证据目录：`工具/反编译-2026-08-11_白槽与速射索/`；`Assembly-CSharp.dll` SHA-256 `70713BB2...7114BB`。
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 白槽空槽选工具 | `InventoryItemToolManager.StartSelection(InventoryToolCrestSlot)` | 方法 | 原版只列出 `toolItem.ToolType == slot.Type`；补丁允许蓝/黄/白 | E1 | InventoryItemToolManager.cs 836 |
+| 白槽确认装备 | `InventoryItemToolManager.EndSelection(InventoryItemTool)` | 方法 | 原版要求 `SelectedSlot.Type == tool.ToolType`；补丁对白槽放行 | E1 | 同上 862 |
+| 白槽导航判定 | `InventoryToolCrestSlot.IsSlotInvalid(ToolItemType, InventoryToolCrestSlot)` | 方法 | 原版仅同类型有效；补丁让白槽对蓝/黄/白不判无效 | E1 | InventoryToolCrestSlot.cs 716 |
+| 速射索自动链 | `HeroController.ThrowTool(bool)` / `willThrowTool` / `queuedAutoThrowTool` | 方法/字段 | 自动投掷尾部清空两者；升级连投需在 Postfix 重新写回 `willThrowTool` | E1 | HeroController.cs 3583/3764 |
+| 工具页切换纹章 | `InventoryToolCrestList.SetCurrentCrest(InventoryToolCrest, bool, bool)` | 方法 | 工具页选择/切换纹章时调用；诊断补丁在此打印 ToolEquips | E1 | InventoryToolCrestList.cs 389 |
+| 工具页加载槽位 | `InventoryToolCrest.GetEquippedForSlots()` | 方法 | 把纹章存档工具装入 UI 槽位；诊断补丁在此打印 ToolEquips | E1 | InventoryToolCrest.cs 301 |

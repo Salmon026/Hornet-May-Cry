@@ -140,9 +140,16 @@ public sealed class ToolEffectSpecTests
         var def = Def("Quick Sling");
         Assert.Equal(3, def.ResolveEffects(2, false).QuickSlingThrowCount);
         Assert.Equal(4, def.ResolveEffects(3, false).QuickSlingThrowCount);
-        Assert.True(def.ResolveEffects(0, true).QuickSlingWhiteExtras);
+        Assert.Equal(3.0, def.ResolveEffects(2, false).QuickSlingDurationMultiplier, 4);
+        Assert.Equal(4.0, def.ResolveEffects(3, false).QuickSlingDurationMultiplier, 4);
+        Assert.True(def.ResolveEffects(0, true).QuickSlingWhiteSlotModifier);
+        Assert.Equal(2.0, def.ResolveEffects(0, true).QuickSlingDurationMultiplier, 4);
+        Assert.Equal(2, def.ResolveEffects(0, true).QuickSlingSyringeBlueHealth);
+        Assert.Equal(3, def.ResolveEffects(2, true).QuickSlingSyringeBlueHealth);
         Assert.Equal(4, def.ResolveEffects(3, true).QuickSlingThrowCount);
-        Assert.True(def.ResolveEffects(3, true).QuickSlingWhiteExtras);
+        Assert.True(def.ResolveEffects(3, true).QuickSlingWhiteSlotModifier);
+        Assert.Equal(4.0, def.ResolveEffects(3, true).QuickSlingDurationMultiplier, 4);
+        Assert.Equal(4, def.ResolveEffects(3, true).QuickSlingSyringeBlueHealth);
     }
 
     [Fact]

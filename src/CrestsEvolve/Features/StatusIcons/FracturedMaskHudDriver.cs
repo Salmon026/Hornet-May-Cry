@@ -8,7 +8,7 @@ using CrestsEvolve.Features.Tools;
 namespace CrestsEvolve.Features.StatusIcons;
 
 /// <summary>
-/// 碎面甲 HUD 唯一写者：红 6/6；初始充能 = 有效工具等级（1/2/3），坐椅恢复初始；
+/// 碎面甲 HUD 唯一写入者：红 6/6；初始充能 = 有效工具等级（1/2/3），坐椅恢复初始；
 /// 破碎时充能 >0 则 -1 并请求立即修复；白槽击败敌人 +1（上限 6）。
 /// </summary>
 public sealed class FracturedMaskHudDriver : IDisposable
@@ -23,9 +23,6 @@ public sealed class FracturedMaskHudDriver : IDisposable
     private readonly Func<bool> _isEquipped;
     private readonly ToolLevelService _levels;
     private readonly Func<bool> _isInWhiteSlot;
-    private readonly Func<bool>? _superRageActive;
-    private readonly Func<int>? _superRageRepairCount;
-    private readonly Func<bool>? _tryConsumeSuperRageRepair;
     private readonly FracturedMaskState _state;
     private bool _started;
     private bool _warnedEquip;
@@ -38,10 +35,7 @@ public sealed class FracturedMaskHudDriver : IDisposable
         FracturedMaskOptions options,
         Func<bool> isEquipped,
         ToolLevelService levels,
-        Func<bool> isInWhiteSlot,
-        Func<bool>? superRageActive = null,
-        Func<int>? superRageRepairCount = null,
-        Func<bool>? tryConsumeSuperRageRepair = null)
+        Func<bool> isInWhiteSlot)
     {
         _log = log;
         _events = events;
@@ -50,9 +44,6 @@ public sealed class FracturedMaskHudDriver : IDisposable
         _isEquipped = isEquipped;
         _levels = levels;
         _isInWhiteSlot = isInWhiteSlot;
-        _superRageActive = superRageActive;
-        _superRageRepairCount = superRageRepairCount;
-        _tryConsumeSuperRageRepair = tryConsumeSuperRageRepair;
         _state = new FracturedMaskState(options.MaxCharges);
     }
 
@@ -70,13 +61,6 @@ public sealed class FracturedMaskHudDriver : IDisposable
     public bool TryRepair()
     {
         if (!_started) return false;
-        if (_superRageActive?.Invoke() == true)
-        {
-            // 野兽亡怒plus：面甲破损优先消耗超级亡怒修复次数池。
-            var consumed = _tryConsumeSuperRageRepair?.Invoke() ?? false;
-            if (consumed) Write();
-            return consumed;
-        }
         var repaired = _state.OnBreak();
         Write();
         return repaired;
@@ -133,17 +117,9 @@ public sealed class FracturedMaskHudDriver : IDisposable
     private void Write()
     {
         var key = StatusIconDefaults.ToolKey(ToolName);
-        if (_superRageActive?.Invoke() == true)
-        {
-            _ledger.SetMax(key, IconOwner, _options.MaxCharges);
-            _ledger.SetVisible(key, IconOwner, true);
-            _ledger.Set(key, IconOwner, Math.Max(0, _superRageRepairCount?.Invoke() ?? 0));
-            _ledger.SetColorOverride(key, IconOwner, StatusIconDefaults.RedColor);
-            return;
-        }
         var equipped = SafeEquipped();
         _ledger.SetMax(key, IconOwner, _options.MaxCharges);
-        _ledger.SetVisible(key, IconOwner, equipped);
+        _ledger.SetVisible(key, IconOwner, equipped && _state.Charges > 0);
         _ledger.Set(key, IconOwner, equipped ? _state.Charges : 0);
         _ledger.SetColorOverride(key, IconOwner, equipped ? StatusIconDefaults.RedColor : null);
     }

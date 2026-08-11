@@ -102,9 +102,6 @@ public static class BalanceBinder
         ReaperExplosionRadius: config.Bind(
             "Rage", "ReaperExplosionRadius", 3.0,
             "Reaper super-rage crit explosion radius in meters (REA-024) [待实测].").Value,
-        BeastSuperRageRepairCap: config.Bind(
-            "Rage", "BeastSuperRageRepairCap", 6,
-            "Beast super-rage shard-repair charge cap (BEA-023, xlsx).").Value,
         WitchDashSilkPerHit: config.Bind(
             "Rage", "WitchDashSilkPerHit", 1,
             "Silk restored per dash hit during Witch super rage (WIT-024, xlsx) [待实测].").Value,

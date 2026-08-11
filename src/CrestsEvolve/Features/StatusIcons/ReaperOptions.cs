@@ -8,6 +8,7 @@ namespace CrestsEvolve.Features.StatusIcons;
 public sealed record ReaperStrongOptions(
     bool Enabled,
     double DropRateWindowSeconds,
+    double StackDurationSeconds,
     double SilkDropP1,
     double SilkDropP2,
     double SilkDropP3,
@@ -44,6 +45,7 @@ public static class ReaperBinder
     {
         var strongEnabled = config.Bind("Reaper.StrongAttack", "Enabled", true, "Enable the Reaper strong-attack icon and drop-rate window (REA-060).").Value;
         var dropWindow = config.Bind("Reaper.StrongAttack", "DropRateWindowSeconds", 4.0, "How many seconds at the start of Reaper enhancement use the modified silk drop rates.").Value;
+        var stackDuration = config.Bind("Reaper.StrongAttack", "StackDurationSeconds", 7.0, "Seconds added to the Reaper enhancement duration each time bind completes while enhanced.").Value;
         var dropText = config.Bind("Reaper.StrongAttack", "SilkDropProbabilities", "0.15,0.50,0.35", "Silk bundle drop probabilities (1/2/3 orbs) during the drop-rate window.").Value;
         var autoCollect = config.Bind("Reaper.StrongAttack", "AutoCollectEnabled", true, "Auto-collect Reaper silk bundles on natural expiry or bind completion while enhanced.").Value;
         var (p1, p2, p3) = ParseDropProbabilities(dropText, log);
@@ -67,6 +69,7 @@ public static class ReaperBinder
         var strong = new ReaperStrongOptions(
             strongEnabled,
             Math.Max(0.0, dropWindow),
+            Math.Max(0.0, stackDuration),
             p1,
             p2,
             p3,

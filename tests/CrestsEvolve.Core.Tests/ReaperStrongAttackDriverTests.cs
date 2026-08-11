@@ -1,3 +1,4 @@
+using System;
 using BepInEx.Logging;
 using CrestsEvolve.Core.Events;
 using CrestsEvolve.Core.UI;
@@ -16,10 +17,12 @@ public sealed class ReaperStrongAttackDriverTests
     }
 
     private static ReaperStrongOptions Options(bool enabled = true) =>
-        new(enabled, 4.0, 0.15, 0.50, 0.35, true);
+        new(enabled, 4.0, 7.0, 0.15, 0.50, 0.35, true);
 
     private static (GameEventHub Events, StatusIconLedger Ledger, ReaperStrongAttackDriver Driver, State State, FakeClock Clock) Create(
-        bool enabled = true)
+        bool enabled = true,
+        Action<float>? addDuration = null,
+        Action? clearDuration = null)
     {
         var log = new ManualLogSource("test");
         var events = new GameEventHub(log, trace: false);
@@ -30,7 +33,8 @@ public sealed class ReaperStrongAttackDriverTests
         var gate = new PassiveGate("reaper", PassiveCrestIds.Reaper);
         gate.Update("reaper", true);
         var driver = new ReaperStrongAttackDriver(
-            log, events, ledger, gate, () => state.Mode, () => state.Seconds, Options(enabled), clock);
+            log, events, ledger, gate, () => state.Mode, () => state.Seconds, Options(enabled), clock,
+            addDuration: addDuration, clearDuration: clearDuration);
         PassiveEffects.SetPassivesActive(true);
         return (events, ledger, driver, state, clock);
     }
@@ -40,6 +44,9 @@ public sealed class ReaperStrongAttackDriverTests
 
     private static bool Visible(StatusIconLedger ledger) =>
         ledger.Snapshot().Icons.Single(i => i.Key == ReaperStrongAttackDriver.IconKey).Visible;
+
+    private static int Max(StatusIconLedger ledger) =>
+        ledger.Snapshot().Icons.Single(i => i.Key == ReaperStrongAttackDriver.IconKey).Max;
 
     [Fact]
     public void Start_WithoutEnhancement_HiddenAndZero()
@@ -68,7 +75,7 @@ public sealed class ReaperStrongAttackDriverTests
     }
 
     [Fact]
-    public void Countdown_ClampsToMaxSixteen()
+    public void Countdown_DynamicMaxShowsTwenty()
     {
         var (_, ledger, driver, state, _) = Create();
         driver.Start();
@@ -77,7 +84,37 @@ public sealed class ReaperStrongAttackDriverTests
 
         driver.Tick(0);
 
-        Assert.Equal(16, Current(ledger));
+        Assert.Equal(20, Current(ledger));
+        Assert.Equal(20, Max(ledger));
+        driver.Dispose();
+    }
+
+    [Fact]
+    public void BindCompleted_WhileEnhanced_StacksDurationAndMax()
+    {
+        var state = new State { Mode = true, Seconds = 10f };
+        var log = new ManualLogSource("test");
+        var events = new GameEventHub(log, trace: false);
+        var ledger = new StatusIconLedger();
+        ledger.Register(new StatusIconDefinition(ReaperStrongAttackDriver.IconKey, ReaperStrongAttackDriver.IconOwner, 10));
+        var clock = new FakeClock();
+        var gate = new PassiveGate("reaper", PassiveCrestIds.Reaper);
+        gate.Update("reaper", true);
+        var driver = new ReaperStrongAttackDriver(
+            log, events, ledger, gate, () => state.Mode, () => state.Seconds, Options(), clock,
+            addDuration: seconds => state.Seconds += seconds,
+            clearDuration: () => { });
+        PassiveEffects.SetPassivesActive(true);
+        driver.Start();
+        driver.Tick(0);
+
+        Assert.Equal(10, Current(ledger));
+        Assert.Equal(10, Max(ledger));
+
+        events.PublishBindCompleted();
+
+        Assert.Equal(17, Current(ledger));
+        Assert.Equal(17, Max(ledger));
         driver.Dispose();
     }
 

@@ -50,6 +50,7 @@ public sealed class GameEventPatches : IDisposable
     public void Install()
     {
         _active = this;
+        _benchWasOnBench = false;
         foreach (var binding in EventBindings)
         {
             if (binding.Prefix != null && binding.Postfix != null)
@@ -84,6 +85,7 @@ public sealed class GameEventPatches : IDisposable
     public void Dispose()
     {
         _active = null;
+        _benchWasOnBench = false;
         _installed.Clear();
     }
 
@@ -186,14 +188,20 @@ public sealed class GameEventPatches : IDisposable
         active._events.PublishAfter(new PlayerDamageEvent(damageAmount, "hazard." + hazardType));
     }
 
-    // ---- 治疗（Applied 暂为请求值近似，精确治疗量由后续治疗管线接管）----
-    private static bool AddHealthPrefix(int amount)
+    // ---- 治疗（Prefix 记录治疗前血量缺口，Postfix 用前后差值算实际治疗量）----
+    private static bool AddHealthPrefix(HeroController __instance, int amount, ref int __state)
     {
         var active = _active;
         if (active is null || amount <= 0) return true;
-        active._events.PublishRequested(new HealEvent(amount, 0, "heal.addhealth"));
 
-        if (active._events.InterceptHeal(new HealEvent(amount, 0, "heal.addhealth")))
+        var playerData = __instance?.playerData;
+        var before = playerData?.health ?? 0;
+        var missing = Math.Max(0, Math.Max(1, playerData?.maxHealth ?? 0) - before);
+        __state = before;
+        var heal = new HealEvent(amount, 0, "heal.addhealth", missing);
+
+        active._events.PublishRequested(heal);
+        if (active._events.InterceptHeal(heal))
         {
             active._log.LogInfo($"[Heal] consumed by interceptor (amount={amount})");
             return false;
@@ -201,11 +209,17 @@ public sealed class GameEventPatches : IDisposable
         return true;
     }
 
-    private static void AddHealthPostfix(int amount)
+    private static void AddHealthPostfix(HeroController __instance, int amount, ref int __state)
     {
         var active = _active;
         if (active is null || amount <= 0) return;
-        active._events.PublishResolved(new HealEvent(amount, amount, "heal.addhealth"));
+
+        var playerData = __instance?.playerData;
+        var before = __state;
+        var after = playerData?.health ?? before;
+        var applied = Math.Max(0, after - before);
+        var missing = Math.Max(0, Math.Max(1, playerData?.maxHealth ?? 0) - before);
+        active._events.PublishResolved(new HealEvent(amount, applied, "heal.addhealth", missing));
     }
 
     // ---- 丝线获得 ----
@@ -293,11 +307,21 @@ public sealed class GameEventPatches : IDisposable
     }
 
     // ---- 坐椅子 ----
+    private static bool _benchWasOnBench;
+
     private static void SetOnBenchPostfix(bool onBench)
     {
         var active = _active;
-        if (active is null || !onBench) return;
-        active._events.PublishBenchRested();
+        if (active is null)
+        {
+            _benchWasOnBench = onBench;
+            return;
+        }
+        if (onBench && !_benchWasOnBench)
+        {
+            active._events.PublishBenchRested();
+        }
+        _benchWasOnBench = onBench;
     }
 
     // ---- 玩家死亡 ----

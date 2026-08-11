@@ -23,7 +23,7 @@ public sealed class CrestPassiveIconDriverTests
             ["wanderer"] = new[] { ("wanderer.combo", "wanderer") },
         };
         PassiveEffects.SetPassivesActive(true);
-        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "hunter");
+        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "hunter", () => true);
 
         driver.Start("hunter");
 
@@ -46,7 +46,7 @@ public sealed class CrestPassiveIconDriverTests
             ["wanderer"] = new[] { ("wanderer.combo", "wanderer") },
         };
         PassiveEffects.SetPassivesActive(true);
-        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "hunter");
+        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "hunter", () => true);
         driver.Start("hunter");
 
         events.Publish(new CrestChangedEvent("hunter", "wanderer"));
@@ -74,7 +74,7 @@ public sealed class CrestPassiveIconDriverTests
             ["Spell"] = new[] { ("shaman.cycle", "shaman") },
         };
         PassiveEffects.SetPassivesActive(true);
-        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "Hunter_v2");
+        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "Hunter_v2", () => true);
 
         driver.Start("Hunter_v2");
         Assert.True(IsVisible(ledger, "hunter.conqueror"));
@@ -107,7 +107,7 @@ public sealed class CrestPassiveIconDriverTests
             },
         };
         PassiveEffects.SetPassivesActive(true);
-        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "reaper");
+        var driver = new CrestPassiveIconDriver(events, ledger, targets, () => "reaper", () => true);
 
         driver.Start("reaper");
 
@@ -118,6 +118,36 @@ public sealed class CrestPassiveIconDriverTests
 
         Assert.False(IsVisible(ledger, "reaper.strong"));
         Assert.False(IsVisible(ledger, "reaper.subblade"));
+        driver.Dispose();
+    }
+
+    [Fact]
+    public void PassiveToolUnequipped_HidesAllIcons()
+    {
+        var log = new ManualLogSource("test");
+        var events = new GameEventHub(log, trace: false);
+        var ledger = new StatusIconLedger();
+        ledger.Register(new StatusIconDefinition("architect.cycle", "architect", 10));
+        ledger.Register(new StatusIconDefinition("shaman.cycle", "shaman", 10));
+        var targets = new Dictionary<string, IReadOnlyList<(string Key, string Owner)>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Toolmaster"] = new[] { ("architect.cycle", "architect") },
+            ["Spell"] = new[] { ("shaman.cycle", "shaman") },
+        };
+        var passiveToolEquipped = true;
+        PassiveEffects.SetPassivesActive(true);
+        var driver = new CrestPassiveIconDriver(
+            events, ledger, targets, () => "Toolmaster", () => passiveToolEquipped);
+        driver.Start("Toolmaster");
+        Assert.True(IsVisible(ledger, "architect.cycle"));
+
+        // 即使静态 PassivesActive 还停留在旧值，直接查询被动工具佩戴也必须隐藏全部图标。
+        PassiveEffects.SetPassivesActive(true);
+        passiveToolEquipped = false;
+        events.PublishToolEquipsChanged();
+
+        Assert.False(IsVisible(ledger, "architect.cycle"));
+        Assert.False(IsVisible(ledger, "shaman.cycle"));
         driver.Dispose();
     }
 
