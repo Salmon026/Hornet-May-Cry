@@ -1,0 +1,15 @@
+﻿FSM: Globalise  GO: HudCamera  version=1  startState=Init
+EVENTS:
+  LEVEL LOADED (system=True, global=False)
+GLOBAL TRANSITIONS:
+  [LEVEL LOADED] -> Init
+VARIABLES:
+  gameObject Self = PPtr(null)
+STATE: Init [START]
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: SetGameObject enabled=True
+    variable: FsmGameObject = PPtr(null) (HUD Camera)
+    gameObject: FsmGameObject = PPtr(null) (Self)
+    everyFrame: bool = false
+

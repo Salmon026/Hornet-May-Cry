@@ -1,0 +1,11 @@
+{
+  "namespace": "arbaz9234",
+  "name": "AllCrestWillCrit",
+  "description": "Makes all crests give critical hits.",
+  "version_number": "1.1.0",
+  "dependencies": [
+    "BepInEx-BepInExPack_Silksong-5.4.2304"
+  ],
+  "website_url": "",
+  "FullName": "arbaz9234-AllCrestWillCrit"
+}

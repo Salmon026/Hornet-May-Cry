@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>CrestsEvolve</AssemblyName>
+    <RootNamespace>CrestsEvolve</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" />
+    <PackageReference Include="HarmonyX" Version="2.9.0" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" />
+    <!-- Optional adapters. Pin versions only after validating against the local game setup. -->
+    <!-- <PackageReference Include="Needleforge" Version="0.9.0" /> -->
+    <!-- <PackageReference Include="Silksong.FsmUtil" Version="0.3.17" /> -->
+    <!-- <PackageReference Include="Silksong.PrepatcherPlugin" Version="1.4.0" /> -->
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\config\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!--
+    Game assemblies are referenced from the local Silksong install (SilksongPath is
+    defaulted in Directory.Build.props and can be overridden with -p:SilksongPath=...).
+    Add more Managed DLLs only when the compiler reports them as missing, e.g.:
+    <Reference Include="PlayMaker">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/PlayMaker.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  -->
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/Assembly-CSharp.dll')">
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/UnityEngine.UI.dll')">
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/PlayMaker.dll')">
+    <Reference Include="PlayMaker">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/PlayMaker.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.Localization.dll')">
+    <Reference Include="TeamCherry.Localization">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.TK2D.dll')">
+    <Reference Include="TeamCherry.TK2D">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.TK2D.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <!--
+    The game ships Newtonsoft.Json in its Managed folder; System.Text.Json 8.x
+    fails VTable setup on the game's Mono runtime and also breaks the game's
+    Newtonsoft.Json.UnityConverters initializer. Use the game's copy instead.
+  -->
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/Newtonsoft.Json.dll')">
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <!--
+    Needleforge 0.9.0 + FsmUtil + Prepatcher are required runtime plugins
+    (installed under BepInEx\plugins). Version matches the local game install.
+  -->
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/BepInEx/plugins/Voidlings-Needleforge-0.9.0/Needleforge.dll')">
+    <Reference Include="Needleforge">
+      <HintPath>$(SilksongPath)/BepInEx/plugins/Voidlings-Needleforge-0.9.0/Needleforge.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/BepInEx/plugins/silksong_modding-FsmUtil/Silksong.FsmUtil.dll')">
+    <Reference Include="Silksong.FsmUtil">
+      <HintPath>$(SilksongPath)/BepInEx/plugins/silksong_modding-FsmUtil/Silksong.FsmUtil.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/BepInEx/plugins/silksong_modding-SilksongPrepatcher/PrepatcherPlugin.dll')">
+    <Reference Include="PrepatcherPlugin">
+      <HintPath>$(SilksongPath)/BepInEx/plugins/silksong_modding-SilksongPrepatcher/PrepatcherPlugin.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

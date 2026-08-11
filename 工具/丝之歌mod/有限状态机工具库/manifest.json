@@ -1,0 +1,11 @@
+{
+  "namespace": "silksong_modding",
+  "name": "FsmUtil",
+  "description": "A library for mods to easily make changes to PlayMakerFSMs.",
+  "version_number": "0.3.12",
+  "dependencies": [
+    "BepInEx-BepInExPack_Silksong-5.4.2304"
+  ],
+  "website_url": "https://github.com/silksong-modding/Silksong.FsmUtil",
+  "FullName": "silksong_modding-FsmUtil"
+}

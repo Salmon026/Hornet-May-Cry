@@ -1,0 +1,9 @@
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.TK2D.dll')">
+    <Reference Include="TeamCherry.TK2D">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.TK2D.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <!--

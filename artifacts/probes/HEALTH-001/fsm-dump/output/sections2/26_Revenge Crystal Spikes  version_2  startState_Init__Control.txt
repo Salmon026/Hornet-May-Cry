@@ -1,0 +1,80 @@
+﻿FSM: Control  GO: Revenge Crystal Spikes  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  BREAK (system=False, global=False)
+  FIRE (system=False, global=False)
+  SPIKES BREAK (system=False, global=False)
+  SPIKES JITTER (system=False, global=False)
+GLOBAL TRANSITIONS:
+VARIABLES:
+  float Rotation = 0
+  gameObject Pt Shatter = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3813801524470131253)
+  gameObject Self = PPtr(null)
+  gameObject Sprite = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7477992687447791051)
+  gameObject Spawn Terrain Detector = Spawn Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6659262401445844427)
+STATE: Init [START]
+  -> [FINISHED] -> Active
+  ACTION: SetIsKinematic2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    isKinematic: FsmBool = true
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7477992687447791051) (Sprite)
+    active: FsmBool = true
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Spawn Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6659262401445844427) (Spawn Terrain Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7477992687447791051) (Sprite)
+    clipName: FsmString = "Spike Form"
+    animationTriggerEvent: string = "FINISHED"
+    animationCompleteEvent: string = ""
+STATE: Active
+  -> [BREAK] -> Break
+  -> [FINISHED] -> Break
+  ACTION: GetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Spawn Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6659262401445844427) (Spawn Terrain Detector)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Trigger2dEvent enabled=True
+    gameObject: FsmOwnerDefault = Spawn Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6659262401445844427) (Spawn Terrain Detector)
+    trigger: int = 1
+    collideTag: FsmString = ""
+    sendEvent: string = "BREAK"
+    storeCollider: FsmGameObject = PPtr(null)
+  ACTION: Tk2dWatchAnimationEvents enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7477992687447791051) (Sprite)
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Recycle
+  ACTION: RecycleSelf enabled=True
+STATE: Break
+  -> [FINISHED] -> Recycle
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7477992687447791051) (Sprite)
+    active: FsmBool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3813801524470131253) (Pt Shatter)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: WaitParticleSystem enabled=True
+    target: FsmOwnerDefault = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3813801524470131253) (Pt Shatter)
+    stop: FsmBool = false
+    withChildren: FsmBool = false
+    timeOut: FsmFloat = 3f
+

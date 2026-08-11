@@ -14,7 +14,8 @@ public sealed record AttackEvent(
     string SourceTag,
     double BaseDamage,
     int HitIndex = 0,
-    bool IsAdditionalDamage = false);
+    bool IsAdditionalDamage = false,
+    bool IsHeroDamage = true);
 
 public sealed class DamageContext
 {

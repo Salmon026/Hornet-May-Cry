@@ -156,7 +156,7 @@ public sealed class NativeInputAdapter
             : ReflectionLookup.ReadMember(inputHandler, "inputActions", "InputActions", "actions", "Actions");
     }
 
-    private static ActionReader? FindAction(object actionSet, IEnumerable<string> candidates)
+    internal static ActionReader? FindAction(object actionSet, IEnumerable<string> candidates)
     {
         foreach (string candidate in candidates)
         {
@@ -191,7 +191,7 @@ public sealed class NativeInputAdapter
         _log.LogWarning($"[CrestQuickSwitch] {message}");
     }
 
-    private sealed class ActionReader
+    internal sealed class ActionReader
     {
         private readonly object _action;
         private readonly System.Reflection.PropertyInfo? _isPressedProperty;

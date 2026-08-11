@@ -1,0 +1,417 @@
+===== herodynamic_assets_all.bundle =====
+
+FSM: Control  GO: Tool Barb Spine Poison Variant  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  ANTIC (system=False, global=False)
+  END (system=False, global=False)
+  FIRE (system=False, global=False)
+  SMASH (system=False, global=False)
+  THUNK (system=False, global=False)
+  LAVA (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [LAVA] -> Break
+VARIABLES:
+  float Angle = 0
+  bool Is Poison = true
+  color Poison Colour = [R = 0.9647059, G = 0.83137256, B = 0.99215686, A = 1]
+  gameObject Pt Shatter = Pt Shatter/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-1944815235225250658)
+  gameObject Self = PPtr(null)
+  gameObject Spark = Spark/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4748627550287271070)
+  gameObject Terrain Detector = Terrain Detector/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,6039878128202585246)
+  gameObject Thunk Effect = Thunk Effect/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,608496856914957470)
+  gameObject Thunked Collider = PPtr(null)
+  gameObject  = PPtr(null)
+  gameObject  = PPtr(null)
+  gameObject Pt Poison Trail = Pt Poison Trail/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4311930839069922462)
+  gameObject Pt Poison Thunk = PPtr(null)
+STATE: Init [START]
+  -> [FINISHED] -> Poison?
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Spark/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4748627550287271070) (Spark)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,6039878128202585246) (Terrain Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetPolygonCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+    resetOnExit: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = ""
+  ACTION: FindNamedChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    storeResult: FsmGameObject = PPtr(null) (Pt Poison Thunk)
+STATE: Fire
+  -> [THUNK] -> Thunk
+  -> [END] -> Break
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Barb Splinter Fly"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = ""
+  ACTION: SetCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+    resetOnExit: bool = false
+  ACTION: SetIsKinematic2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    isKinematic: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,6039878128202585246) (Terrain Detector)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: GetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Angle)
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: SetVelocityAsAngle enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    angle: FsmFloat = 0f (Angle)
+    speed: FsmFloat = 50f
+    everyFrame: bool = false
+  ACTION: SetProperty enabled=True
+    targetProperty: FsmProperty = DamageEnemies.direction => (Angle)
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 5f
+    finishEvent: string = "END"
+    realTime: bool = false
+  ACTION: Collision2dEvent enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    collision: int = 0
+    collideTag: FsmString = ""
+    sendEvent: string = "THUNK"
+    storeCollider: FsmGameObject = PPtr(null) (Thunked Collider)
+    storeForce: FsmFloat = 0f
+STATE: Recycle
+  ACTION: RecycleSelf enabled=True
+STATE: Thunk
+  -> [END] -> Break Antic
+  -> [SMASH] -> Break
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Pt Poison Thunk)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Barb Splinter Thunk"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = ""
+  ACTION: SetCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+    resetOnExit: bool = false
+  ACTION: PlayAudioEventRandom enabled=True
+    audioClips: FsmArray = FSMExpress.PlayMaker.Structs.FsmArray
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SetVelocity2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetIsKinematic2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    isKinematic: FsmBool = true
+  ACTION: SetDamageHeroAmount enabled=True
+    target: FsmOwnerDefault = [Owner]
+    damageDealt: FsmInt = 0
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Thunk Effect/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,608496856914957470) (Thunk Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Collider2DIsActive enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Thunked Collider)
+    TrueEvent: string = ""
+    FalseEvent: string = "SMASH"
+    StoreValue: FsmBool = false
+    EveryFrame: bool = true
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 1.8f
+    timeMax: FsmFloat = 2.2f
+    finishEvent: string = "END"
+    realTime: bool = false
+  ACTION: ReceivedDamage enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    collideTag: FsmString = ""
+    sendEvent: string = "SMASH"
+    sendEventHeavy: string = ""
+    sendEventSpikes: string = ""
+    sendEventLava: string = ""
+    sendEventLightning: string = ""
+    storeGameObject: FsmGameObject = PPtr(null)
+    ignoreAcid: FsmBool = false
+    ignoreLava: FsmBool = false
+    ignoreWater: FsmBool = false
+    ignoreHunterWeapon: FsmBool = false
+    ignoreTraps: FsmBool = false
+    ignoreNail: FsmBool = false
+    ignoreSpikes: FsmBool = false
+    storeDamageDealt: FsmInt = 0
+    storeDirection: FsmFloat = 0f
+    storeMagnitudeMultiplier: FsmFloat = 0f
+    firstHitOnly: FsmBool = false
+STATE: Break Antic
+  -> [FINISHED] -> Break
+  -> [SMASH] -> Break
+  ACTION: Collider2DIsActive enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Thunked Collider)
+    TrueEvent: string = ""
+    FalseEvent: string = "SMASH"
+    StoreValue: FsmBool = false
+    EveryFrame: bool = true
+  ACTION: ObjectJitter enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    x: FsmFloat = 0.05f
+    y: FsmFloat = 0.05f
+    z: FsmFloat = 0f
+    allowMovement: FsmBool = false
+    limitFps: FsmFloat = 0f
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.25f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: ReceivedDamage enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    collideTag: FsmString = ""
+    sendEvent: string = "SMASH"
+    sendEventHeavy: string = ""
+    sendEventSpikes: string = ""
+    sendEventLava: string = ""
+    sendEventLightning: string = ""
+    storeGameObject: FsmGameObject = PPtr(null)
+    ignoreAcid: FsmBool = false
+    ignoreLava: FsmBool = false
+    ignoreWater: FsmBool = false
+    ignoreHunterWeapon: FsmBool = false
+    ignoreTraps: FsmBool = false
+    ignoreNail: FsmBool = false
+    ignoreSpikes: FsmBool = false
+    storeDamageDealt: FsmInt = 0
+    storeDirection: FsmFloat = 0f
+    storeMagnitudeMultiplier: FsmFloat = 0f
+    firstHitOnly: FsmBool = false
+STATE: Break
+  -> [FINISHED] -> Recycle
+  ACTION: SetVelocity2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+    resetOnExit: bool = false
+  ACTION: SetIsKinematic2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    isKinematic: FsmBool = true
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Spark/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4748627550287271070) (Spark)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-1944815235225250658) (Pt Shatter)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Poison?
+  -> [FINISHED] -> Fire
+  ACTION: Tk2dSpriteSetColor enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-1944815235225250658) (Pt Shatter)
+    color: FsmColor = [R = 1, G = 1, B = 1, A = 1]
+    everyframe: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = true (Is Poison)
+    isTrue: string = ""
+    isFalse: string = "FINISHED"
+    everyFrame: bool = false
+  ACTION: GetPoisonTintColour enabled=True
+    colorVariable: FsmColor = [R = 0.9647059, G = 0.83137256, B = 0.99215686, A = 1] (Poison Colour)
+  ACTION: Tk2dSpriteSetColor enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-1944815235225250658) (Pt Shatter)
+    color: FsmColor = [R = 0.9647059, G = 0.83137256, B = 0.99215686, A = 1] (Poison Colour)
+    everyframe: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Poison Trail/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4311930839069922462) (Pt Poison Trail)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+
+FSM: Control  GO: Tool_dustpilo_explosion_poison  version=2  startState=Explode
+EVENTS:
+  FINISHED (system=True, global=False)
+  END (system=False, global=False)
+  ERASE (system=False, global=False)
+  CLEAR EFFECTS (system=False, global=True)
+GLOBAL TRANSITIONS:
+  [CLEAR EFFECTS] -> Recycle
+VARIABLES:
+  float Distance = 0
+  gameObject Pt Smoke = Pt Smoke/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-4454075874307989271)
+  gameObject Radial Burst Effect = Radial Burst Effect/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-902883869680787223)
+  gameObject Pt Chaff = Pt Chaff/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-8415038796285075223)
+  gameObject Pt PreWarm = Pt PreWarm/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,6512823550361280745)
+  gameObject Enemy Damager = Enemy Damager/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4358783624933810409)
+  gameObject Other Explosion = PPtr(null)
+STATE: Explode [START]
+  -> [FINISHED] -> Active
+  ACTION: SetTag enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    tag: FsmString = "Dust Explosion"
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(6,-4785916765418478624)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Smoke/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-4454075874307989271) (Pt Smoke)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt PreWarm/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,6512823550361280745) (Pt PreWarm)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Chaff/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-8415038796285075223) (Pt Chaff)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Radial Burst Effect/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-902883869680787223) (Radial Burst Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Enemy Damager/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4358783624933810409) (Enemy Damager)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: CreateNoise enabled=True
+    From: FsmOwnerDefault = [Owner]
+    LocalOrigin: FsmVector2 = [X = 0, Y = 0]
+    Radius: FsmFloat = 6f
+STATE: Active
+  -> [FINISHED] -> End
+  -> [END] -> End
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.5f
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: StopParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt PreWarm/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,6512823550361280745) (Pt PreWarm)
+  ACTION: Wait enabled=True
+    time: FsmFloat = 5.5f
+    finishEvent: string = ""
+    realTime: bool = false
+STATE: End
+  -> [FINISHED] -> Recycle
+  ACTION: SetTag enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    tag: FsmString = "Untagged"
+  ACTION: StopParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Smoke/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-4454075874307989271) (Pt Smoke)
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.5f
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: StopParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Chaff/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,-8415038796285075223) (Pt Chaff)
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.75f
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Enemy Damager/PPtr(herodynamic_assets_all.bundle:CAB-9f1c78a2da0eba650a6a515589c56380,4358783624933810409) (Enemy Damager)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.75f
+    finishEvent: string = ""
+    realTime: bool = false
+STATE: Recycle
+  ACTION: RecycleSelf enabled=True
+STATE: Erase Others Nearby
+  -> [FINISHED] -> Active
+  -> [ERASE] -> Do Erase
+  ACTION: FindClosest enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    withTag: FsmString = "Dust Explosion"
+    ignoreOwner: FsmBool = true
+    mustBeVisible: FsmBool = false
+    storeObject: FsmGameObject = PPtr(null) (Other Explosion)
+    storeDistance: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Other Explosion)
+    isNull: string = "FINISHED"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+  ACTION: GetDistanceV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Other Explosion)
+    targetOffsetX: FsmFloat = 0f
+    targetOffsetY: FsmFloat = 0f
+    storeResult: FsmFloat = 0f (Distance)
+    everyFrame: bool = false
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Distance)
+    float2: FsmFloat = 4f
+    tolerance: FsmFloat = 0f
+    equal: string = ""
+    lessThan: string = "ERASE"
+    greaterThan: string = ""
+    everyFrame: bool = false
+STATE: Do Erase
+  -> [FINISHED] -> Erase Others Nearby
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(GameObject):PPtr(null)
+    sendEvent: FsmString = "END"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = "FINISHED"
+
+===== globalpoolprefabs_assets_all.bundle =====

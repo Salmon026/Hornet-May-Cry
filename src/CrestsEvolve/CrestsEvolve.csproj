@@ -31,6 +31,24 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/UnityEngine.UI.dll')">
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/PlayMaker.dll')">
+    <Reference Include="PlayMaker">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/PlayMaker.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(SilksongPath)' != '' And Exists('$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.Localization.dll')">
+    <Reference Include="TeamCherry.Localization">
+      <HintPath>$(SilksongPath)/Hollow Knight Silksong_Data/Managed/TeamCherry.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
   <!--
     The game ships Newtonsoft.Json in its Managed folder; System.Text.Json 8.x
     fails VTable setup on the game's Mono runtime and also breaks the game's

@@ -1,0 +1,12 @@
+{
+    "namespace": "chrismzz",
+    "name": "SwapCrestOnHit",
+    "description": "Swaps Hornet's crest every time she takes damage.",
+    "version_number": "1.2.1",
+    "dependencies": [
+        "BepInEx-BepInExPack_Silksong-5.4.2304",
+        "jakobhellermann-BepInExConfigurationManager-18.4.1"
+    ],
+    "website_url": "https://github.com/ChrisMzz/SilksongMods/tree/main/SwapCrestOnHit",
+    "FullName": "chrismzz-SwapCrestOnHit"
+}

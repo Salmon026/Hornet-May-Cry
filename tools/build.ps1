@@ -87,6 +87,40 @@ if (Test-Path -LiteralPath $bindingsSource) {
     Write-Host "Deployed bindings to runtime config: $configDir\game-bindings.json"
 }
 
+# Status icon textures: copy the Reaper strong/sub-blade assets as 9.png / 11.png.
+$textureDir = Join-Path $pluginDir "Textures"
+New-Item -ItemType Directory -Force -Path $textureDir | Out-Null
+$texturePairs = @(
+    @{ Source = "9-128px-Press_the_Attack_rune.png"; Target = "9.png" },
+    @{ Source = "10-128px-Fleet_Footwork_rune.png"; Target = "10.png" },
+    @{ Source = "11-128px-Hail_of_Blades_rune.png"; Target = "11.png" },
+    @{ Source = "Fury_of_the_Fallen.png"; Target = "Fury_of_the_Fallen.png" },
+    @{ Source = "Void_Heart.png"; Target = "Void_Heart.png" },
+    @{ Source = "Hiveblood.png"; Target = "Hiveblood.png" },
+    @{ Source = "Kingsoul.png"; Target = "Kingsoul.png" },
+    @{ Source = "Weaversong.png"; Target = "Weaversong.png" },
+    @{ Source = "16-128px-Predator_rune~1.png"; Target = "16.png" },
+    @{ Source = "17-128px-Phase_Rush_rune.png"; Target = "17.png" },
+    @{ Source = "12-128px-Aftershock_rune.png"; Target = "12.png" }
+)
+foreach ($pair in $texturePairs) {
+    $source = Join-Path (Join-Path $root "assets") $pair.Source
+    if (Test-Path -LiteralPath $source) {
+        Copy-Item -LiteralPath $source -Destination (Join-Path $textureDir $pair.Target) -Force
+        Write-Host "Deployed texture: $($pair.Target)"
+    } else {
+        Write-Host "WARNING: missing texture source $source; $($pair.Target) not deployed."
+    }
+}
+
+# Localization files (I18N optional; runtime fallback also serves IoniaDesc).
+$languageDir = Join-Path $pluginDir "languages"
+New-Item -ItemType Directory -Force -Path $languageDir | Out-Null
+Get-ChildItem (Join-Path $root "languages") -Filter "*.json" | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $languageDir $_.Name) -Force
+    Write-Host "Deployed language: $($_.Name)"
+}
+
 Write-Host "Deployed to: $pluginDir"
 
 if ($RunGame) {

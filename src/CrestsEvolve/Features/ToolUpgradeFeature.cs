@@ -3,6 +3,7 @@ using BepInEx.Logging;
 using CrestsEvolve.Core.Events;
 using CrestsEvolve.Core.State;
 using CrestsEvolve.Core.Tools;
+using CrestsEvolve.Features.Tools;
 using CrestsEvolve.GameInterop;
 
 namespace CrestsEvolve.Features;
@@ -19,6 +20,7 @@ public sealed class ToolUpgradeFeature : IDisposable
     private readonly GameEventHub _events;
     private readonly IGameApi _game;
     private readonly ToolUpgradeService _service;
+    private readonly ToolLevelService _levels;
     private readonly ToolUpgradeBalanceOptions _options;
 
     public ToolUpgradeFeature(
@@ -26,12 +28,14 @@ public sealed class ToolUpgradeFeature : IDisposable
         GameEventHub events,
         IGameApi game,
         ToolUpgradeService service,
+        ToolLevelService levels,
         ToolUpgradeBalanceOptions options)
     {
         _log = log;
         _events = events;
         _game = game;
         _service = service;
+        _levels = levels;
         _options = options;
     }
 
@@ -45,16 +49,20 @@ public sealed class ToolUpgradeFeature : IDisposable
     }
 
     /// <summary>
-    /// 设置工具升级等级；等级来源尚未绑定，该方法供后续 UI/探针/存档模块调用。
+    /// 设置工具绝对等级（1..3）：1 = 原版，2/3 = L2/L3。
+    /// 同时写入 HUD/效果等级（ToolLevelService）与升级次数（ToolUpgradeService = level - 1）。
     /// </summary>
     public bool SetLevel(string toolId, int level)
     {
         if (!_options.Enabled || !_service.Enabled) return false;
-        if (!_service.SetLevel(toolId, level)) return false;
+        var clamped = Math.Clamp(level, 1, 3);
+        _levels.SetLevel(toolId, clamped);
+        var changed = _service.SetLevel(toolId, clamped - 1);
+        if (!changed) return false;
 
         var modifiers = ResolveFor(toolId);
         _log.LogInfo(
-            $"Tool upgrade changed: tool={toolId}, color={modifiers.Color}, level={modifiers.Level}, " +
+            $"Tool upgrade changed: tool={toolId}, color={modifiers.Color}, level={clamped}, " +
             $"damage=×{modifiers.DamageMultiplier:F2}, ammo=×{modifiers.AmmoMultiplier:F2}, " +
             $"cost=×{modifiers.CostMultiplier:F2}, cooldown=×{modifiers.CooldownMultiplier:F2}");
         return true;
@@ -78,7 +86,11 @@ public sealed class ToolUpgradeFeature : IDisposable
     {
         if (!allowed || !_service.Enabled) return;
         var count = _service.ResetLevels(reason);
-        if (count > 0) _log.LogInfo($"Tool upgrade levels reset ({count}) on {reason}.");
+        var hudCount = _levels.ResetLevels();
+        if (count > 0 || hudCount > 0)
+        {
+            _log.LogInfo($"Tool upgrade levels reset ({count} upgrade / {hudCount} hud) on {reason}.");
+        }
     }
 
     public void Dispose()

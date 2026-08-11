@@ -1,0 +1,11 @@
+{
+  "namespace": "arbaz9234",
+  "name": "Refund_Silk_On_Failed_Cross_Stitch",
+  "description": "Refunds Silk when Cross Stitch fails, removing punishment for missed parries.",
+  "version_number": "1.0.0",
+  "dependencies": [
+    "BepInEx-BepInExPack_Silksong-5.4.2304"
+  ],
+  "website_url": "",
+  "FullName": "arbaz9234 - Refund Silk On Failed Cross-Stitch"
+}

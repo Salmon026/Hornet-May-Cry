@@ -1,0 +1,78 @@
+﻿FSM: Jitter Control  GO: Blue Health  version=2  startState=Inert
+EVENTS:
+  BLUE HEALTH JITTER 1 (system=False, global=False)
+  BLUE HEALTH JITTER 2 (system=False, global=False)
+  HERO DAMAGED (system=False, global=True)
+  DISABLE (system=True, global=False)
+  BLUE HEALTH HIT MAX (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [BLUE HEALTH JITTER 1] -> Jitter Others 1 Left
+  [BLUE HEALTH JITTER 2] -> Jitter Others 2 Left
+  [HERO DAMAGED] -> Inert
+  [BLUE HEALTH HIT MAX] -> Max Jitter
+VARIABLES:
+  float Value = 0
+  int  = 0
+  gameObject Sprite = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4652044312154895261)
+STATE: Inert [START]
+STATE: Jitter Others 1 Left
+  ACTION: CurveFloat enabled=True
+    floatVariable: FsmFloat = 0f (Value)
+    fromValue: FsmFloat = 0.1f
+    toValue: FsmFloat = 0.05f
+    animCurve: string = "[FsmAnimationCurve not implemented]"
+    calculation: int = 0
+    time: FsmFloat = 0.5f
+    speed: FsmFloat = 0f
+    delay: FsmFloat = 0f
+    ignoreCurveOffset: FsmBool = true
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: ObjectJitterLocal enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4652044312154895261) (Sprite)
+    x: FsmFloat = 0f (Value)
+    y: FsmFloat = 0f (Value)
+    z: FsmFloat = 0f
+    resetPosOnStateExit: bool = true
+    limitFps: FsmFloat = 30f
+STATE: Jitter Others 2 Left
+  ACTION: CurveFloat enabled=True
+    floatVariable: FsmFloat = 0f (Value)
+    fromValue: FsmFloat = 0.05f
+    toValue: FsmFloat = 0.02f
+    animCurve: string = "[FsmAnimationCurve not implemented]"
+    calculation: int = 0
+    time: FsmFloat = 0.5f
+    speed: FsmFloat = 0f
+    delay: FsmFloat = 0f
+    ignoreCurveOffset: FsmBool = true
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: ObjectJitterLocal enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4652044312154895261) (Sprite)
+    x: FsmFloat = 0f (Value)
+    y: FsmFloat = 0f (Value)
+    z: FsmFloat = 0f
+    resetPosOnStateExit: bool = true
+    limitFps: FsmFloat = 30f
+STATE: Max Jitter
+  ACTION: CurveFloat enabled=True
+    floatVariable: FsmFloat = 0f (Value)
+    fromValue: FsmFloat = 0.15f
+    toValue: FsmFloat = 0.3f
+    animCurve: string = "[FsmAnimationCurve not implemented]"
+    calculation: int = 0
+    time: FsmFloat = 1f
+    speed: FsmFloat = 0f
+    delay: FsmFloat = 0f
+    ignoreCurveOffset: FsmBool = true
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: ObjectJitterLocal enabled=True
+    gameObject: FsmOwnerDefault = Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4652044312154895261) (Sprite)
+    x: FsmFloat = 0f (Value)
+    y: FsmFloat = 0f (Value)
+    z: FsmFloat = 0f
+    resetPosOnStateExit: bool = true
+    limitFps: FsmFloat = 30f
+

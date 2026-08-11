@@ -145,32 +145,37 @@
 
 ```text
 player.attack.resolved
+enemy.damage.resolved
 player.damage.before
+player.damage.after
 player.heal.request
+player.heal.resolved
+player.silk.get
+player.silk.spend
+player.crest.changed
+enemy.killed
+player.bench.rested
+player.died
+scene.changed
+tool.catalog.list
+tool.lookup
+tool.data.get
+tool.data.set
+tool.replenish
 ```
 
 建议补齐：
 
 ```text
-player.damage.after
-player.heal.resolved
-player.silk.get
-player.silk.spend
 player.crest.get
 player.crest.set
-player.crest.changed
 player.control.can_accept
 player.dash.active
 player.dash.cancel
-player.bench.rested
-player.died
 enemy.damage.before
 enemy.damage.after
-enemy.killed
 tool.use.request
 tool.use.resolved
-tool.replenish
-scene.changed
 ui.health.project
 ui.silk.project
 ```
@@ -183,6 +188,7 @@ ui.silk.project
 
 ```text
 AttackResolved
+EnemyDamageResolved
 PlayerDamageBefore / PlayerDamageAfter
 HealRequested / HealResolved
 SilkChanged
@@ -191,6 +197,7 @@ EnemyKilled
 BenchRested
 PlayerDied
 SceneChanged
+ToolEquipsChanged
 ```
 
 ### 推荐 SourceTag 命名
@@ -232,13 +239,11 @@ Feature ID 永不复用。需求修改保留旧 ID 状态并新增 ID。
 
 以下信息在上传文档中没有得到实际签名支持，Agent 不得自行填写：
 
-- 攻击开始、Hitbox 生成、最终敌人伤害入口。
-- 玩家受伤前后、治疗请求/完成/中断的真实方法。
-- 丝线获得、消费、上限查询的真实入口。
-- Bench、死亡、复活、读档、场景切换的精确回调。
-- 护符/工具内部 ID、等级、槽位颜色和库存字段。
+- 攻击开始、Hitbox 生成链（已确认敌人伤害入口 `HealthManager.Hit/TakeDamage/ApplyDamageScaling` 与针击结算 `NailHitEnemy`，但攻击对象/命中框生成链未全量确认）。
+- 各工具 2/3 级具体效果（框架已留 `ToolDefinition.Level2Effect/Level3Effect`，待填写）。
+- 野兽强化触发 FSM/状态（剩余时间字段已确认，触发时机待探针）。
+- 骰子格挡/暴击概率的真实伤害管线来源（当前为配置默认值）。
 - 每个技能的 FSM、状态、事件、变量和原版资源路径。
-- 原版 UI 层级和绑定字段。
 
 拿不到 E1 证据时，生成探针，不得用名字相近的第一个方法代替。
 
@@ -254,3 +259,175 @@ Feature ID 永不复用。需求修改保留旧 ID 状态并新增 ID。
 | AssetHelper | 1.3.2 | 加载原版资源 | 当前依赖包含 MonoDetour BepInEx 5 与 I18N |
 
 每次发布前重新核对，不自动升级。
+
+## 13. HUD/状态图标/被动工具 Key（2026-08-10）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 野兽强化剩余时间 | `HeroController.WarriorState.RageEffectTimeLeft` | 属性/字段 | `WarriorCrestStateInfo`（float 秒，另有 RageHealTimeLeft） | E1 | `工具/反编译-2026-08-10_HUD工具UI/` + `查证笔记.md` |
+| 普攻缩放入口 | `NailAttackBase.OnSlashStarting()` | 方法 | `public virtual void`；设 `transform.localScale`（视觉+PolygonCollider） | E1 | 同上 |
+| 工具佩戴查询 | `ToolItemManager.IsToolEquipped(string)` | 静态方法 | 当前纹章/额外槽佩戴判断 | E1 | 同上 |
+| HUD 工具行 | `_GameCameras/HudCamera/In-game/Anchor TL/Hud Canvas Offset/Hud Canvas/Tool Icons` | 对象路径 | 子物体 `Tool Icon U/N/D`（3 个 ToolHudIcon） | E1（运行期探针） | `LogOutput.log` |
+| 行自动排布 | `TransformLayoutGrid` / `TransformLayout.OnTransformChildrenChanged` | 组件 | 子物体增删/显隐自动重排，itemOffset 实测 1.20 | E1 | 反编译 |
+| 圆环图标模板 | `RadialHudIcon`（icon/radialImage/radialImageBg）与 `ToolHudIcon` | 类字段 | 中心 SpriteRenderer + 双 Image 圆环；缩放 HUD 1.4 / 背包回退 0.7 | E1 | 反编译 |
+| 装备变化事件 | `EventRegister "TOOL EQUIPS CHANGED" / "POST TOOL EQUIPS CHANGED" / "TOOLS APPEAR"` | 事件字符串 | 工具行刷新信号 | E1 | 反编译 |
+| 血量字段 | `PlayerData.health` / `PlayerData.maxHealth` | 字段 | 绑定 `player.health.get` / `player.maxhealth.get` | E1 | binding-report resolved |
+| 技能键 | 原生 `inputActions` 的 `cast` | Action | 运行期探针已绑定 | E1 | LogOutput `[SkillSignal][probe]` |
+| 敌人生效伤害事件 | `HealthManager.Hit(HitInstance)` → `TakeDamage(HitInstance)` → `ApplyDamageScaling(HitInstance)` | 方法 | 绑定 `enemy.damage.resolved`；挡格/免疫/0 伤害不经过 `ApplyDamageScaling` | E1 | 反编译 + `查证笔记.md` |
+| 漫步者暴击强化资格 | `HeroController.get_IsWandererLucky` | 属性 getter | 原版 `!isMaggoted && WandererCrest.IsEquipped && silk>=9`；Postfix 在被动层数>0 时保持 true | E1 | 反编译 |
+| 排队必暴 | `HeroController.WandererState.QueuedNextHitCritical` / `DamageEnemies.DoDamage` | 属性/方法 | 布尔幂等=连续拼刀不叠加；下一命中批次消费后自动清除 | E1 | 反编译 |
+| 拼刀 | `HeroController.NailParry()` / `parriedAttack` | 方法/字段 | `parriedAttack = cState.attackCount`；`NailParryRecover` 依此判定恢复 | E1 | 反编译 |
+| 攻速 getter | `HeroControllerConfig.AttackDuration/AttackRecoveryTime/AttackCooldownTime/QuickAttackCooldownTime` | 属性 getter | public virtual；漫步者 Postfix 除以 `1+0.06L` | E1 | 反编译 |
+| 蓄力充能 getter | `HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime` | 属性 getter | 私有 getter；按 `NailChargeTimeQuickTool` 取常量 | E1 | 反编译 |
+| 有效暴击率 | `Gameplay.WandererCritChance × HeroController.GetLuckModifier()` | 静态属性/方法 | 反编译默认字段 `wandererCritChance=1f`，真实值待运行探针；原版 LuckyDiceTool +0.1 | E1 | 反编译 + 探针待确认 |
+| 蓝血加满 | `GameManager.AddBlueHealthQueued()` | 方法 | 生质液瓶加蓝；野兽/女巫自定义模式下重定向到 `TryAddBlueHealth`（8/8/99 上限） | E1 | 反编译 2026-08-11 |
+| 等离子化入口 | `HeroController.HitMaxBlueHealth()` / `EnterLifebloodStateQuick()` / `QueueLifeBloodStateQuick()` | 方法 | 蓝血满 9 置 `IsInLifebloodState=true`、发 `OVERBLUE QUICK`；自定义模式阻断 | E1 | 反编译 2026-08-11 |
+| 工具补充/恢复 | `ToolItem.SavedData` / `CollectFree(int)` / `ReloadSingle()` | 属性/方法 | 工具消耗/补充共同出口；储备缚丝恢复走 `CollectFree(1)` | E1 | 反编译 2026-08-11 |
+| 蓝血值 | `PlayerData.healthBlue` | 字段 | 唯一蓝血值，标记红/绿仅为染色 | E1 | 反编译 2026-08-11 |
+
+### 13.1 工具升级系统 Key（E1，2026-08-11）
+
+反编译目录：`工具/反编译-2026-08-11_工具升级系统/`（同一 Assembly-CSharp.dll，SHA-256 `70713BB2...7114BB`）。
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 工具使用事件 | `ToolItemManager.ReportBoundAttackToolUsed(AttackToolBinding)` | 方法 | `public static void`；由 `HeroController.ThrowTool → DidUseAttackTool` 与 `ToolItem.CustomUsage` 调用 | E1 | 工具升级反编译 |
+| 工具命中识别 | `HitInstance.RepresentingTool` | 字段 | `ToolItem`；工具投射物命中时非空 | E1 | 同上 |
+| 工具伤害缩放链 | `HealthManager.Hit(HitInstance)` → `TakeDamage` → `ApplyDamageScaling` | 方法 | 原版用 `PlayerData.ToolKitUpgrades` 缩放工具伤害 | E1 | 同上 |
+| 弹药容量 | `ToolItemManager.GetToolStorageAmount(ToolItem)` | 方法 | `public static int`；含 `ToolPouchUpgrades` 与壳囊加成 | E1 | 同上 |
+| 补弹成本系数 | `ToolItem.ReplenishUsageMultiplier` | 属性 getter | `public float`，非虚 | E1 | 同上 |
+| 抛掷冷却 | `ToolItemBasic/LerpStates/States/ToggleState.Usage.ThrowCooldown` | 属性 getter | `UsageOptions.ThrowCooldown`；`ToolItemSkill` 继承 Basic，`ToolItemStatesLiquid` 继承 States | E1 | 同上 |
+| 原版工具升级存档 | `PlayerData.ToolKitUpgrades` | 字段 | int；只读参考，本 Mod 不写 | E1 | 同上 |
+
+### 13.2 前 5 蓝工具等级/白槽效果 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 德鲁伊绿丝球 | `HeroController.DoMossToolHit` / `SilkSpool.SetMossState(state, count)` | 方法 | 受击生成绿色丝球；count=绿球数 | E1 | 工具升级反编译 |
+| 熔岩钟 | `HeroController.TakeDamage` / `UseLavaBell` / `TakeFrostDamage` / `AddFrost` / `SetFrostAmount` | 方法 | 火焰/岩浆减伤、冷却、寒冷 debuff | E1 | 同上 |
+| 护佑钟 | `HeroController.WillDoBellBindHit` / `HealthManager.Hit(HitInstance).RepresentingTool` | 方法/字段 | 治疗护盾与护盾伤害识别 | E1 | 同上 |
+| 花芯囊中毒 | `DamageTag.OnHit` → `HealthManager.ApplyTagDamage`；`TagDamageTaker.AddDamageTagToStack` + `DamageTagInfo.HitsLeft` | 方法/字段 | 中毒伤害与叠加时间 | E1 | 同上 |
+| 白槽门控 | `ToolCrest.Slots[i].Type == WhiteType` + `ToolEquips.Slots[i].EquippedTool` | 字段 | 白槽特殊功能唯一门控 | E1 | 同上 |
+
+### 13.3 蓝黄工具 20–24 号效果 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 长爪命中框 | `NailAttackBase.OnSlashStarting` / `Gameplay.LongNeedleMultiplier` | 方法/属性 | 普攻/蓄力命中框缩放入口 | E1 | 工具升级反编译 |
+| 灵火提灯 | `HeroWispLantern.OnEquipsChanged` / `SpawnWispsRoutine` / `wispSpawnCooldown`；`HeroController.TakeSilk(Wisp)` | 方法/字段 | 召唤间隔与白槽免丝 | E1 | 同上 |
+| 蚤母卵 | `PlayerData.SilkSkillCost` | 属性 getter | 丝技能消耗（满血门控） | E1 | 同上 |
+| 针徽 | `HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime`；`SilkGain(HitInstance)` | 属性/方法 | 蓄力时间与蓄力回丝 | E1 | 同上 |
+| 罗盘暴击 | `Gameplay.WandererCritMultiplier` | 静态属性 getter | 暴击倍率入口 | E1 | 同上 |
+| 罗盘串色 | `InventoryToolCrestSlot.Type` / `InventoryItemToolManager.CrestHasSlot` | 方法 | 蓝↔黄互装 UI/校验 | E1 | 同上 |
+
+### 13.4 蓝黄工具 18/19 号效果 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 速射索连投 | `HeroController.ThrowTool(bool)` / `queuedAutoThrowTool` | 方法/字段 | 手动+自动投掷链 | E1 | 工具升级反编译 |
+| 纯净花环免疫 | `HeroController.AddToMaggotCharmTimer` / `DidMaggotCharmHit` / `PlayerData.MaggotCharmHits` | 方法/字段 | 感染计数入口 | E1 | 同上 |
+| 纯净花环修复 | `HeroController.ResetMaggotCharm` / `EventRegister "MAGGOT CHECK"` | 方法/事件 | 花环归零修复 | E1 | 同上 |
+
+### 13.5 蓝黄工具 16/17 号效果 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 撬赃钩偷取 | `HealthManager.DoStealHit` / `HeroStealEnemyCurrency`（Crest Attacks FSM） | 方法/FSM 动作 | Clawline 第三段偷取入口 | E1 | 工具升级反编译 + FSM dump |
+| 撬赃钩免丝 | `HeroController.cState.whipLashing` / `TakeSilk` | 字段/方法 | Clawline 状态判定 | E1 | 同上 |
+| 伏特丝加成 | `Gameplay.ZapDamageMult` | 静态属性 getter | 丝技能主伤害倍率 | E1 | 同上 |
+
+### 13.6 多重缚丝器效果 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 分段治疗 | `Hero_Hornet | Bind / Spell Control` FSM：`Multi Bind` / `Witch Bind` | FSM 状态 | Heal Amount / Bind Amount / Bind Time / ConvertBoolToInt trueValue | E1 | 工具升级反编译 + FSM dump |
+| 野兽/女巫治疗上限 | `HeroController.GetRageModeHealCap` / `GetWitchHealCap` | 方法 | `Gameplay.MultibindTool.IsEquipped ? 4 : 3`（等级2/3 扩展为 6/8） | E1 | 同上 |
+
+### 13.7 蓝黄工具 8–11 号效果 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 织光仪再生 | `PlayerData.CurrentSilkRegenMax` / `Gameplay.WhiteRingSilkRegenTimeMultiplier` / `SilkSpool.SetRegen` | 属性/方法 | 再生上限、再生时长、再生重置 | E1 | 工具升级反编译 |
+| 锯齿环 | `Gameplay.BrollySpikeTool` / `BrollySpikeObject_dj` / `HealthManager.Hit` | 方法/字段 | 双跳旋转斩击与伤害/回丝 | E1（命中识别 U） | 同上 |
+| 注丝套针 | Bind FSM `Quick Bind?`：`FloatMultiply Bind Time` | FSM 动作 | Bind 时长因子 | E1 | FSM dump |
+| 丝轴延展器 | `PlayerData.CurrentSilkMax` / `Gameplay.SpoolExtenderSilk` | 属性/字段 | 丝线上限加成 | E1 | 工具升级反编译 |
+
+### 13.8 蓝黄工具 13–15 效果 Key（2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 爪镜闪光伤害 | `HealthManager.Hit` / `hero_dazzle_flash` | 方法/对象 | 治疗/受伤触发闪光与伤害 | E1（命中识别 U） | 工具升级反编译 + FSM dump |
+| 记忆晶石 | `Revenge Crystal Hornet / Spikes` FSM | FSM | 受击生成冰像/爆炸 | E1 对象存在，接线待证据 | FSM dump（生成挂载点缺失） |
+
+### 13.9 工具 12 修复 Key（E1，2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 储备缚丝白槽恢复 | `ReserveBindHudDriver.OnEnemyKilled` + `ToolItem.CollectFree(1)` | 方法 | 白槽击杀真正恢复 AmountLeft | E1 | 工具升级反编译 + 本仓库实现 |
+
+### 13.10 蓝黄工具 25–27 号效果 Key（2026-08-11）
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 碎壳挂坠碎片 | `PlayerData.AddShards` / `HealthManager.SpawnCurrency` | 方法 | 碎片价值与即时获取 | E1（白槽即时=实现层） | 工具升级反编译 |
+| 磁石胸针念珠 | `HeroController.AddGeo` | 方法 | 念珠价值倍率（全部获取） | E1（白槽吸引碎片待证据） | 同上 |
+| 负重环带 | `HeroController.GetMaxFallVelocity` / `Gameplay.WeightedAnkletDmgKnockbackMult/DmgInvulnMult` / `TakeDamage` | 方法/属性 | 下落/击退/无敌/二伤转一伤 | E1（Barnak/Groal 待证据） | 同上 |
+
+### 13.11 蓝黄工具 28–30 号效果 Key（2026-08-11）
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 棘刺手环出伤/受击 | `Gameplay.BarbedWireDamageDealtMultiplier/DamageTakenMultiplier` | 属性 | 出伤 L2/L3=1.5/2.0；受击 L2/L3=3.0/5.0，白槽=1.0（用户确认严格读法） | E1 | 工具升级系统 + 生命血HUD与FSM 反编译 |
+| 亡虫囊死亡保留/茧内 | `Gameplay.DeadPurseHoldPercent` / `HeroController.CocoonBroken(bool,bool)` | 属性/方法 | 保留 0.75/0.99；L3 茧内最少 1 颗在取回时修正（geo−1、pool=1） | E1（取回时修正 U） | 生命血HUD与FSM 反编译 |
+| 亡虫囊白槽自动修复 | `ToolItem.SavedData` setter / `CollectFree(int)` | 属性/方法 | AmountLeft 1→0 时免费修满，跳过 Reserve Bind | E1 | 反编译-2026-08-09/ToolItem.decompiled.cs |
+| 壳囊齿轮蜂上限 | `ToolItemManager.GetToolStorageAmount` | 方法 | `Cogwork Flier`/`Cogfly` 8/12 | E3/U | ItemChanger + 反编译 |
+| 壳囊白槽固定成本 | `Gameplay.ToolReplenishCost` / `ToolItem.ReplenishUsageMultiplier` | 属性 | 白槽时=1，每工具完整补充/重制 1 碎片 | E1 | 反编译-2026-08-09/ToolItemManager.decompiled.cs |
+
+### 13.12 蓝黄工具 31–36 号效果 Key（2026-08-11）
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 磁石骰格挡 | `HeroController.GetLuckyDiceShieldThreshold` / `luckyDiceShieldedHits` / `TakeDamage` | 方法/字段 | L2=4/20、L3=8/40；白槽成功格挡不重置 | E1 | HeroController 反编译 |
+| 磁石骰任意纹章暴击 | `HeroController.IsWandererLucky` / `Gameplay.WandererCritChance` / `GetLuckModifier()` | 属性/方法 | 4/8%，漫游者+9丝线 6/10% | E1（竖琴视觉 U 侧效应） | 同上 |
+| 磁石骰/胸针加速 | `CurrencyObjectBase.OnToolEquipsUpdated` / `Getter()` / `magnetStartDelay` / `magnetAttractDelay` / `magnetStartMoveDuration` | 方法/字段 | L2 延迟×0.5、L3 归零 | E1 | ilspycmd CurrencyObjectBase |
+| 磁石胸针白槽碎片 | `CurrencyObjectBase.MagnetToolIsEquipped()` / `ShellShard` | 方法/类 | 白槽 Rosary Magnet 时吸引碎片 | E1/E3 | ilspycmd + Truinto |
+| 迅捷脊锁/登极握爪无敌 | `HeroController.HeroDashPressed()` / `Update()`（wallClinging 转变）/ `HeroInvincibilitySource` | 方法/属性 | 使用/上墙瞬间 0.2/0.5s 无敌 | E1 | HeroController 反编译 |
+| 迅捷脊锁白槽 | `Hero_Hornet | Spell Control` FSM `Take Control` → `RelinquishControlNotVelocity()` | FSM Action | 白槽禁用该调用，治疗时可移动 | E1 | hud-fsms-all.txt |
+| 蛛丝弦 | `Gameplay.MusicianCharmNeedolinRangeMult` / `MusicianCharmSilkDrainTimeMult` | 属性 | L2=1.5/2.0、L3=2.0/4.0；白槽免丝待证据 | E1 getter/U 消费链 | GlobalSettings 反编译 |
+| 丝速脚环 | `Hero_Hornet | Sprint` / `Init` FSM `ConvertDoubleBoolToFloat`；`CheatManager.IsSilkDrainDisabled` | FSM Action/属性 | Sprint ×2.0/×2.5、Scuttle ×1.54/×1.81；白槽免丝 | E1 | hud-fsms-all.txt |
+| 窃贼印记 | `Gameplay.ThiefCharmGeoSmallIncrease/MedIncrease/LargeIncrease` / `ThiefCharmGeoLoss` / `ThiefCharmGeoLossLooseChance` | 属性 | 掉落加成与白槽免损 | E1 | HealthManager/HeroController 反编译 |
+
+## 14. 亡怒/输入/碎面甲/血量上限 Key（MCP 反编译，2026-08-11）
+
+> 证据目录：`工具/反编译-2026-08-11_亡怒输入与状态MCP/`；`Assembly-CSharp.dll` SHA-256 `70713BB2...7114BB`，MVID `d16b7df8836a4f5694711c32983a4eee`。
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 输入动作集 | `InputHandler.inputActions` | `HeroActions` | 动作集类型；Up/Down/Left/Right/MoveVector/Cast/QuickCast 等 | E1 | MCP 反编译 |
+| 治疗/缚丝键 | `HeroActions.Cast` | `PlayerAction` | `HeroActionButton.CAST -> inputActions.Cast`；`ListenForCast` FSM 消费 | E1（静态） | 同上 |
+| 狂暴状态 | `HeroController.WarriorState` | `WarriorCrestStateInfo` | `IsInRageMode/RageEffectTimeLeft/RageHealTimeLeft/RageModeHealCount/LastHealAttack` | E1 | 同上 |
+| 狂暴回血配额 | `HeroController.GetRageModeHealCap()` | 方法 | 返回 3；`Gameplay.MultibindTool.IsEquipped` 时 4 | E1 | 同上 |
+| 狂暴窗口语义 | `WarriorCrestStateInfo.RageHealTimeLeft` | 字段 | 进入 = `WarriorRageDuration + WarriorRageGraceTime`；到 0 重置整个狂暴，**不是回血配额** | E1 | 同上 |
+| 狂暴伤害倍率 | `Gameplay.WarriorDamageMultiplier` | 属性 | `DamageEnemies.DoDamage` 对 Nail 攻击生效并置 `HitInstance.RageHit` | E1 | 同上 |
+| 狂暴计时配置 | `Gameplay.WarriorRageDuration/WarriorRageGraceTime/WarriorRageHitAddTimePerHit/WarriorRageDamagedRemoveTime` | 属性 | float / IReadOnlyList<float> | E1 | 同上 |
+| 狂暴攻速 | `HeroControllerConfigWarrior.rageAttackDuration/RecoveryTime/CooldownTime/QuickAttackCooldownTime` | 字段 | float | E1 | 同上 |
+| 碎面甲 | `Gameplay.FracturedMaskTool` | 属性 | `ToolItem`；完好 = `IsEquipped && SavedData.AmountLeft > 0` | E1 | 同上 |
+| 碎面甲损坏 | `ToolItemsData.Data.AmountLeft` | 字段 | `PlayerData.TakeHealth` 中 `allowFracturedMaskBreak` 置 0 | E1 | 同上 |
+| 最大血量投影目标 | `PlayerData.maxHealth` / `maxHealthBase` | 字段 | int；`CurrentMaxHealth` 叠加 BossSequence Bound | E1 | 同上 |
+| 蓝血 | `PlayerData.healthBlue` / `BlueHealth.ActiveCount` | 字段/属性 | int | E1 | 同上 |
+| 加蓝血 | `GameManager.AddBlueHealthQueued()` | 方法 | `public void`；每次 +1，`QueuedBlueHealth + healthBlue >= 9` 触发等离子化 | E1 | 查证笔记 1.30 / 生命血反编译 |
+| 紫血标识 | `blue_health_display.Is Poison` | FSM 变量 | `BlueHealth.CheckPoison` 读取；true=毒血/紫血（花芯囊 Pimpilo + 等离子药瓶） | E1 | 查证笔记 1.30 / BlueHealth 反编译 |
+| 猎手连击数值 | `Gameplay.HunterComboHits/HunterComboDamageMult/HunterCombo2Hits/HunterCombo2DamageMult/HunterCombo2ExtraHits/HunterCombo2ExtraDamageMult/HunterCombo2DamageExtraScale` | 属性 | int/float/Vector2 | E1 | 同上 |
+
+## 15. Key 审计补充（2026-08-11）
+
+证据目录：`工具/反编译-2026-08-11_Key审计/` + `工具/反编译-2026-08-11_亡怒输入与状态MCP/`；`Assembly-CSharp.dll` SHA-256 `70713BB2...7114BB`。
+
+| 逻辑用途 | 实际成员/路径 | 类型 | 签名/说明 | 状态 | 证据 |
+|---|---|---|---|---|---|
+| 冲刺输入动作 | `HeroActions.Dash` | `PlayerAction` | `InputHandler.Instance.inputActions.Dash`；`HeroActionButton.DASH -> Dash` | E1 | MCP 摘录（memberId `...:04000C60:F`） |
+| 输入处理器 | `InputHandler.Instance` / `InputHandler.inputActions` | `ManagerSingleton<InputHandler>` / 公开字段 | `inputActions` 为 public 字段 | E1 | Key审计/InputHandler.decompiled.cs |
+| 长按冲刺跑 | `HeroController.cState.isSprinting/dashing` | 字段 | 与 `Dash.IsPressed` 组合 | E1 | 生命血HUD与FSM/HeroController.decompiled.cs |
+| 敌人最后一次命中 | `HealthManager.lastHitInstance` | 私有字段 `HitInstance` | 法术击杀判定依据 | E1 | 工具升级系统/HealthManager.decompiled.cs |
+| 工具剩余量 | `ToolItemsData.Data.AmountLeft` | public int | 工具存档剩余量 | E1 | Key审计/ToolItemsData.decompiled.cs |
+| 液体系补液 | `ToolItemLiquidsData.Data.RefillsLeft/SeenEmptyState/UsedExtra` | public 字段 | Flea Brew/生质液瓶 refills | E1 | Key审计/ToolItemLiquidsData.decompiled.cs |
+| 液体系补满入口 | `ToolItemStatesLiquid.RefillRefills(bool)` / `TakeLiquid(int,bool)` | 方法 | 无直接上 Buff API；Buff 触发链 U | E1/U | 工具升级系统/ToolItemStatesLiquid.decompiled.cs |
+| 蓄力斩冲刺阶段无敌 | 无 vanilla 成员 | — | 保持对象名 `Charge Slash` + 0.35s 租约近似 | U | 工具升级系统/NailAttackBase.decompiled.cs |

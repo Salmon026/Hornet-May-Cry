@@ -1,0 +1,9 @@
+{
+    "name": "ScuttleAttacks",
+    "version_number": "1.0.0",
+    "website_url": "",
+    "description": "Lets you do a dash attack while scuttling. yes, it works in midair, enjoy the air combos",
+    "dependencies": [
+        "BepInEx-BepInExPack_Silksong-5.4.2304"
+    ]
+}

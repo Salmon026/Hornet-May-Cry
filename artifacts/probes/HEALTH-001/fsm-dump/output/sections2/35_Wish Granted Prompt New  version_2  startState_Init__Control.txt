@@ -1,0 +1,231 @@
+﻿FSM: Control  GO: Wish Granted Prompt New  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  FIRST (system=False, global=False)
+  GATHER (system=False, global=False)
+  GRAND HUNT (system=False, global=False)
+  HUNT (system=False, global=False)
+  PRESS (system=False, global=False)
+  SPRINT (system=False, global=False)
+  WAYFARER (system=False, global=False)
+GLOBAL TRANSITIONS:
+VARIABLES:
+  gameObject Continue Glow = PPtr(null)
+  gameObject Explainer = PPtr(null)
+  gameObject Quest Icon = PPtr(null)
+  gameObject Quest Icon Glow = PPtr(null)
+  gameObject UI Silk Swish = PPtr(null)
+  gameObject UI Stop = PPtr(null)
+STATE: Init [START]
+  -> [FINISHED] -> Close Inventory
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    childName: FsmString = "UI Silk Swish"
+    storeResult: FsmGameObject = PPtr(null) (UI Silk Swish)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Silk Swish)
+    childName: FsmString = "Explainer"
+    storeResult: FsmGameObject = PPtr(null) (Explainer)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Silk Swish)
+    childName: FsmString = "Continue Glow"
+    storeResult: FsmGameObject = PPtr(null) (Continue Glow)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Silk Swish)
+    childName: FsmString = "Quest Icon Glow"
+    storeResult: FsmGameObject = PPtr(null) (Quest Icon Glow)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Silk Swish)
+    childName: FsmString = "Quest Icon"
+    storeResult: FsmGameObject = PPtr(null) (Quest Icon)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Silk Swish)
+    childName: FsmString = "UI Stop"
+    storeResult: FsmGameObject = PPtr(null) (UI Stop)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Continue Glow)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = "FINISHED"
+STATE: Idle
+  -> [FINISHED] -> Wait for Input
+  ACTION: TransitionToAudioSnapshot enabled=True
+    snapshot: FsmObject = PPtr(14,4936329599532706341)
+    transitionTime: FsmFloat = 1f
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Explainer)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 3.5f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: SetPosition enabled=False
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0.9f
+    z: FsmFloat = 0f
+    space: int = 1
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: AudioPlayerOneShot enabled=False
+    audioPlayer: FsmGameObject = PPtr(14,6074432381793260368)
+    spawnPoint: FsmGameObject = PPtr(null) (Hero)
+    audioClips: AudioClip[] = [1 length]
+    audioClips[0]: FsmObject = PPtr(null)
+    weights: FsmFloat[] = [1 length]
+    weights[0]: FsmFloat = 1f
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    delay: FsmFloat = 0.4f
+    storePlayer: FsmGameObject = PPtr(null)
+  ACTION: AudioPlayerOneShot enabled=True
+    audioPlayer: FsmGameObject = PPtr(14,6074432381793260368)
+    spawnPoint: FsmGameObject = PPtr(null) (Hero)
+    audioClips: AudioClip[] = [1 length]
+    audioClips[0]: FsmObject = PPtr(15,-5425516394512242119)
+    weights: FsmFloat[] = [1 length]
+    weights[0]: FsmFloat = 1f
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    delay: FsmFloat = 0.4f
+    storePlayer: FsmGameObject = PPtr(null)
+STATE: First?
+  -> [FIRST] -> Explainer Up
+  -> [FINISHED] -> Idle
+  ACTION: PlayerDataBoolTest enabled=True
+    boolName: FsmString = "promisedFirstWish"
+    isTrue: string = ""
+    isFalse: string = "FIRST"
+STATE: Fade Down
+  -> [FINISHED] -> Deactivate
+  ACTION: AwardQueuedAchievements enabled=True
+    delay: FsmFloat = 1f
+  ACTION: RemoveHeroInputBlocker enabled=True
+    Blocker: FsmOwnerDefault = [Owner]
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(34,2083707929778907910)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(14,-3093665819305258160)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SetAnimatorTrigger enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Silk Swish)
+    trigger: FsmString = "end"
+  ACTION: TransitionToAudioSnapshot enabled=True
+    snapshot: FsmObject = PPtr(14,-5490870051881637339)
+    transitionTime: FsmFloat = 3f
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1.5f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Explainer Up
+  -> [FINISHED] -> Wait for Input
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Explainer)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 3f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: SetPosition enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 1.9f
+    z: FsmFloat = 0f
+    space: int = 1
+    everyFrame: bool = false
+    lateUpdate: bool = false
+STATE: Deactivate
+  ACTION: SetPlayerDataVariable enabled=True
+    VariableName: FsmString = "disableInventory"
+    SetValue: FsmVar = false
+  ACTION: SendMessage enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (GameManager)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = QueueSaveGame()
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "WISH PROMISED END"
+STATE: Wait for Input
+  -> [PRESS] -> Press
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Stop)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ListenForPromptContinue enabled=True
+    EventTarget: FsmEventTarget = EventTarget(Self):[Owner]
+    ContinuePressed: string = "PRESS"
+STATE: Press
+  -> [FINISHED] -> Fade Down
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(GameObject):PPtr(null)
+    sendEvent: FsmString = "EnemyKillShake"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Continue Glow)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (UI Stop)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=False
+    audioClip: FsmObject = PPtr(15,-4106237260571524121)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+STATE: Close Inventory
+  -> [FINISHED] -> Idle
+  ACTION: AddHeroInputBlocker enabled=True
+    Blocker: FsmOwnerDefault = [Owner]
+  ACTION: SetPlayerDataVariable enabled=True
+    VariableName: FsmString = "disableInventory"
+    SetValue: FsmVar = true
+  ACTION: PlayerDataVariableTest enabled=True
+    VariableName: FsmString = "isInventoryOpen"
+    ExpectedValue: FsmVar = true
+    IsExpectedEvent: string = ""
+    IsNotExpectedEvent: string = "FINISHED"
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "INVENTORY CANCEL"
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    behaviour: FsmString = "HeroController"
+    methodName: FsmString = "RegainControl"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+

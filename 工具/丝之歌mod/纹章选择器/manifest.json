@@ -1,0 +1,9 @@
+{
+    "name": "Crest_Selector",
+    "version_number": "1.0.0",
+    "website_url": "",
+    "description": "Use any crest in the game at any point! Press F1 to open config menu in game to select a crest!",
+    "dependencies": [
+	"Yukikaco-BepinExConfigurationManager-18.4.1"
+     ]
+}

@@ -1,0 +1,1255 @@
+﻿FSM: health_display  GO: Health 1  version=1  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  CANCEL (system=False, global=False)
+  CHARM INDICATOR CHECK (system=False, global=False)
+  EMPTY (system=False, global=False)
+  FALSE (system=False, global=False)
+  FROST UPDATE HEALTH (system=False, global=False)
+  FULL (system=False, global=False)
+  HEALTH CURSE APPLY (system=False, global=False)
+  HEALTH UPDATE (system=False, global=False)
+  HERO HEALED (system=False, global=False)
+  HERO HEALED FULL (system=False, global=False)
+  HIVE (system=False, global=False)
+  HUD FRAME CHANGED (system=False, global=False)
+  INVENTORY OPEN COMPLETE (system=False, global=False)
+  LAST (system=False, global=False)
+  LEAVING SCENE (system=False, global=False)
+  MAX HP UP (system=False, global=False)
+  NORMAL (system=False, global=False)
+  OVER MAX (system=False, global=False)
+  RESPAWNING (system=False, global=True)
+  SHOW HP (system=False, global=False)
+  TOOL EQUIPS CHANGED (system=False, global=False)
+  TRUE (system=False, global=False)
+  WAIT (system=False, global=True)
+  WAS OVER MAX (system=False, global=False)
+  HUD APPEAR RESET (system=False, global=False)
+  REGION (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [CHARM INDICATOR CHECK] -> Charm Pause
+  [TOOL EQUIPS CHANGED] -> Charm Pause
+  [HUD APPEAR RESET] -> Init
+VARIABLES:
+  float Appear Pause = 0
+  float Health Num Float = 0
+  float Max Heal Pause = 0
+  float Wait Timer = 0
+  float Max Heal Timer = 0
+  float Refill Volume = 0
+  int Current HP = 0
+  int Health Number = 1
+  int Current Max HP = 0
+  int Max Heal Int = 0
+  int Max Health Base = 0
+  int Current Blue HP = 0
+  bool Fractured Mask Equipped = false
+  bool Has Fractured Mask = false
+  bool Initialised = false
+  bool Respawning Hero = false
+  bool Was Over Max = false
+  bool Skip HUD Frame Wait = false
+  bool Is Hero Frosted = false
+  bool Queue Frost Break = false
+  bool Is Hero In Frost = false
+  bool Has Regen = false
+  bool Is Hud Visible = false
+  bool Was Full = false
+  bool Wait Time Finished = false
+  bool Max Heal Time Finished = false
+  bool Had Regen = false
+  bool Block Refill Audio = false
+  string Anim Appear = Health Appear
+  string Anim Break = Health Break
+  string Anim Empty = Health Empty
+  string Anim Refill = Health Refill
+  string Anim Appear Blank = 
+  string Anim = 
+  gameObject Bound Sprite = PPtr(null)
+  gameObject Fractured Mask = PPtr(null)
+  gameObject Heal Particles = PPtr(null)
+  gameObject Idle Sprite = PPtr(null)
+  gameObject Idle Sprite Other = PPtr(null)
+  gameObject Max Up = PPtr(null)
+  gameObject Parent = PPtr(null)
+  gameObject Self = PPtr(null)
+  gameObject Curse Break Effect = PPtr(null)
+  gameObject Frost Antic Effect = PPtr(null)
+  gameObject Frost Break Effect = PPtr(null)
+  gameObject Frost Idle Effect = PPtr(null)
+  gameObject blue_health_revert = PPtr(null)
+  object Heal Audio Clip = PPtr(null)
+  object Break Audio Clip = PPtr(null)
+STATE: Init [START]
+  -> [FINISHED] -> Set Appear Pause
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Initialised)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Max Up"
+    storeResult: FsmGameObject = PPtr(null) (Max Up)
+  ACTION: GetParent enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    storeResult: FsmGameObject = PPtr(null) (Parent)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Idle Bound"
+    storeResult: FsmGameObject = PPtr(null) (Bound Sprite)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Fractured Mask"
+    storeResult: FsmGameObject = PPtr(null) (Fractured Mask)
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Fractured Mask)
+    active: FsmBool = false
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Curse Break Effect"
+    storeResult: FsmGameObject = PPtr(null) (Curse Break Effect)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Curse Break Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Frost Idle Effect"
+    storeResult: FsmGameObject = PPtr(null) (Frost Idle Effect)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Idle Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Frost Antic Effect"
+    storeResult: FsmGameObject = PPtr(null) (Frost Antic Effect)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Frost Break Effect"
+    storeResult: FsmGameObject = PPtr(null) (Frost Break Effect)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Break Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FindNamedChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    storeResult: FsmGameObject = PPtr(null) (blue_health_revert)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (blue_health_revert)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Check Max HP
+  -> [OVER MAX] -> Cursed Shrink?
+  -> [FINISHED] -> Started Hive?
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Current Max HP)
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "maxHealthBase"
+    StoreValue: FsmVar = 0 (Max Health Base)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current Max HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = 
+    lessThan: FsmEvent = OVER MAX
+    greaterThan: FsmEvent = 
+    everyFrame: bool = false
+STATE: Inactive
+  -> [MAX HP UP] -> Appear?
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Over Max)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: SendEventEnableFsm enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    SendToChildren: FsmBool = true
+    EventName: FsmString = "HEALTH INACTIVE"
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Idle Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Check if Full
+  -> [WAS OVER MAX] -> Wait HUD Change
+  -> [FULL] -> Set Fractured
+  -> [EMPTY] -> Was Full?
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Over Max)
+    isTrue: FsmEvent = WAS OVER MAX
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: SendEventEnableFsm enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    SendToChildren: FsmBool = true
+    EventName: FsmString = "HEALTH ACTIVE"
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = FULL
+    lessThan: FsmEvent = EMPTY
+    greaterThan: FsmEvent = FULL
+    everyFrame: bool = false
+STATE: Is Frosted?
+  -> [TRUE] -> Frosted
+  -> [REGION] -> Frosted Idle
+  -> [FINISHED] -> Idle
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Queue Frost Break)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: GetHeroCState enabled=True
+    VariableName: FsmString = "isFrosted"
+    StoreValue: FsmBool = false (Is Hero Frosted)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Hero Frosted)
+    isTrue: FsmEvent = TRUE
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: GetHeroCState enabled=True
+    VariableName: FsmString = "inFrostRegion"
+    StoreValue: FsmBool = false (Is Hero In Frost)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Hero In Frost)
+    isTrue: FsmEvent = REGION
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+STATE: Empty
+  -> [HERO HEALED] -> Heal?
+  -> [LEAVING SCENE] -> Heal?
+  -> [HERO HEALED FULL] -> Pause
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Full)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    animLibName: FsmString = ""
+    clipName: FsmString = "Health Empty" (Anim Empty)
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Break?
+  -> [FULL] -> Idle Enter
+  -> [FINISHED] -> Empty
+  -> [HERO HEALED] -> Heal?
+  -> [LEAVING SCENE] -> Heal?
+  -> [HERO HEALED FULL] -> Pause
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = FULL
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FULL
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Idle Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Antic Effect)
+    behaviour: FsmString = "PlayParticleEffects"
+    methodName: FsmString = "StopParticleSystems"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Break Effect)
+    activate: FsmBool = false (Queue Frost Break)
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Queue Frost Break)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Full)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(null) (Break Audio Clip)
+    pitchMin: FsmFloat = 0.9f
+    pitchMax: FsmFloat = 1.1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    clipName: FsmString = "Health Break" (Anim Break)
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(GameObject):PPtr(null)
+    sendEvent: FsmString = "DAMAGE TAKEN"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+STATE: Heal?
+  -> [EMPTY] -> Empty
+  -> [FINISHED] -> Idle Enter
+  -> [HEALTH UPDATE] -> Set Fractured 2
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = 
+    lessThan: FsmEvent = EMPTY
+    greaterThan: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = FINISHED
+    storeValue: FsmBool = false
+    everyFrame: FsmBool = false
+  ACTION: CreateObject enabled=False
+    gameObject: FsmGameObject = PPtr(null) (Heal Particles)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Heal Particles)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Full)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: IsRefillSoundSuppressed enabled=True
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = 
+    storeValue: FsmBool = false (Block Refill Audio)
+    everyFrame: FsmBool = false
+  ACTION: ConvertBoolToFloat enabled=True
+    boolVariable: FsmBool = false (Block Refill Audio)
+    floatVariable: FsmFloat = 0f (Refill Volume)
+    falseValue: FsmFloat = 1f
+    trueValue: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(null) (Heal Audio Clip)
+    pitchMin: FsmFloat = 0.9f
+    pitchMax: FsmFloat = 1.1f
+    volume: FsmFloat = 0f (Refill Volume)
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    clipName: FsmString = "Health Refill" (Anim Refill)
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Appear?
+  -> [OVER MAX] -> Inactive
+  -> [FINISHED] -> Max Up Appear
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Current Max HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current Max HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = 
+    lessThan: FsmEvent = OVER MAX
+    greaterThan: FsmEvent = 
+    everyFrame: bool = false
+STATE: Max Up Appear
+  -> [FINISHED] -> Max Up Flash
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    clipName: FsmString = "Health Max Up"
+    animationTriggerEvent: FsmEvent = FINISHED
+    animationCompleteEvent: FsmEvent = 
+STATE: Max Up Flash
+  -> [FINISHED] -> Idle Enter
+  ACTION: SendEventEnableFsm enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    SendToChildren: FsmBool = true
+    EventName: FsmString = "HEALTH ACTIVE"
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Max Up)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dWatchAnimationEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Pause
+  -> [FINISHED] -> Max Heal Anim
+  -> [HERO HEALED] -> Idle Enter
+  -> [LEAVING SCENE] -> Set Fractured
+  -> [HEALTH UPDATE] -> Set Fractured 2
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: SetIntValue enabled=True
+    intVariable: FsmInt = 0 (Max Heal Int)
+    intValue: FsmInt = 0 (Health Number)
+    everyFrame: bool = false
+  ACTION: IntOperator enabled=True
+    integer1: FsmInt = 0 (Max Heal Int)
+    integer2: FsmInt = 0 (Current HP)
+    operation: int = 1
+    storeResult: FsmInt = 0 (Max Heal Int)
+    everyFrame: bool = false
+  ACTION: ConvertIntToFloat enabled=True
+    intVariable: FsmInt = 0 (Max Heal Int)
+    floatVariable: FsmFloat = 0f (Max Heal Pause)
+    everyFrame: bool = false
+  ACTION: FloatMultiply enabled=True
+    floatVariable: FsmFloat = 0f (Max Heal Pause)
+    multiplyBy: FsmFloat = 0.07f
+    everyFrame: bool = false
+  ACTION: TimeLimitSet enabled=True
+    timeDelay: FsmFloat = 0f (Max Heal Pause)
+    storeValue: FsmFloat = 0f (Max Heal Timer)
+  ACTION: TimeLimitCheck enabled=True
+    storedValue: FsmFloat = 0f (Max Heal Timer)
+    aboveEvent: FsmEvent = FINISHED
+    belowEvent: FsmEvent = 
+    EveryFrame: bool = true
+STATE: Max Heal Anim
+  -> [FINISHED] -> Idle Enter
+  -> [HERO HEALED] -> Idle Enter
+  -> [LEAVING SCENE] -> Idle Enter
+  -> [HEALTH UPDATE] -> Set Fractured 2
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Max Heal Pause)
+    floatValue: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Heal Particles)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    clipName: FsmString = "Health Refill" (Anim Refill)
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Load Animation?
+  -> [FINISHED] -> First Pause
+  -> [FULL] -> Check if Full
+  -> [RESPAWNING] -> Waiting
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Initialised)
+    isTrue: FsmEvent = FULL
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: GetRespawningHero enabled=True
+    variable: FsmBool = false (Respawning Hero)
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Respawning Hero)
+    isTrue: FsmEvent = RESPAWNING
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+STATE: Load Anim
+  -> [FINISHED] -> Last HP?
+  -> [INVENTORY OPEN COMPLETE] -> Last HP?
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Over Max)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    clipName: FsmString = "" (Anim)
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+  ACTION: GetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (HUD Canvas)
+    fsmName: FsmString = "Slide Out"
+    variableName: FsmString = "Is Visible"
+    storeValue: FsmBool = false (Is Hud Visible)
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Hud Visible)
+    isTrue: FsmEvent = 
+    isFalse: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = heartpiece_appear_option_3/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,7022169089087329474)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,-3093665819305258160)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+STATE: Charm Pause
+  -> [FINISHED] -> Max Healed?
+  -> [HUD FRAME CHANGED] -> HUD Changed
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Skip HUD Frame Wait)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: TimeLimitSet enabled=True
+    timeDelay: FsmFloat = 0.2f
+    storeValue: FsmFloat = 0f (Wait Timer)
+  ACTION: TimeLimitCheckV2 enabled=True
+    StoredValue: FsmFloat = 0f (Wait Timer)
+    AboveEvent: FsmEvent = 
+    BelowEvent: FsmEvent = 
+    StoreBool: FsmBool = false (Wait Time Finished)
+    EveryFrame: bool = true
+  ACTION: TimeLimitCheckV2 enabled=True
+    StoredValue: FsmFloat = 0f (Max Heal Timer)
+    AboveEvent: FsmEvent = 
+    BelowEvent: FsmEvent = 
+    StoreBool: FsmBool = false (Max Heal Time Finished)
+    EveryFrame: bool = true
+  ACTION: BoolAllTrue enabled=True
+    boolVariables: FsmBool[] = [2 length]
+    boolVariables[0]: FsmBool = false (Wait Time Finished)
+    boolVariables[1]: FsmBool = false (Max Heal Time Finished)
+    sendEvent: FsmEvent = FINISHED
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+STATE: Check Type
+  -> [NORMAL] -> Normal
+  -> [HIVE] -> Hive
+  -> [FINISHED] -> Normal
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Bound Sprite)
+    active: FsmBool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Had Regen)
+    boolValue: FsmBool = false (Has Regen)
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    behaviour: FsmString = "HeroController"
+    methodName: FsmString = "get_IsInLifebloodState"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = false (Has Regen)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Has Regen)
+    isTrue: FsmEvent = HIVE
+    isFalse: FsmEvent = NORMAL
+    everyFrame: bool = false
+STATE: Normal
+  -> [FINISHED] -> Check Max HP
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Idle"
+    storeResult: FsmGameObject = PPtr(null) (Idle Sprite)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Idle Hive"
+    storeResult: FsmGameObject = PPtr(null) (Idle Sprite Other)
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Appear" (Anim Appear)
+    stringValue: FsmString = "Health Appear"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "" (Anim Appear Blank)
+    stringValue: FsmString = "Health Appear Blank"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Break" (Anim Break)
+    stringValue: FsmString = "Health Break"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Empty" (Anim Empty)
+    stringValue: FsmString = "Health Empty"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Refill" (Anim Refill)
+    stringValue: FsmString = "Health Refill"
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite Other)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetGameObject enabled=True
+    variable: FsmGameObject = PPtr(null) (Heal Particles)
+    gameObject: FsmGameObject = HP Up Particles/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-2038248178063552461)
+    everyFrame: bool = false
+  ACTION: SetAudioClipVariable enabled=True
+    audioClipVariable: FsmObject = PPtr(null) (Heal Audio Clip)
+    audioClip: FsmObject = ui_hud_heartpiece_gain_option/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,2049176757707317120)
+  ACTION: SetAudioClipVariable enabled=True
+    audioClipVariable: FsmObject = PPtr(null) (Break Audio Clip)
+    audioClip: FsmObject = PPtr(null)
+STATE: Hive
+  -> [FINISHED] -> Check Max HP
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Idle Hive"
+    storeResult: FsmGameObject = PPtr(null) (Idle Sprite)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    childName: FsmString = "Idle"
+    storeResult: FsmGameObject = PPtr(null) (Idle Sprite Other)
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Appear" (Anim Appear)
+    stringValue: FsmString = "Hive Health Appear B"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Break" (Anim Break)
+    stringValue: FsmString = "Hive Health Break B"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Empty" (Anim Empty)
+    stringValue: FsmString = "Hive Health Empty"
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "Health Refill" (Anim Refill)
+    stringValue: FsmString = "Hive Health Refill B"
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite Other)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetGameObject enabled=True
+    variable: FsmGameObject = PPtr(null) (Heal Particles)
+    gameObject: FsmGameObject = HP Up Particles HiveB/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8050775707056368147)
+    everyFrame: bool = false
+  ACTION: SetAudioClipVariable enabled=True
+    audioClipVariable: FsmObject = PPtr(null) (Heal Audio Clip)
+    audioClip: FsmObject = ui_lifeblood_regen/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,-5622975697335717567)
+  ACTION: SetAudioClipVariable enabled=True
+    audioClipVariable: FsmObject = PPtr(null) (Break Audio Clip)
+    audioClip: FsmObject = ui_lifeblood_break/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,3862015356278768228)
+STATE: First Pause
+  -> [SHOW HP] -> Appear Pause
+  ACTION: PlayerDataBoolTest enabled=True
+    boolName: FsmString = "bindCutscenePlayed"
+    isTrue: FsmEvent = SHOW HP
+    isFalse: FsmEvent = 
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Appear Pause)
+    add: FsmFloat = -2.5f
+    everyFrame: bool = false
+    perSecond: bool = false
+STATE: Last HP?
+  -> [FINISHED] -> Check if Full
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Initialised)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current Max HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = 
+    lessThan: FsmEvent = FINISHED
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: SendEventByName enabled=False
+    eventTarget: FsmEventTarget = EventTarget(BroadcastAll):[Owner]
+    sendEvent: FsmString = "LAST HP ADDED"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "LAST HP ADDED"
+STATE: Waiting
+  -> [WAIT] -> Charm Pause
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1f
+    finishEvent: FsmEvent = WAIT
+    realTime: bool = false
+STATE: Appear Pause
+  -> [FINISHED] -> Check Full Anim
+  -> [INVENTORY OPEN COMPLETE] -> Load Anim Instant
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0f (Appear Pause)
+    finishEvent: FsmEvent = FINISHED
+    realTime: bool = false
+STATE: Set Fractured 2
+  -> [FINISHED] -> Break?
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: FsmEvent = 
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Fractured Mask/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,6545792190725425002)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = 
+    storeValue: FsmBool = false (Fractured Mask Equipped)
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Fractured Mask/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,6545792190725425002)
+    RequiredAmountLeft: FsmInt = 0 (Health Number)
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = 
+    storeValue: FsmBool = false (Has Fractured Mask)
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Fractured Mask)
+    fsmName: FsmString = "Animation"
+    variableName: FsmString = "Is Active"
+    setValue: FsmBool = false (Fractured Mask Equipped)
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Fractured Mask)
+    fsmName: FsmString = "Animation"
+    variableName: FsmString = "Is Whole"
+    setValue: FsmBool = false (Has Fractured Mask)
+    everyFrame: bool = false
+STATE: Set Fractured
+  -> [FINISHED] -> Idle Enter
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Fractured Mask/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,6545792190725425002)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = 
+    storeValue: FsmBool = false (Fractured Mask Equipped)
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Fractured Mask/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,6545792190725425002)
+    RequiredAmountLeft: FsmInt = 0 (Health Number)
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = 
+    storeValue: FsmBool = false (Has Fractured Mask)
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Fractured Mask)
+    fsmName: FsmString = "Animation"
+    variableName: FsmString = "Is Active"
+    setValue: FsmBool = false (Fractured Mask Equipped)
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Fractured Mask)
+    fsmName: FsmString = "Animation"
+    variableName: FsmString = "Is Whole"
+    setValue: FsmBool = false (Has Fractured Mask)
+    everyFrame: bool = false
+STATE: Cursed Shrink?
+  -> [CANCEL] -> Curse Bound? 2
+  -> [FINISHED] -> Wait HUD Change 2
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Initialised)
+    isTrue: FsmEvent = 
+    isFalse: FsmEvent = CANCEL
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Over Max)
+    isTrue: FsmEvent = CANCEL
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+STATE: Wait HUD Change
+  -> [HUD FRAME CHANGED] -> Check Full Anim
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Skip HUD Frame Wait)
+    isTrue: FsmEvent = HUD FRAME CHANGED
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+STATE: Wait HUD Change 2
+  -> [HUD FRAME CHANGED] -> Curse Bound?
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Skip HUD Frame Wait)
+    isTrue: FsmEvent = HUD FRAME CHANGED
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+STATE: Cursed Shrink.
+  -> [FINISHED] -> Inactive
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    clipName: FsmString = "Health Cursed Shrink"
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Curse Bound?
+  -> [TRUE] -> Curse Antic
+  -> [FALSE] -> Cursed Shrink.
+  ACTION: CheckIfCrestEquipped enabled=True
+    Crest: FsmObject = PPtr(null)
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = FALSE
+    storeValue: FsmBool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Health Number)
+    integer2: FsmInt = 0 (Max Health Base)
+    equal: FsmEvent = TRUE
+    lessThan: FsmEvent = TRUE
+    greaterThan: FsmEvent = FALSE
+    everyFrame: bool = false
+STATE: Curse Bound
+  -> [EMPTY] -> Curse Bound Empty
+  -> [FULL] -> Cursed Bound Full
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = true
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = FULL
+    lessThan: FsmEvent = EMPTY
+    greaterThan: FsmEvent = FULL
+    everyFrame: bool = false
+STATE: Cursed Bound Full
+  -> [FINISHED] -> Curse Bind Burst
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Health Cursed Full Bind"
+    animationTriggerEvent: FsmEvent = FINISHED
+    animationCompleteEvent: FsmEvent = 
+STATE: Curse Bound Empty
+  -> [FINISHED] -> Curse Bound Idle
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Health Cursed Empty Bind"
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Curse Bound Idle
+  -> [WAIT] -> Curse Bound Idle
+  -> [HERO HEALED] -> Curse Bound Idle
+  -> [HERO HEALED FULL] -> Curse Bound Idle
+  -> [LEAVING SCENE] -> Curse Bound Idle
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "HEALTH CURSE HEALTH BROKEN"
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Health Cursed Idle"
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = 
+  ACTION: Tk2dPlayFrame enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    frame: FsmInt = 0
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 1.5f
+    timeMax: FsmFloat = 3f
+    finishEvent: FsmEvent = WAIT
+    realTime: bool = false
+STATE: HUD Changed
+  -> [FINISHED] -> Max Healed?
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Skip HUD Frame Wait)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: TimeLimitCheckV2 enabled=True
+    StoredValue: FsmFloat = 0f (Wait Timer)
+    AboveEvent: FsmEvent = 
+    BelowEvent: FsmEvent = 
+    StoreBool: FsmBool = false (Wait Time Finished)
+    EveryFrame: bool = true
+  ACTION: TimeLimitCheckV2 enabled=True
+    StoredValue: FsmFloat = 0f (Max Heal Timer)
+    AboveEvent: FsmEvent = 
+    BelowEvent: FsmEvent = 
+    StoreBool: FsmBool = false (Max Heal Time Finished)
+    EveryFrame: bool = true
+  ACTION: BoolAllTrue enabled=True
+    boolVariables: FsmBool[] = [2 length]
+    boolVariables[0]: FsmBool = false (Wait Time Finished)
+    boolVariables[1]: FsmBool = false (Max Heal Time Finished)
+    sendEvent: FsmEvent = FINISHED
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+STATE: Curse Bound? 2
+  -> [TRUE] -> Curse Load In
+  -> [FALSE] -> Inactive
+  ACTION: CheckIfCrestEquipped enabled=True
+    Crest: FsmObject = PPtr(null)
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = FALSE
+    storeValue: FsmBool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Health Number)
+    integer2: FsmInt = 0 (Max Health Base)
+    equal: FsmEvent = TRUE
+    lessThan: FsmEvent = TRUE
+    greaterThan: FsmEvent = FALSE
+    everyFrame: bool = false
+STATE: Set Appear Pause
+  -> [FINISHED] -> Check Type
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Appear Pause)
+    floatValue: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Max Heal Pause)
+    floatValue: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Initialised)
+    isTrue: FsmEvent = FINISHED
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Appear Pause)
+    floatValue: FsmFloat = 2.5f
+    everyFrame: bool = false
+  ACTION: ConvertIntToFloat enabled=True
+    intVariable: FsmInt = 0 (Health Number)
+    floatVariable: FsmFloat = 0f (Health Num Float)
+    everyFrame: bool = false
+  ACTION: FloatMultiply enabled=True
+    floatVariable: FsmFloat = 0f (Health Num Float)
+    multiplyBy: FsmFloat = 0.2f
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Appear Pause)
+    add: FsmFloat = 0f (Health Num Float)
+    everyFrame: bool = false
+    perSecond: bool = false
+STATE: Curse Load In
+  -> [FINISHED] -> Cursed Bound Full
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0f (Appear Pause)
+    finishEvent: FsmEvent = 
+    realTime: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Health Appear" (Anim Appear)
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Curse Antic
+  -> [HEALTH CURSE APPLY] -> Curse Bound
+  ACTION: ObjectJitterLocal enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    x: FsmFloat = 0.03f
+    y: FsmFloat = 0.03f
+    z: FsmFloat = 0f
+    resetPosOnStateExit: bool = true
+    limitFps: FsmFloat = 0f
+STATE: Curse Bind Burst
+  -> [FINISHED] -> Curse Bound Idle
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Curse Break Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Curse Break Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: DoCameraShake enabled=True
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = HUD/PPtr(camerashake.bundle:CAB-e0c4a592b383968c47f8746896b7f134,6343943649924164278)
+    Profile: FsmObject = Enemy Kill/PPtr(camerashake.bundle:CAB-e0c4a592b383968c47f8746896b7f134,888575857049469503)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = true
+    Delay: FsmFloat = 0f
+  ACTION: Tk2dWatchAnimationEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    animationTriggerEvent: FsmEvent = 
+    animationCompleteEvent: FsmEvent = FINISHED
+STATE: Idle
+  -> [FROST UPDATE HEALTH] -> Idle Enter
+  -> [HEALTH UPDATE] -> Set Fractured 2
+  -> [HERO HEALED] -> Idle Enter
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Full)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Antic Effect)
+    behaviour: FsmString = "PlayParticleEffects"
+    methodName: FsmString = "StopParticleSystems"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Frosted
+  -> [FINISHED] -> Frosted Idle
+  -> [LAST] -> Frosted Antic Idle
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "healthBlue"
+    storeValue: FsmInt = 0 (Current Blue HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current Blue HP)
+    integer2: FsmInt = 0
+    equal: FsmEvent = 
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = LAST
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = 
+    everyFrame: bool = false
+STATE: Frosted Antic Idle
+  -> [FROST UPDATE HEALTH] -> Idle Enter
+  -> [HEALTH UPDATE] -> Set Fractured 2
+  -> [HERO HEALED] -> Idle Enter
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Antic Effect)
+    behaviour: FsmString = "PlayParticleEffects"
+    methodName: FsmString = "PlayParticleSystems"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Queue Frost Break)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: ObjectJitterLocal enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    x: FsmFloat = 0.05f
+    y: FsmFloat = 0.05f
+    z: FsmFloat = 0f
+    resetPosOnStateExit: bool = true
+    limitFps: FsmFloat = 30f
+  ACTION: DoSpriteFlash enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    FlashMethod: FsmString = "FlashingFrostAntic"
+    IsRepeating: FsmBool = true
+    CancelOnExit: FsmBool = true
+STATE: Idle Enter
+  -> [FINISHED] -> Is Frosted?
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Max Heal Pause)
+    floatValue: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Self)
+    active: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite Other)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Over Max)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Idle Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Load Anim Instant
+  -> [FINISHED] -> Last HP?
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Over Max)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+STATE: Frosted Idle
+  -> [FROST UPDATE HEALTH] -> Idle Enter
+  -> [HEALTH UPDATE] -> Set Fractured 2
+  -> [HERO HEALED] -> Idle Enter
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Frost Antic Effect)
+    behaviour: FsmString = "PlayParticleEffects"
+    methodName: FsmString = "StopParticleSystems"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: ObjectJitterLocal enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    x: FsmFloat = 0.02f
+    y: FsmFloat = 0.02f
+    z: FsmFloat = 0f
+    resetPosOnStateExit: bool = true
+    limitFps: FsmFloat = 30f
+STATE: Check Full Anim
+  -> [FINISHED] -> Load Anim
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "" (Anim)
+    stringValue: FsmString = "Health Appear" (Anim Appear)
+    everyFrame: bool = false
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "health"
+    storeValue: FsmInt = 0 (Current HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Health Number)
+    equal: FsmEvent = FINISHED
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: SetStringValue enabled=True
+    stringVariable: FsmString = "" (Anim)
+    stringValue: FsmString = "" (Anim Appear Blank)
+    everyFrame: bool = false
+STATE: Was Full?
+  -> [TRUE] -> Break?
+  -> [FALSE] -> Empty
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Full)
+    isTrue: FsmEvent = TRUE
+    isFalse: FsmEvent = FALSE
+    everyFrame: bool = false
+STATE: Max Healed?
+  -> [FINISHED] -> Set Appear Pause
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Max Heal Pause)
+    float2: FsmFloat = 0f
+    tolerance: FsmFloat = 0f
+    equal: FsmEvent = FINISHED
+    lessThan: FsmEvent = FINISHED
+    greaterThan: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Heal Particles)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+STATE: Ended Hive?
+  -> [FINISHED] -> Load Animation?
+  ACTION: BoolTestMulti enabled=True
+    boolVariables: FsmBool[] = [2 length]
+    boolVariables[0]: FsmBool = false (Has Regen)
+    boolVariables[1]: FsmBool = false (Had Regen)
+    boolStates: FsmBool[] = [2 length]
+    boolStates[0]: FsmBool = false
+    boolStates[1]: FsmBool = true
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = FINISHED
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (blue_health_revert)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (blue_health_revert)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Started Hive?
+  -> [FINISHED] -> Ended Hive?
+  ACTION: BoolTestMulti enabled=True
+    boolVariables: FsmBool[] = [2 length]
+    boolVariables[0]: FsmBool = false (Has Regen)
+    boolVariables[1]: FsmBool = false (Had Regen)
+    boolStates: FsmBool[] = [2 length]
+    boolStates[0]: FsmBool = true
+    boolStates[1]: FsmBool = false
+    trueEvent: FsmEvent = 
+    falseEvent: FsmEvent = FINISHED
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SendMessageV2 enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Idle Sprite)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = StartTimedJitter()
+    everyFrame: bool = false
+

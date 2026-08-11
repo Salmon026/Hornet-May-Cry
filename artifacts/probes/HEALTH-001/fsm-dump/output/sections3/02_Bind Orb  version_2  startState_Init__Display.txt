@@ -1,0 +1,413 @@
+﻿FSM: Display  GO: Bind Orb  version=2  startState=Init
+EVENTS:
+  DISABLE (system=True, global=False)
+  FINISHED (system=True, global=False)
+  AUTO (system=False, global=False)
+  BIND ACTIVE (system=False, global=False)
+  BIND INACTIVE (system=False, global=False)
+  FIRST (system=False, global=False)
+  SHOW HP (system=False, global=False)
+  SILK DEATH BIND SETUP (system=False, global=False)
+  SILK DEATH HUD ADVANCE (system=False, global=False)
+  SILK DEATH HUD FINAL (system=False, global=False)
+  WEAK BIND ACTIVE (system=False, global=False)
+  HUD APPEAR RESET (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [SILK DEATH BIND SETUP] -> Add Event Registers
+  [HUD APPEAR RESET] -> Init
+VARIABLES:
+  int Stage = 0
+  int Max Health = 0
+  bool Silk Death Auto = false
+  bool Skip = false
+  bool Is Hud Visible = false
+  string Anim = 
+  gameObject Burst Anim = Burst Anim/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-1773073937083072615)
+  gameObject Orb = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079)
+  gameObject White Flash = White Flash/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,2093546561272479641)
+  gameObject Evolved = Evolved/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2655157417359442023)
+STATE: Init [START]
+  -> [FINISHED] -> Appear Pause
+  -> [FIRST] -> First Pause
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Evolved/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2655157417359442023) (Evolved)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    active: FsmBool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    behaviour: FsmString = "BindOrbHudFrame"
+    methodName: FsmString = "Disappeared"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: PlayerDataBoolTest enabled=True
+    boolName: FsmString = "bindCutscenePlayed"
+    isTrue: string = ""
+    isFalse: string = "FIRST"
+STATE: Idle
+  -> [BIND ACTIVE] -> Bind Full
+  -> [WEAK BIND ACTIVE] -> Activate Weak
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    active: FsmBool = false
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Active
+  -> [BIND INACTIVE] -> Deactivate
+  -> [WEAK BIND ACTIVE] -> Full to Weak
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Deactivate
+  -> [FINISHED] -> Idle
+  -> [BIND ACTIVE] -> Bind Full
+  -> [WEAK BIND ACTIVE] -> Activate Weak
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    clipName: FsmString = "Bind Orb Down"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Appear Pause
+  -> [FINISHED] -> Appear
+  -> [WEAK BIND ACTIVE] -> Appear Skip 2
+  -> [BIND ACTIVE] -> Appear Skip
+  ACTION: Wait enabled=True
+    time: FsmFloat = 2.5f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: First Pause
+  -> [SHOW HP] -> Appear
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Appear
+  -> [FINISHED] -> Idle
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    behaviour: FsmString = "BindOrbHudFrame"
+    methodName: FsmString = "FirstAppear"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+STATE: Activate Weak
+  -> [BIND INACTIVE] -> Deactivate Weak
+  -> [BIND ACTIVE] -> Bind Weak to Full
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    active: FsmBool = true
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    animLibName: FsmString = ""
+    clipName: FsmString = "Bind Orb Up Weak"
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = White Flash/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,2093546561272479641) (White Flash)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = White Flash/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,2093546561272479641) (White Flash)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=False
+    gameObject: FsmOwnerDefault = Burst Anim/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-1773073937083072615) (Burst Anim)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=False
+    gameObject: FsmOwnerDefault = Burst Anim/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-1773073937083072615) (Burst Anim)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: AudioPlayerOneShotSingle enabled=False
+    audioPlayer: FsmGameObject = Audio Player Actor/PPtr(globalpoolprefabs_assets_all.bundle:CAB-c9bb589b5ae34455be2c8a43f4d1d8e3,-2789062411798369790)
+    spawnPoint: FsmGameObject = PPtr(null) (Hero)
+    audioClip: FsmObject = hornet_bind_ready/PPtr(herosfxstatic_assets_all.bundle:CAB-bb02deab8afa8eba160390bd3af01f53,-2944911320360300184)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    delay: FsmFloat = 0f
+    storePlayer: FsmGameObject = PPtr(null)
+  ACTION: SendMessage enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = flashFocusHeal()
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Deactivate Weak
+  -> [FINISHED] -> Idle
+  -> [BIND ACTIVE] -> Bind Full
+  -> [WEAK BIND ACTIVE] -> Activate Weak
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    clipName: FsmString = "Bind Orb Down Weak"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Bind Full
+  -> [FINISHED] -> Activate
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    active: FsmBool = true
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    animLibName: FsmString = ""
+    clipName: FsmString = "Bind Orb Up"
+STATE: Bind Weak to Full
+  -> [FINISHED] -> Activate
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    active: FsmBool = true
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    animLibName: FsmString = ""
+    clipName: FsmString = "Bind Orb Weak to Full"
+STATE: Full to Weak
+  -> [BIND ACTIVE] -> Bind Weak to Full
+  -> [BIND INACTIVE] -> Deactivate Weak
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = Orb/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2391051055532671079) (Orb)
+    animLibName: FsmString = ""
+    clipName: FsmString = "Bind Orb Full to Weak"
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Appear Skip
+  -> [FINISHED] -> Bind Full
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    behaviour: FsmString = "BindOrbHudFrame"
+    methodName: FsmString = "AlreadyAppeared"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+STATE: Appear Skip 2
+  -> [FINISHED] -> Activate Weak
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    behaviour: FsmString = "BindOrbHudFrame"
+    methodName: FsmString = "AlreadyAppeared"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+STATE: Add Event Registers
+  -> [SILK DEATH HUD ADVANCE] -> Begin Evolve
+  ACTION: AddEventRegister enabled=True
+    target: FsmOwnerDefault = [Owner]
+    eventName: FsmString = "SILK DEATH HUD ADVANCE"
+  ACTION: AddEventRegister enabled=True
+    target: FsmOwnerDefault = [Owner]
+    eventName: FsmString = "SILK DEATH HUD FINAL"
+STATE: Evolve
+  -> [SILK DEATH HUD ADVANCE] -> Increment Health
+  -> [SILK DEATH HUD FINAL] -> Start Auto
+  -> [AUTO] -> Auto Wait
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = Spool/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-1107383553533804647)
+    behaviour: FsmString = "SilkSpool"
+    methodName: FsmString = "DrawSpool"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Stage)
+    add: FsmInt = 1
+    everyFrame: bool = false
+  ACTION: FormatString enabled=True
+    format: FsmString = "Evolve {0}"
+    variables: FsmVar[] = [1 length]
+    variables[0]: FsmVar = 0 (Stage)
+    storeResult: FsmString = "" (Anim)
+    everyFrame: bool = false
+  ACTION: AnimatorPlay enabled=True
+    gameObject: FsmOwnerDefault = Evolved/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2655157417359442023) (Evolved)
+    stateName: FsmString = "" (Anim)
+    layer: FsmInt = 0
+    normalizedTime: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Silk Death Auto)
+    isTrue: string = "AUTO"
+    isFalse: string = ""
+    everyFrame: bool = false
+STATE: Begin Evolve
+  -> [FINISHED] -> Evolve
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Evolved/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2655157417359442023) (Evolved)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = Cap L/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-3762526396427075687)
+    clipName: FsmString = "Cap Evolve"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = ""
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = Cap R/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-555989940624228455)
+    clipName: FsmString = "Cap Evolve"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = ""
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetIntValue enabled=True
+    intVariable: FsmInt = 0 (Stage)
+    intValue: FsmInt = 0
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Silk Death Auto)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Health/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-7618553349760483431)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Extras/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,6857515948353453977)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Tool Icons/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,8736116105479520153)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Delivery Icon/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,4457352975193800601)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Tool Flea Egg HUD/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-2837169077999304807)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Max Health)
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = Fake Health/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,8991504313229508505)
+    behaviour: FsmString = "IconCounter"
+    methodName: FsmString = "SetMaxComplete"
+    parameters: FsmVar[] = [1 length]
+    parameters[0]: FsmVar = 0 (Max Health)
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = Fake Health/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,8991504313229508505)
+    behaviour: FsmString = "IconCounter"
+    methodName: FsmString = "SetCurrent"
+    parameters: FsmVar[] = [1 length]
+    parameters[0]: FsmVar = 0 (Max Health)
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+STATE: Start Auto
+  -> [FINISHED] -> Evolve
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Silk Death Auto)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+STATE: Auto Wait
+  -> [FINISHED] -> Increment Health
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.4f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Increment Health
+  -> [FINISHED] -> Evolve
+  ACTION: CallMethodProper enabled=False
+    gameObject: FsmOwnerDefault = Fake Health/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,8991504313229508505)
+    behaviour: FsmString = "IconCounter"
+    methodName: FsmString = "IncrementCurrent"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+STATE: Activate
+  -> [FINISHED] -> Active
+  ACTION: GetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (HUD Canvas)
+    fsmName: FsmString = "Slide Out"
+    variableName: FsmString = "Is Visible"
+    storeValue: FsmBool = false (Is Hud Visible)
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Hud Visible)
+    isTrue: string = ""
+    isFalse: string = "FINISHED"
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Burst Anim/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-1773073937083072615) (Burst Anim)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Burst Anim/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,-1773073937083072615) (Burst Anim)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SendMessage enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = flashFocusHeal()
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    behaviour: FsmString = "HeroController"
+    methodName: FsmString = "get_IsRefillSoundsSuppressed"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = false (Skip)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Skip)
+    isTrue: string = "FINISHED"
+    isFalse: string = ""
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = White Flash/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,2093546561272479641) (White Flash)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = White Flash/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,2093546561272479641) (White Flash)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: AudioPlayerOneShotSingle enabled=True
+    audioPlayer: FsmGameObject = Audio Player Actor/PPtr(globalpoolprefabs_assets_all.bundle:CAB-c9bb589b5ae34455be2c8a43f4d1d8e3,-2789062411798369790)
+    spawnPoint: FsmGameObject = PPtr(null) (Hero)
+    audioClip: FsmObject = hornet_bind_ready/PPtr(herosfxstatic_assets_all.bundle:CAB-bb02deab8afa8eba160390bd3af01f53,-2944911320360300184)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    delay: FsmFloat = 0f
+    storePlayer: FsmGameObject = PPtr(null)
+

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastReviewed": "2026-08-02",
+  "lastReviewed": "2026-08-10",
   "statusLegend": {
     "E0": "Observed in uploaded/current source",
     "E1": "Verified by local decompile/runtime evidence",
@@ -61,6 +61,470 @@
       "logicalId": "player.crest.notify",
       "symbol": "ToolItemManager.SendEquippedChangedEvent(bool)",
       "status": "E0"
+    },
+    {
+      "logicalId": "player.health.get",
+      "symbol": "PlayerData.health",
+      "status": "E1",
+      "restriction": "Field binding; failure falls back to event-tracked health"
+    },
+    {
+      "logicalId": "player.maxhealth.get",
+      "symbol": "PlayerData.maxHealth",
+      "status": "E1"
+    },
+    {
+      "logicalId": "player.tool.equipped",
+      "symbol": "ToolItemManager.IsToolEquipped(string)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.enhancement.remaining",
+      "symbol": "HeroController.WarriorState.RageEffectTimeLeft",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.enhancement.heal-time-left",
+      "symbol": "WarriorCrestStateInfo.RageHealTimeLeft",
+      "status": "U",
+      "restriction": "Candidate for BEA-003 quota; semantics pending probe"
+    },
+    {
+      "logicalId": "attack.slash.scale",
+      "symbol": "NailAttackBase.OnSlashStarting()",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hud.tool-row",
+      "symbol": "Hud Canvas/Tool Icons + TransformLayoutGrid",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hud.tool-icon.template",
+      "symbol": "ToolHudIcon / RadialHudIcon (icon, radialImage, radialImageBg)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "event.tool-equips-changed",
+      "symbol": "EventRegister \"TOOL EQUIPS CHANGED\" / \"POST TOOL EQUIPS CHANGED\" / \"TOOLS APPEAR\"",
+      "status": "E1"
+    },
+    {
+      "logicalId": "enemy.damage.resolved",
+      "symbol": "HealthManager.Hit(HitInstance) -> TakeDamage(HitInstance) -> ApplyDamageScaling(HitInstance)",
+      "status": "E1",
+      "restriction": "Publish only from the actual-damage branch (ApplyDamageScaling postfix); blocked/immune/zero-damage hits are excluded"
+    },
+    {
+      "logicalId": "wanderer.lucky.active",
+      "symbol": "HeroController.get_IsWandererLucky",
+      "status": "E1"
+    },
+    {
+      "logicalId": "wanderer.parry.crit-queue",
+      "symbol": "HeroController.NailParry() / HeroController.WandererState.QueuedNextHitCritical",
+      "status": "E1",
+      "restriction": "Boolean is idempotent; consumed by DamageEnemies.DoDamage and cleared after the hit batch"
+    },
+    {
+      "logicalId": "wanderer.crit.consume",
+      "symbol": "DamageEnemies.DoDamage(GameObject, bool) clears QueuedNextHitCritical",
+      "status": "E1"
+    },
+    {
+      "logicalId": "wanderer.attack-speed.getters",
+      "symbol": "HeroControllerConfig.AttackDuration/AttackRecoveryTime/AttackCooldownTime/QuickAttackCooldownTime + HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime",
+      "status": "E1"
+    },
+    {
+      "logicalId": "wanderer.crit-chance.source",
+      "symbol": "Gameplay.WandererCritChance * HeroController.GetLuckModifier()",
+      "status": "E1",
+      "note": "Decompiled default field wandererCritChance = 1f; runtime probe pending"
+    },
+    {
+      "logicalId": "addbluehealth.queued",
+      "symbol": "GameManager.AddBlueHealthQueued()",
+      "status": "E1",
+      "restriction": "Beast/Witch custom mode redirects this to MarkedHealthService.TryAddBlueHealth"
+    },
+    {
+      "logicalId": "lifeblood.plasma.entry",
+      "symbol": "HeroController.HitMaxBlueHealth() / EnterLifebloodStateQuick() / QueueLifeBloodStateQuick()",
+      "status": "E1",
+      "note": "Vanilla max-blue (9) plasma state; blocked in Beast/Witch custom mode by MarkedHealthGamePatches"
+    },
+    {
+      "logicalId": "tool.restore.common",
+      "symbol": "ToolItem.SavedData / CollectFree(int) / ReloadSingle()",
+      "status": "E1"
+    },
+    {
+      "logicalId": "player.bluehealth",
+      "symbol": "PlayerData.healthBlue",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.use.resolved",
+      "symbol": "ToolItemManager.ReportBoundAttackToolUsed(AttackToolBinding)",
+      "status": "E1",
+      "note": "Called by HeroController.ThrowTool -> DidUseAttackTool and ToolItem.CustomUsage"
+    },
+    {
+      "logicalId": "tool.capacity.get",
+      "symbol": "ToolItemManager.GetToolStorageAmount(ToolItem)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.replenish-cost.multiplier",
+      "symbol": "ToolItem.ReplenishUsageMultiplier",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.cooldown.usage",
+      "symbol": "ToolItemBasic/LerpStates/States/ToggleState.Usage.ThrowCooldown",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.hit.representing",
+      "symbol": "HitInstance.RepresentingTool",
+      "status": "E1"
+    },
+    {
+      "logicalId": "playerdata.toolkit-upgrades",
+      "symbol": "PlayerData.ToolKitUpgrades",
+      "status": "E1",
+      "restriction": "Read-only reference; never write"
+    },
+    {
+      "logicalId": "tool.effect.moss",
+      "symbol": "HeroController.DoMossToolHit + SilkSpool.SetMossState",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.lava",
+      "symbol": "HeroController.TakeDamage/UseLavaBell/TakeFrostDamage/AddFrost/SetFrostAmount",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.bell",
+      "symbol": "HeroController.WillDoBellBindHit + HealthManager.Hit(HitInstance).RepresentingTool",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.poison",
+      "symbol": "DamageTag.OnHit -> HealthManager.ApplyTagDamage; TagDamageTaker.AddDamageTagToStack + DamageTagInfo.HitsLeft",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.white-slot.query",
+      "symbol": "ToolCrest.Slots[i].Type == WhiteType + ToolEquips.Slots[i].EquippedTool",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.longneedle",
+      "symbol": "NailAttackBase.OnSlashStarting + Gameplay.LongNeedleMultiplier",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.wisp",
+      "symbol": "HeroWispLantern.OnEquipsChanged/SpawnWispsRoutine/wispSpawnCooldown + HeroController.TakeSilk(Wisp)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.flea",
+      "symbol": "PlayerData.SilkSkillCost",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.pinstress",
+      "symbol": "HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime + SilkGain(HitInstance)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.compass",
+      "symbol": "Gameplay.WandererCritMultiplier + InventoryToolCrestSlot.Type/CrestHasSlot",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.quick-sling",
+      "symbol": "HeroController.ThrowTool(bool) + queuedAutoThrowTool",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.maggot",
+      "symbol": "HeroController.AddToMaggotCharmTimer/DidMaggotCharmHit + PlayerData.MaggotCharmHits + ResetMaggotCharm",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.thief-claw",
+      "symbol": "HealthManager.DoStealHit + HeroStealEnemyCurrency + HeroController.cState.whipLashing",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.zap",
+      "symbol": "Gameplay.ZapDamageMult",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.multibind",
+      "symbol": "Hero_Hornet Bind/Spell Control FSM (Multi Bind/Witch Bind) + GetRageModeHealCap/GetWitchHealCap",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.white-ring",
+      "symbol": "PlayerData.CurrentSilkRegenMax + Gameplay.WhiteRingSilkRegenTimeMultiplier + SilkSpool.SetRegen",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.brolly",
+      "symbol": "Gameplay.BrollySpikeTool/BrollySpikeObject_dj + HealthManager.Hit",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.quickbind",
+      "symbol": "Hero_Hornet Bind/Spell Control FSM Quick Bind? FloatMultiply Bind Time",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.spool-extender",
+      "symbol": "PlayerData.CurrentSilkMax + Gameplay.SpoolExtenderSilk",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.dazzle",
+      "symbol": "HealthManager.Hit + hero_dazzle_flash (Bind FSM Dazzle?)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.revenge-crystal",
+      "symbol": "Revenge Crystal Hornet/Spikes FSM",
+      "status": "E1",
+      "note": "Spawn mount point not yet located in static dump; wiring pending"
+    },
+    {
+      "logicalId": "tool.effect.reserve-bind",
+      "symbol": "ReserveBindHudDriver.OnEnemyKilled + ToolItem.CollectFree(1)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.bone-necklace",
+      "symbol": "PlayerData.AddShards + HealthManager.SpawnCurrency",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.rosary-magnet",
+      "symbol": "HeroController.AddGeo",
+      "status": "E1",
+      "note": "White shard attraction mount point not located; pending"
+    },
+    {
+      "logicalId": "tool.effect.weighted-anklet",
+      "symbol": "HeroController.GetMaxFallVelocity + Gameplay.WeightedAnkletDmgKnockbackMult/DmgInvulnMult + TakeDamage",
+      "status": "E1",
+      "note": "Barnak/Groal drag components not found; pending"
+    },
+    {
+      "logicalId": "input.hero-actions",
+      "symbol": "InputHandler.inputActions : HeroActions",
+      "status": "E1"
+    },
+    {
+      "logicalId": "input.cast.heal",
+      "symbol": "HeroActions.Cast (HeroActionButton.CAST -> inputActions.Cast)",
+      "status": "E1",
+      "note": "Static evidence; Bind FSM runtime trigger pending probe"
+    },
+    {
+      "logicalId": "input.quick-cast",
+      "symbol": "HeroActions.QuickCast",
+      "status": "E1"
+    },
+    {
+      "logicalId": "input.directions",
+      "symbol": "HeroActions.Up/Down/Left/Right + MoveVector",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.rage.state",
+      "symbol": "HeroController.WarriorState : WarriorCrestStateInfo",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.rage.fields",
+      "symbol": "WarriorCrestStateInfo.IsInRageMode/RageEffectTimeLeft/RageHealTimeLeft/RageModeHealCount/LastHealAttack",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.rage.heal-cap",
+      "symbol": "HeroController.GetRageModeHealCap()",
+      "status": "E1",
+      "note": "Returns 3, or 4 when Gameplay.MultibindTool.IsEquipped"
+    },
+    {
+      "logicalId": "beast.rage.damage-multiplier",
+      "symbol": "Gameplay.WarriorDamageMultiplier + HitInstance.RageHit",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.rage.timing",
+      "symbol": "Gameplay.WarriorRageDuration/WarriorRageGraceTime/WarriorRageHitAddTimePerHit/WarriorRageDamagedRemoveTime",
+      "status": "E1"
+    },
+    {
+      "logicalId": "beast.rage.attack-speed",
+      "symbol": "HeroControllerConfigWarrior.rageAttackDuration/RecoveryTime/CooldownTime/QuickAttackCooldownTime",
+      "status": "E1"
+    },
+    {
+      "logicalId": "player.fractured-mask.tool",
+      "symbol": "Gameplay.FracturedMaskTool (ToolItem) + ToolItem.SavedData.AmountLeft",
+      "status": "E1",
+      "restriction": "Fractured mask intact = IsEquipped && AmountLeft > 0"
+    },
+    {
+      "logicalId": "player.maxhealth.base",
+      "symbol": "PlayerData.maxHealthBase / maxHealth / CurrentMaxHealth",
+      "status": "E1"
+    },
+    {
+      "logicalId": "player.blue-health",
+      "symbol": "PlayerData.healthBlue / BlueHealth.ActiveCount",
+      "status": "E1"
+    },
+    {
+      "logicalId": "hunter.combo.values",
+      "symbol": "Gameplay.HunterComboHits/HunterComboDamageMult/HunterCombo2Hits/HunterCombo2DamageMult/HunterCombo2ExtraHits/HunterCombo2ExtraDamageMult/HunterCombo2DamageExtraScale",
+      "status": "E1"
+    },
+    {
+      "logicalId": "input.dash",
+      "symbol": "HeroActions.Dash (InputHandler.Instance.inputActions.Dash)",
+      "status": "E1",
+      "note": "memberId d16b7df8836a4f5694711c32983a4eee:04000C60:F; HeroActionButton.DASH -> inputActions.Dash"
+    },
+    {
+      "logicalId": "dash.sprint.state",
+      "symbol": "HeroController.cState.isSprinting / dashing",
+      "status": "E1"
+    },
+    {
+      "logicalId": "enemy.last-hit",
+      "symbol": "HealthManager.lastHitInstance",
+      "status": "E1",
+      "restriction": "Private field via cached reflection; used for spell-kill detection"
+    },
+    {
+      "logicalId": "tool.storage.amount-left",
+      "symbol": "ToolItemsData.Data.AmountLeft",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.liquid.refills",
+      "symbol": "ToolItemLiquidsData.Data.RefillsLeft/SeenEmptyState/UsedExtra",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.liquid.refill-method",
+      "symbol": "ToolItemStatesLiquid.RefillRefills(bool) / TakeLiquid(int,bool)",
+      "status": "E1",
+      "note": "Member E1; vanilla Flea Brew buff trigger chain remains U"
+    },
+    {
+      "logicalId": "tool.effect.barbed-wire",
+      "symbol": "Gameplay.BarbedWireDamageDealtMultiplier + Gameplay.BarbedWireDamageTakenMultiplier",
+      "status": "E1",
+      "note": "Dealt L2/L3=1.5/2.0; taken L2/L3=3.0/5.0, white=1.0 (user-confirmed strict reading)"
+    },
+    {
+      "logicalId": "tool.effect.dead-mans-purse",
+      "symbol": "Gameplay.DeadPurseHoldPercent + HeroController.CocoonBroken(bool,bool) + ToolItem.SavedData setter",
+      "status": "E1",
+      "note": "L3 min-1 cocoon corrected at CocoonBroken (retrieval time); white auto-repair via CollectFree(storage)"
+    },
+    {
+      "logicalId": "tool.effect.shell-satchel",
+      "symbol": "ToolItemManager.GetToolStorageAmount + Gameplay.ToolReplenishCost + ToolItem.ReplenishUsageMultiplier",
+      "status": "E1",
+      "note": "Cogwork Flier/Cogfly cap 8/12 (tool name E3/U); white fixed shard cost=1"
+    },
+    {
+      "logicalId": "player.death.geo-retention",
+      "symbol": "HeroController.Die(bool,bool)",
+      "status": "E1",
+      "note": "Death geo split; iterator body not patched directly"
+    },
+    {
+      "logicalId": "player.death.cocoon-pool",
+      "symbol": "PlayerData.HeroCorpseMoneyPool",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.replenish.cost",
+      "symbol": "Gameplay.ToolReplenishCost",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.replenish.usage-multiplier",
+      "symbol": "ToolItem.ReplenishUsageMultiplier",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.storage.amount",
+      "symbol": "ToolItemManager.GetToolStorageAmount(ToolItem)",
+      "status": "E1"
+    },
+    {
+      "logicalId": "tool.effect.magnetite-dice",
+      "symbol": "HeroController.GetLuckyDiceShieldThreshold + luckyDiceShieldedHits + IsWandererLucky + Gameplay.WandererCritChance + GetLuckModifier",
+      "status": "E1",
+      "note": "L2/L3 block 4/8 cap 20/40; any-crest crit 4/8%, Wanderer+9silk +2%; white no reset"
+    },
+    {
+      "logicalId": "tool.effect.scuttlebrace",
+      "symbol": "HeroController.HeroDashPressed + HeroInvincibilitySource",
+      "status": "E1",
+      "note": "0.2/0.5s invuln on scuttle; white move-while-bind via Spell Control FSM RelinquishControlNotVelocity"
+    },
+    {
+      "logicalId": "tool.effect.wallcling",
+      "symbol": "HeroController.Update (cState.wallClinging transition) + HeroInvincibilitySource",
+      "status": "E1",
+      "note": "0.2/0.5s invuln on wall cling start; white 45-degree throw pending"
+    },
+    {
+      "logicalId": "tool.effect.musician-charm",
+      "symbol": "Gameplay.MusicianCharmNeedolinRangeMult + MusicianCharmSilkDrainTimeMult",
+      "status": "E1",
+      "note": "Range/song-time getters E1; Needolin consumption chain U; white no-silk pending"
+    },
+    {
+      "logicalId": "tool.effect.sprintmaster",
+      "symbol": "Sprint/Init FSM ConvertDoubleBoolToFloat + CheatManager.IsSilkDrainDisabled",
+      "status": "E1",
+      "note": "Sprint x2.0/x2.5, scuttle x1.54/x1.81 (vanilla-proportional); white no silk while sprinting"
+    },
+    {
+      "logicalId": "tool.effect.thief-charm",
+      "symbol": "Gameplay.ThiefCharmGeoSmallIncrease/MedIncrease/LargeIncrease + ThiefCharmGeoLoss + ThiefCharmGeoLossLooseChance",
+      "status": "E1",
+      "note": "L2/L3 drop boosts; white zero-loss via MinMaxFloat(0,0) + loose chance 0"
+    },
+    {
+      "logicalId": "player.invincibility.source",
+      "symbol": "HeroInvincibilitySource.Add/Remove(object) + IsActive",
+      "status": "E1"
+    },
+    {
+      "logicalId": "currency.magnet.attraction",
+      "symbol": "CurrencyObjectBase.OnToolEquipsUpdated + Getter + magnetStartDelay/magnetAttractDelay/magnetStartMoveDuration + MagnetToolIsEquipped",
+      "status": "E1",
+      "note": "Magnetite Dice delay scaling L2 x0.5 / L3 zero; Rosary Magnet white shards via ShellShard"
+    },
+    {
+      "logicalId": "sprint.silk-usage.fsm",
+      "symbol": "Hero_Hornet | Sprint Silk Usage FSM (CheckIsSilkDrainDisabled -> CheatManager.IsSilkDrainDisabled)",
+      "status": "E1"
     }
   ],
   "input": {
@@ -170,20 +634,13 @@
     }
   },
   "unresolvedLogicalIds": [
-    "player.attack.resolved",
-    "player.damage.before",
-    "player.damage.after",
-    "player.heal.request",
-    "player.heal.resolved",
-    "player.silk.get",
-    "player.silk.spend",
-    "enemy.killed",
-    "player.bench.rested",
-    "player.died",
     "tool.catalog.list",
     "tool.lookup",
     "tool.data.get",
     "tool.data.set",
-    "tool.replenish"
+    "tool.replenish",
+    "beast.enhancement.trigger",
+    "dice.chance.sources",
+    "tool.lifeblood-syringe.id"
   ]
 }

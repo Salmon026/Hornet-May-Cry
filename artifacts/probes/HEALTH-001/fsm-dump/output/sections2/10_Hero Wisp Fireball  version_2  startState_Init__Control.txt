@@ -1,0 +1,717 @@
+﻿FSM: Control  GO: Hero Wisp Fireball  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  COLLIDE (system=False, global=False)
+  DAMAGE (system=False, global=False)
+  EFFIGY (system=False, global=False)
+  WAIT (system=False, global=True)
+  WATER (system=False, global=False)
+  CANCEL (system=False, global=False)
+  DEALT DAMAGE (system=False, global=False)
+  RETRY (system=False, global=False)
+  CLEAR EFFECTS (system=False, global=True)
+GLOBAL TRANSITIONS:
+  [CLEAR EFFECTS] -> Clear Effects
+VARIABLES:
+  float Distance = 0
+  float Height = 0
+  float Scale = 0
+  float Speed Min = 0
+  float  = 0
+  float  = 0
+  float  = 0
+  float  = 0
+  float Spawn Distance = 1.75
+  float Spawn Angle = 0
+  int Ray Attempts = 0
+  bool Clear Effects = false
+  vector2 Spawn Vector = [X = 0, Y = 0]
+  vector3  = [X = 0, Y = 0, Z = 0]
+  gameObject Haze = Haze/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4012558118109946320)
+  gameObject Pt Fly = Pt Fly/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1197530730785841616)
+  gameObject Terrain Detector = Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-3034705016245411376)
+  gameObject Appear Flash = Appear Flash/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1516233252538130896)
+  gameObject Pt Appear = Pt Appear/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-5560122318822530608)
+  gameObject Pt Fire = Pt Fire/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-5238542061154491952)
+  gameObject Explosion = Explosion/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-370990991713984048)
+  gameObject Explosion Water = Explosion Water/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,952998584696086992)
+  gameObject  = PPtr(null)
+  gameObject Target = PPtr(null)
+  gameObject Spawner = PPtr(null)
+  gameObject Terrain Detector Large = Terrain Detector Large/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1140755899906630096)
+STATE: Init [START]
+  -> [FINISHED] -> Ray From Hero
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Clear Effects)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: RandomFloat enabled=True
+    min: FsmFloat = 7f
+    max: FsmFloat = 9f
+    storeResult: FsmFloat = 0f (Distance)
+  ACTION: RandomFloat enabled=True
+    min: FsmFloat = 3f
+    max: FsmFloat = 6f
+    storeResult: FsmFloat = 0f (Height)
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = "FINISHED"
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Haze/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4012558118109946320) (Haze)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetCircleCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-3034705016245411376) (Terrain Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Explosion/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-370990991713984048) (Explosion)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Explosion Water/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,952998584696086992) (Explosion Water)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetIntValue enabled=True
+    intVariable: FsmInt = 0 (Ray Attempts)
+    intValue: FsmInt = 0
+    everyFrame: bool = false
+STATE: Fly Start
+  -> [FINISHED] -> Fly Damageable
+  -> [CANCEL] -> New Target
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,1106858552788496407)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1.15f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: RandomFloat enabled=True
+    min: FsmFloat = 0.81f
+    max: FsmFloat = 0.91f
+    storeResult: FsmFloat = 0f (Scale)
+  ACTION: SetScale enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Scale)
+    y: FsmFloat = 0f (Scale)
+    z: FsmFloat = 0f
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Haze/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4012558118109946320) (Haze)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Appear Flash/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1516233252538130896) (Appear Flash)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-3034705016245411376) (Terrain Detector)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    animLibName: FsmString = ""
+    clipName: FsmString = "Form"
+  ACTION: Tk2dPlayFrame enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    frame: FsmInt = 0
+  ACTION: FaceObjectV2 enabled=True
+    objectA: FsmOwnerDefault = [Owner]
+    objectB: FsmGameObject = PPtr(null) (Target)
+    spriteFacesRight: FsmBool = true
+    playNewAnimation: bool = false
+    newAnimationClip: FsmString = ""
+    resetFrame: bool = false
+    everyFrame: bool = true
+    pauseBetweenTurns: float = 0.5f
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Appear/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-5560122318822530608) (Pt Appear)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: PlayParticleEmitterInState enabled=True
+    gameObject: FsmOwnerDefault = Pt Fly/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1197530730785841616) (Pt Fly)
+  ACTION: RandomFloat enabled=True
+    min: FsmFloat = 7f
+    max: FsmFloat = 9f
+    storeResult: FsmFloat = 0f (Distance)
+  ACTION: RandomFloat enabled=True
+    min: FsmFloat = 3f
+    max: FsmFloat = 6f
+    storeResult: FsmFloat = 0f (Height)
+  ACTION: DistanceFlyV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Target)
+    distance: FsmFloat = 0f (Distance)
+    speedMax: FsmFloat = 9f
+    acceleration: FsmFloat = 0.25f
+    targetsHeight: bool = true
+    height: FsmFloat = 0f (Height)
+    maxHeight: FsmFloat = 0f
+    stayLeft: FsmBool = false
+    stayRight: FsmBool = false
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 0.25f
+    timeMax: FsmFloat = 0.25f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: SetCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+    resetOnExit: bool = false
+  ACTION: AudioPlayInState enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    volume: FsmFloat = 1f
+  ACTION: ShoveFromWall enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    shoveForce: FsmFloat = 20f
+    rayLength: FsmFloat = 3f
+    checkUp: bool = true
+    checkDown: bool = true
+    checkLeft: bool = true
+    checkRight: bool = true
+    everyFrame: bool = true
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+STATE: Fire Antic
+  -> [CANCEL] -> Play Turn To Fly
+  -> [FINISHED] -> Fire Start
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+  ACTION: FireAtTarget enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Target)
+    speed: FsmFloat = -12f
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    spread: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Fire"
+    animationTriggerEvent: string = "FINISHED"
+    animationCompleteEvent: string = ""
+  ACTION: DecelerateV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    deceleration: FsmFloat = 0.94f
+    brakeOnExit: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Speed Min)
+    floatValue: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: AudioPlayInState enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    volume: FsmFloat = 1f
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector Large/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1140755899906630096) (Terrain Detector Large)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+STATE: Fire
+  -> [CANCEL] -> Play Turn To Fly
+  -> [COLLIDE] -> Explode
+  -> [WAIT] -> Explode
+  -> [DAMAGE] -> Explode
+  -> [WATER] -> Water
+  -> [DEALT DAMAGE] -> Explode
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+  ACTION: ResetDamageEnemiesLists enabled=True
+    Target: FsmOwnerDefault = [Owner]
+  ACTION: GameObjectIsActiveEveryFrame enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Target)
+    ActiveSpace: int = 0
+    TrueEvent: string = ""
+    FalseEvent: string = "CANCEL"
+    StoreValue: FsmBool = false
+    EveryFrame: bool = true
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-6764530325345612292)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1.15f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: FaceAngle enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    angleOffset: FsmFloat = 0f
+    angleOffsetIfMirrored: FsmFloat = 0f
+    otherGameObject: FsmGameObject = PPtr(null)
+    everyFrame: bool = true
+  ACTION: ChaseObjectWisp enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Target)
+    accelerationForce: FsmFloat = 45f
+    offsetX: FsmFloat = 0f
+    offsetY: FsmFloat = 0f
+    speedMax: FsmFloat = 40f
+    speedMin: FsmFloat = 0f
+  ACTION: Collision2dEvent enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    collision: int = 0
+    collideTag: FsmString = ""
+    sendEvent: string = "COLLIDE"
+    storeCollider: FsmGameObject = PPtr(null)
+    storeForce: FsmFloat = 0f
+  ACTION: Collision2dEvent enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    collision: int = 1
+    collideTag: FsmString = ""
+    sendEvent: string = "COLLIDE"
+    storeCollider: FsmGameObject = PPtr(null)
+    storeForce: FsmFloat = 0f
+  ACTION: Wait enabled=True
+    time: FsmFloat = 2f
+    finishEvent: string = "WAIT"
+    realTime: bool = false
+  ACTION: PlayParticleEmitterInState enabled=True
+    gameObject: FsmOwnerDefault = Pt Fire/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-5238542061154491952) (Pt Fire)
+  ACTION: Trigger2dEventLayer enabled=True
+    trigger: int = 0
+    collideTag: FsmString = "Water Surface"
+    collideLayer: FsmInt = 25
+    sendEvent: string = "WATER"
+    storeCollider: FsmGameObject = PPtr(null)
+STATE: Explode
+  -> [FINISHED] -> Exploding
+  ACTION: DoCameraShake enabled=True
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = PPtr(25,-3343907866364269009)
+    Profile: FsmObject = PPtr(25,888575857049469503)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = false
+    Delay: FsmFloat = 0f
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,7468376830033256788)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1.15f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SetCircleCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetVelocity2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-3034705016245411376) (Terrain Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Impact"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Explosion/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-370990991713984048) (Explosion)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Haze/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4012558118109946320) (Haze)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Exploding
+  -> [FINISHED] -> Recycle
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 3f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Recycle
+  ACTION: RecycleSelf enabled=True
+STATE: Fire Start
+  -> [CANCEL] -> Play Turn To Fly
+  -> [FINISHED] -> Fire
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+  ACTION: GameObjectIsActiveEveryFrame enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Target)
+    ActiveSpace: int = 0
+    TrueEvent: string = ""
+    FalseEvent: string = "CANCEL"
+    StoreValue: FsmBool = false
+    EveryFrame: bool = true
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = "FINISHED"
+  ACTION: SetScale enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 1.25f
+    y: FsmFloat = 1.25f
+    z: FsmFloat = 0f
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: FireAtTarget enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Target)
+    speed: FsmFloat = 0.5f
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    spread: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: FaceAngle enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    angleOffset: FsmFloat = 0f
+    angleOffsetIfMirrored: FsmFloat = 0f
+    otherGameObject: FsmGameObject = PPtr(null)
+    everyFrame: bool = true
+  ACTION: ChaseObjectWisp enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Target)
+    accelerationForce: FsmFloat = 50f
+    offsetX: FsmFloat = 0f
+    offsetY: FsmFloat = 0f
+    speedMax: FsmFloat = 45f
+    speedMin: FsmFloat = 0f
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Appear Flash/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1516233252538130896) (Appear Flash)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: PlayParticleEmitterInState enabled=True
+    gameObject: FsmOwnerDefault = Pt Fire/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-5238542061154491952) (Pt Fire)
+STATE: Water
+  -> [FINISHED] -> Exploding
+  ACTION: SetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: DoCameraShake enabled=True
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = PPtr(25,-3343907866364269009)
+    Profile: FsmObject = PPtr(25,888575857049469503)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = false
+    Delay: FsmFloat = 0f
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,7468376830033256788)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1.15f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-8273486701431116703)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1.15f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SetCircleCollider enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetVelocity2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Terrain Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-3034705016245411376) (Terrain Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Impact"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Explosion Water/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,952998584696086992) (Explosion Water)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Haze/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,4012558118109946320) (Haze)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Fly Damageable
+  -> [CANCEL] -> New Target
+  -> [FINISHED] -> Fire Antic
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+  ACTION: GameObjectIsActiveEveryFrame enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Target)
+    ActiveSpace: int = 0
+    TrueEvent: string = ""
+    FalseEvent: string = "CANCEL"
+    StoreValue: FsmBool = false
+    EveryFrame: bool = true
+  ACTION: FaceObjectV2 enabled=True
+    objectA: FsmOwnerDefault = [Owner]
+    objectB: FsmGameObject = PPtr(null) (Target)
+    spriteFacesRight: FsmBool = true
+    playNewAnimation: bool = false
+    newAnimationClip: FsmString = ""
+    resetFrame: bool = false
+    everyFrame: bool = true
+    pauseBetweenTurns: float = 0.5f
+  ACTION: PlayParticleEmitterInState enabled=True
+    gameObject: FsmOwnerDefault = Pt Fly/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1197530730785841616) (Pt Fly)
+  ACTION: DistanceFlyV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Target)
+    distance: FsmFloat = 0f (Distance)
+    speedMax: FsmFloat = 9f
+    acceleration: FsmFloat = 0.25f
+    targetsHeight: bool = true
+    height: FsmFloat = 0f (Height)
+    maxHeight: FsmFloat = 0f
+    stayLeft: FsmBool = false
+    stayRight: FsmBool = false
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 0.5f
+    timeMax: FsmFloat = 0.7f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: AudioPlayInState enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    volume: FsmFloat = 1f
+  ACTION: ShoveFromWall enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    shoveForce: FsmFloat = 20f
+    rayLength: FsmFloat = 3f
+    checkUp: bool = true
+    checkDown: bool = true
+    checkLeft: bool = true
+    checkRight: bool = true
+    everyFrame: bool = true
+STATE: New Target
+  -> [FINISHED] -> Fly Start
+  -> [CANCEL] -> Lost Target
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Spawner)
+    behaviour: FsmString = "HeroWispLantern"
+    methodName: FsmString = "GetEnemyInRange"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = PPtr(null) (Target)
+    EveryFrame: bool = false
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+STATE: Ray From Hero
+  -> [RETRY] -> Retry
+  -> [FINISHED] -> Fly Start
+  ACTION: RandomFloat enabled=True
+    min: FsmFloat = 50f
+    max: FsmFloat = 130f
+    storeResult: FsmFloat = 0f (Spawn Angle)
+  ACTION: ConvertAngleToVector2 enabled=True
+    angle: FsmFloat = 0f (Spawn Angle)
+    storeVector: FsmVector2 = [X = 0, Y = 0] (Spawn Vector)
+    everyFrame: bool = false
+  ACTION: Vector2Multiply enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Spawn Vector)
+    multiplyBy: FsmFloat = 1.75f (Spawn Distance)
+    everyFrame: bool = false
+  ACTION: RayCast2dV2 enabled=True
+    fromGameObject: FsmOwnerDefault = [Owner]
+    fromPosition: FsmVector2 = [X = 0, Y = 0]
+    direction: FsmVector2 = [X = 0, Y = 0] (Spawn Vector)
+    space: int = 0
+    distance: FsmFloat = 1f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = "RETRY"
+    noHitEvent: string = ""
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0]
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0]
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 0
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 8
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = false
+  ACTION: TranslatePosition2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0] (Spawn Vector)
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    space: int = 0
+    perSecond: bool = false
+    everyFrame: bool = false
+STATE: Retry
+  -> [FINISHED] -> Ray From Hero
+  -> [CANCEL] -> Fly Start
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Ray Attempts)
+    add: FsmInt = 1
+    everyFrame: bool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Ray Attempts)
+    integer2: FsmInt = 10
+    equal: string = ""
+    lessThan: string = ""
+    greaterThan: string = "CANCEL"
+    everyFrame: bool = false
+STATE: Clear Effects
+  -> [CANCEL] -> Exploding
+  -> [FINISHED] -> Explode
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Clear Effects)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Clear Effects)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+STATE: Lost Target
+  -> [FINISHED] -> Retry Target
+  ACTION: FaceObjectV2 enabled=True
+    objectA: FsmOwnerDefault = [Owner]
+    objectB: FsmGameObject = PPtr(null) (Hero)
+    spriteFacesRight: FsmBool = true
+    playNewAnimation: bool = false
+    newAnimationClip: FsmString = ""
+    resetFrame: bool = false
+    everyFrame: bool = true
+    pauseBetweenTurns: float = 0.5f
+  ACTION: PlayParticleEmitterInState enabled=True
+    gameObject: FsmOwnerDefault = Pt Fly/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1197530730785841616) (Pt Fly)
+  ACTION: DistanceFlyV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    target: FsmGameObject = PPtr(null) (Hero)
+    distance: FsmFloat = 0f (Distance)
+    speedMax: FsmFloat = 9f
+    acceleration: FsmFloat = 0.25f
+    targetsHeight: bool = true
+    height: FsmFloat = 0f (Height)
+    maxHeight: FsmFloat = 0f
+    stayLeft: FsmBool = false
+    stayRight: FsmBool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: AudioPlayInState enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    volume: FsmFloat = 1f
+  ACTION: ShoveFromWall enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    shoveForce: FsmFloat = 20f
+    rayLength: FsmFloat = 3f
+    checkUp: bool = true
+    checkDown: bool = true
+    checkLeft: bool = true
+    checkRight: bool = true
+    everyFrame: bool = true
+STATE: Retry Target
+  -> [FINISHED] -> Fly Start
+  -> [CANCEL] -> Explode
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Spawner)
+    behaviour: FsmString = "HeroWispLantern"
+    methodName: FsmString = "GetEnemyInRange"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = PPtr(null) (Target)
+    EveryFrame: bool = false
+  ACTION: GameObjectIsNull enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Target)
+    isNull: string = "CANCEL"
+    isNotNull: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+STATE: Play Turn To Fly
+  -> [FINISHED] -> New Target
+  ACTION: Tk2dPlayAnimation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    animLibName: FsmString = ""
+    clipName: FsmString = "Form"
+

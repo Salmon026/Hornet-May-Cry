@@ -27,6 +27,9 @@ public sealed class GameEventPatches : IDisposable
     private readonly IGameApi _game;
     private readonly List<string> _installed = new();
     private static GameEventPatches? _active;
+    private static readonly FieldInfo LastHitInstanceField =
+        AccessTools.Field(typeof(HealthManager), "lastHitInstance");
+    private static bool _spellKillWarned;
 
     public GameEventPatches(
         ManualLogSource log,
@@ -63,6 +66,7 @@ public sealed class GameEventPatches : IDisposable
     private static readonly (string BindingId, string? Prefix, string? Postfix)[] EventBindings =
     {
         ("player.attack.resolved", null, nameof(NailHitEnemyPostfix)),
+        ("enemy.damage.resolved", null, nameof(ApplyDamageScalingPostfix)),
         ("player.damage.before", nameof(TakeDamagePrefix), null),
         ("player.damage.after", null, nameof(TakeDamagePostfix)),
         ("player.heal.request", nameof(AddHealthPrefix), null),
@@ -74,6 +78,7 @@ public sealed class GameEventPatches : IDisposable
         ("player.bench.rested", null, nameof(SetOnBenchPostfix)),
         ("player.died", nameof(DiePrefix), null),
         ("scene.changed", null, nameof(SceneInitPostfix)),
+        ("player.reaper.bind.completed", null, nameof(BindCompletedPostfix)),
     };
 
     public void Dispose()
@@ -129,6 +134,26 @@ public sealed class GameEventPatches : IDisposable
             IsAdditionalDamage: false));
     }
 
+    // ---- 敌人生效伤害（任意 AttackType，含工具/投射物/暗影冲刺/爆炸/法术）----
+    // ApplyDamageScaling 只在 HealthManager.TakeDamage/ApplyExtraDamage 的实际伤害分支调用，
+    // 因此挡格、免疫和 0 伤害命中不会产生事件。
+    private static void ApplyDamageScalingPostfix(HealthManager __instance, HitInstance hitInstance, HitInstance __result)
+    {
+        var active = _active;
+        if (active is null) return;
+
+        active._events.PublishEnemyDamageResolved(new AttackEvent(
+            AttackId: unchecked(((long)Time.frameCount << 16) ^ __instance.GetInstanceID()),
+            AttackerInstanceId: hitInstance.Source != null ? hitInstance.Source.GetInstanceID() : 0,
+            TargetInstanceId: __instance.GetInstanceID(),
+            Kind: AttackKindMapping.FromAttackType(hitInstance.AttackType),
+            SourceTag: "enemy.damage." + hitInstance.AttackType,
+            BaseDamage: __result.DamageDealt,
+            HitIndex: __result.IsFirstHit ? 0 : 1,
+            IsAdditionalDamage: false,
+            IsHeroDamage: hitInstance.IsHeroDamage));
+    }
+
     // ---- 玩家受伤（入口 damageAmount 为近似值，精确扣血由后续伤害管线接管）----
     private static bool TakeDamagePrefix(ref int damageAmount, HazardType hazardType)
     {
@@ -162,11 +187,18 @@ public sealed class GameEventPatches : IDisposable
     }
 
     // ---- 治疗（Applied 暂为请求值近似，精确治疗量由后续治疗管线接管）----
-    private static void AddHealthPrefix(int amount)
+    private static bool AddHealthPrefix(int amount)
     {
         var active = _active;
-        if (active is null || amount <= 0) return;
+        if (active is null || amount <= 0) return true;
         active._events.PublishRequested(new HealEvent(amount, 0, "heal.addhealth"));
+
+        if (active._events.InterceptHeal(new HealEvent(amount, 0, "heal.addhealth")))
+        {
+            active._log.LogInfo($"[Heal] consumed by interceptor (amount={amount})");
+            return false;
+        }
+        return true;
     }
 
     private static void AddHealthPostfix(int amount)
@@ -208,12 +240,20 @@ public sealed class GameEventPatches : IDisposable
         var active = _active;
         if (active is null) return;
 
+        active._events.PublishToolEquipsChanged();
+
         string? current = HeroController.instance?.playerData?.CurrentCrestID;
         if (string.IsNullOrEmpty(current)) return;
 
         string? previous = _lastCrestId;
         _lastCrestId = current;
-        if (previous is null || previous == current) return;
+        if (previous is null)
+        {
+            // 首次装备变化：发布初始纹章，让依赖 CrestChanged 的驱动拿到读档后的真实纹章。
+            active._events.Publish(new CrestChangedEvent("", current));
+            return;
+        }
+        if (previous == current) return;
 
         active._events.Publish(new CrestChangedEvent(previous, current));
     }
@@ -229,6 +269,27 @@ public sealed class GameEventPatches : IDisposable
         catch { /* object may already be destroyed */ enemyName = "unknown"; }
 
         active._events.Publish(new EnemyKilledEvent(__instance.GetInstanceID(), enemyName));
+
+        if (LastHitInstanceField != null)
+        {
+            try
+            {
+                if (LastHitInstanceField.GetValue(__instance) is HitInstance last &&
+                    last.IsHeroDamage &&
+                    last.AttackType == AttackTypes.Spell)
+                {
+                    active._events.PublishSpellKilled();
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!_spellKillWarned)
+                {
+                    _spellKillWarned = true;
+                    active._log.LogWarning($"[SpellKill] lastHitInstance read failed: {ex.Message}");
+                }
+            }
+        }
     }
 
     // ---- 坐椅子 ----
@@ -253,5 +314,13 @@ public sealed class GameEventPatches : IDisposable
         var active = _active;
         if (active is null) return;
         active._events.PublishSceneChanged(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+    }
+
+    // ---- 收割者缚丝完成（原版强化进入/刷新入口，E3 候选待探针）----
+    private static void BindCompletedPostfix()
+    {
+        var active = _active;
+        if (active is null) return;
+        active._events.PublishBindCompleted();
     }
 }

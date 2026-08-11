@@ -1,0 +1,366 @@
+﻿FSM: Hero Death Anim  GO: Hero_Frost_Death  version=1  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  LEVEL LOADED (system=True, global=False)
+  1 (system=False, global=False)
+  2 (system=False, global=False)
+  3 (system=False, global=False)
+  4 (system=False, global=False)
+  5 (system=False, global=False)
+  ASH END (system=False, global=False)
+  BREAK (system=False, global=False)
+  CHECK OC (system=False, global=False)
+  COLOSSEUM (system=False, global=False)
+  DREAM (system=False, global=False)
+  FALSE (system=False, global=False)
+  FINAL_BOSS (system=False, global=False)
+  PERMA (system=False, global=False)
+  TEST START (system=False, global=False)
+  TRUE (system=False, global=False)
+  WHITE PALACE (system=False, global=False)
+  DO FADE (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [LEVEL LOADED] -> Deactivate
+VARIABLES:
+  float Wipe Scale = 0
+  float Normalized Time = 0
+  int  = 0
+  int  = 0
+  bool Is Maggoted = false
+  bool initialised = false
+  string  = 
+  vector2  = [X = 0, Y = 0]
+  gameObject Black Wipe = PPtr(null)
+  gameObject Camera = PPtr(null)
+  gameObject Death Flash = PPtr(null)
+  gameObject  = PPtr(null)
+  gameObject Pt Strands = PPtr(null)
+  gameObject Self = PPtr(null)
+  gameObject  = PPtr(null)
+  gameObject standard_health_hit = PPtr(null)
+  gameObject Mist Effect = PPtr(null)
+  gameObject Strands = PPtr(null)
+  enum  = GlobalEnums.MapZone.0
+STATE: Start
+  -> [FINISHED] -> Maggoted?
+  ACTION: Tk2dPlayAnimation enabled=False
+    gameObject: FsmOwnerDefault = [Owner]
+    animLibName: FsmString = ""
+    clipName: FsmString = "Death"
+  ACTION: AudioPlayerOneShotSingle enabled=True
+    audioPlayer: FsmGameObject = PPtr(14,6074432381793260368)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    audioClip: FsmObject = PPtr(15,-8608241708063109940)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    delay: FsmFloat = 0f
+    storePlayer: FsmGameObject = PPtr(null)
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: Tk2dPlayFrame enabled=False
+    gameObject: FsmOwnerDefault = [Owner]
+    frame: FsmInt = 0
+  ACTION: TransitionToAudioSnapshot enabled=True
+    snapshot: FsmObject = PPtr(14,-4064894487065790608)
+    transitionTime: FsmFloat = 1f
+  ACTION: TransitionToAudioSnapshot enabled=True
+    snapshot: FsmObject = PPtr(14,6100552249456853561)
+    transitionTime: FsmFloat = 0.5f
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.4f
+    finishEvent: FsmEvent = FINISHED
+    realTime: bool = false
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(GameObject):PPtr(null)
+    sendEvent: FsmString = "OUT"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: DoCameraShake enabled=False
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = PPtr(25,-3343907866364269009)
+    Profile: FsmObject = PPtr(25,-8538433420095897657)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = false
+    Delay: FsmFloat = 0f
+STATE: Blow
+  -> [FINISHED] -> Explode
+  ACTION: ScreenFlash enabled=False
+    flashColour: FsmColor = [R = 1, G = 1, B = 1, A = 1]
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(GameObject):PPtr(null)
+    sendEvent: FsmString = "AverageShake"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (CameraParent)
+    fsmName: FsmString = ""
+    variableName: FsmString = "RumblingMed"
+    setValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Pt Strands)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Mist Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1.85f
+    finishEvent: FsmEvent = FINISHED
+    realTime: bool = false
+  ACTION: TransitionToAudioSnapshot enabled=True
+    snapshot: FsmObject = PPtr(14,-3595882407723922224)
+    transitionTime: FsmFloat = 1f
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Strands)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+STATE: Initiate
+  -> [FINISHED] -> Start
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "HORNET DEATH"
+  ACTION: SendEventByName enabled=False
+    eventTarget: FsmEventTarget = EventTarget(GameObjectFSM)[SendToFSM: CameraShake]:PPtr(null)
+    sendEvent: FsmString = "EnemyKillShake"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SendMessage enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (GameManager)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = FreezeMoment(0)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    childName: FsmString = "Black Wipe"
+    storeResult: FsmGameObject = PPtr(null) (Black Wipe)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    childName: FsmString = "Pt Strands"
+    storeResult: FsmGameObject = PPtr(null) (Pt Strands)
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    childName: FsmString = "Death Flash"
+    storeResult: FsmGameObject = PPtr(null) (Death Flash)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Black Wipe)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Death Flash)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (standard_health_hit)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetScale enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Black Wipe)
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0.5f
+    y: FsmFloat = 0.5f
+    z: FsmFloat = 0f
+    everyFrame: bool = false
+    lateUpdate: bool = false
+STATE: Init [START]
+  -> [FINISHED] -> Wait For Pool
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Mist Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Strands)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Deactivate
+  ACTION: RecycleSelf enabled=True
+STATE: Explode
+  -> [FINISHED] -> Wipe
+  ACTION: Tk2dPlayAnimation enabled=False
+    gameObject: FsmOwnerDefault = [Owner]
+    animLibName: FsmString = ""
+    clipName: FsmString = "Death Final"
+  ACTION: SendEventByName enabled=False
+    eventTarget: FsmEventTarget = EventTarget(GameObject):PPtr(null)
+    sendEvent: FsmString = "BigShake"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=False
+    gameObject: FsmOwnerDefault = PPtr(null) (CameraParent)
+    fsmName: FsmString = ""
+    variableName: FsmString = "RumblingMed"
+    setValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Death Flash)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.2f
+    finishEvent: FsmEvent = FINISHED
+    realTime: bool = false
+  ACTION: TransitionToAudioSnapshot enabled=True
+    snapshot: FsmObject = PPtr(14,-3306464012268287363)
+    transitionTime: FsmFloat = 0.4f
+STATE: Wipe
+  -> [FINISHED] -> Ended
+  -> [DO FADE] -> Do Fade
+  ACTION: ApplyMusicCue enabled=True
+    musicCue: FsmObject = PPtr(60,-1577306539791038874)
+    delayTime: FsmFloat = 0f
+    transitionTime: FsmFloat = 0f
+  ACTION: SetVibrationManagerStrength enabled=True
+    strength: FsmFloat = 0f
+    fadeDuration: FsmFloat = 0.25f
+    resetOnExit: FsmBool = false
+    strengthOnExit: FsmFloat = 0f
+    restoreFadeDuration: FsmFloat = 0f
+    blockNextSceneAutoFade: FsmBool = false
+  ACTION: SetScale enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Black Wipe)
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Wipe Scale)
+    y: FsmFloat = 0f (Wipe Scale)
+    z: FsmFloat = 0f
+    everyFrame: bool = true
+    lateUpdate: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Black Wipe)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: EaseFloat enabled=False
+    fromValue: FsmFloat = 0.5f
+    toValue: FsmFloat = 20f
+    floatVariable: FsmFloat = 0f (Wipe Scale)
+    time: FsmFloat = 0.3f
+    speed: FsmFloat = 0f
+    delay: FsmFloat = 0f
+    easeType: int = 21
+    reverse: FsmBool = false
+    finishEvent: FsmEvent = FINISHED
+    realTime: bool = false
+  ACTION: GetAnimatorCurrentStateInfo enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    layerIndex: FsmInt = 0
+    name: FsmString = ""
+    nameHash: FsmInt = 0
+    fullPathHash: FsmInt = 0
+    shortPathHash: FsmInt = 0
+    tagHash: FsmInt = 0
+    isStateLooping: FsmBool = false
+    length: FsmFloat = 0f
+    normalizedTime: FsmFloat = 0f (Normalized Time)
+    loopCount: FsmInt = 0
+    currentLoopProgress: FsmFloat = 0f
+    everyFrame: bool = true
+    everyFrameOption: int = 0
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Normalized Time)
+    float2: FsmFloat = 1f
+    tolerance: FsmFloat = 0f
+    equal: FsmEvent = FINISHED
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = true
+STATE: Ended
+  ACTION: SetFrostVignette enabled=True
+    frostVignetteTargetValue: FsmFloat = 0f
+  ACTION: ApplyMusicCue enabled=True
+    musicCue: FsmObject = PPtr(60,-1577306539791038874)
+    delayTime: FsmFloat = 0f
+    transitionTime: FsmFloat = 0f
+  ACTION: ScreenFader enabled=True
+    startColour: FsmColor = [R = 0, G = 0, B = 0, A = 1]
+    endColour: FsmColor = [R = 0, G = 0, B = 0, A = 1]
+    duration: FsmFloat = 0f
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (CameraParent)
+    fsmName: FsmString = ""
+    variableName: FsmString = "RumblingMed"
+    setValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SendEventToRegisterDelay enabled=True
+    EventName: FsmString = "HORNET DEATH COMPLETE"
+    delay: FsmFloat = 0.5f
+    ExcludeTarget: FsmOwnerDefault = [Owner]
+  ACTION: RecycleSelf enabled=True
+STATE: Maggoted?
+  -> [FINISHED] -> Blow
+  ACTION: GetHeroCState enabled=True
+    VariableName: FsmString = "isMaggoted"
+    StoreValue: FsmBool = false (Is Maggoted)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Maggoted)
+    isTrue: FsmEvent = 
+    isFalse: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = Maggot_Bind_Burst/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6028201865936979653)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+  ACTION: SetHeroMaggoted enabled=True
+    Value: FsmBool = false
+STATE: Wait For Pool
+  -> [FINISHED] -> Initiate
+  ACTION: WaitIfPoolCreation enabled=True
+    isCreating: FsmEvent = 
+    isNotCreating: FsmEvent = FINISHED
+  ACTION: Tk2dPlayAnimation enabled=False
+    gameObject: FsmOwnerDefault = [Owner]
+    animLibName: FsmString = ""
+    clipName: FsmString = "Death"
+STATE: Do Fade
+  -> [FINISHED] -> Ended
+  ACTION: ScreenFader enabled=True
+    startColour: FsmColor = [R = 0, G = 0, B = 0, A = 1]
+    endColour: FsmColor = [R = 0, G = 0, B = 0, A = 1]
+    duration: FsmFloat = 0.9f
+  ACTION: GetAnimatorCurrentStateInfo enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    layerIndex: FsmInt = 0
+    name: FsmString = ""
+    nameHash: FsmInt = 0
+    fullPathHash: FsmInt = 0
+    shortPathHash: FsmInt = 0
+    tagHash: FsmInt = 0
+    isStateLooping: FsmBool = false
+    length: FsmFloat = 0f
+    normalizedTime: FsmFloat = 0f (Normalized Time)
+    loopCount: FsmInt = 0
+    currentLoopProgress: FsmFloat = 0f
+    everyFrame: bool = true
+    everyFrameOption: int = 0
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Normalized Time)
+    float2: FsmFloat = 1f
+    tolerance: FsmFloat = 0f
+    equal: FsmEvent = FINISHED
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = true
+

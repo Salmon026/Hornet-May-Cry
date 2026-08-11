@@ -24,7 +24,7 @@ python skills/crests-evolve/scripts/validate_contract.py .
 ## 架构原则
 
 - **规则与游戏绑定分离**：`Core` 只处理数值和状态，`GameInterop` 才接触游戏类、FSM、Unity 对象与前置 Mod。
-- **事件驱动而非到处打补丁**：Harmony 补丁只采集事件或提交最终修改，纹章模块订阅统一事件。
+- **事件驱动而非到处打补丁**：Harmony 补丁只采集事件或提交最终修改，被动效果订阅统一事件。
 - **单一伤害/治疗/资源管线**：暴击、燃爆、毒火、吸血、溢出血、丝线护盾统一排序，避免乘区和重复触发失控。
 - **版本可诊断**：游戏方法名、FSM 名、状态名、变量名放在 `config/game-bindings.json`；补丁失败时输出探针报告，而不是静默失效。
 - **可回滚**：每个纹章、每类护符增强、每种高风险补丁都能独立开关。
@@ -38,7 +38,7 @@ python skills/crests-evolve/scripts/validate_contract.py .
 ├─ config/                       游戏绑定、平衡参数、功能开关
 ├─ src/CrestsEvolve/
 │  ├─ Core/                      纯逻辑：状态、管线、计时器、资源账本
-│  ├─ Features/Crests/           每个纹章一个模块
+│  ├─ Features/Passives/         被动效果：功能由被动提供，纹章只做门控
 │  ├─ GameInterop/               BepInEx/Harmony/Needleforge/FSM/Unity 适配
 │  ├─ Patches/                   薄补丁层
 │  └─ UI/                        UI 投影接口与占位实现
@@ -51,7 +51,7 @@ python skills/crests-evolve/scripts/validate_contract.py .
 - 完整需求归档与版本化修改流程。
 - 统一运行时状态模型、事件总线、计时叠层、输入组合键、伤害修饰管线、标记血池和丝线护盾示例。
 - 动态 Harmony 目标解析与失败诊断模式。
-- 10 个纹章模块的文件与职责骨架。
+- 被动效果 + 门控骨架：`PassiveGate`/`PassiveCrestIds` 统一管理“纹章 → 被动”的放行关系。
 - Agent 分阶段任务书、人工实操清单、测试矩阵和参考资料清单。
 
 ## 有意保留为本地绑定的部分
@@ -67,7 +67,7 @@ python skills/crests-evolve/scripts/validate_contract.py .
 
 ## 构建与部署
 
-按 Skill 约定，开发过程中不自动构建；需要生成 DLL 或部署到游戏时再执行。本机游戏路径已写在 `Directory.Build.props`（`SilksongPath`），Visual Studio 打开 `src/CrestsEvolve/CrestsEvolve.csproj` 会自动引用游戏 `Hollow Knight Silksong_Data\Managed\Assembly-CSharp.dll`，无需手动加引用。
+按 Skill 约定（2026-08-11 起）：代码修改完成并通过本地校验后自动运行 `tools/build.ps1` 完成构建与部署；不再默认“只构建不部署”。本机游戏路径已写在 `Directory.Build.props`（`SilksongPath`），Visual Studio 打开 `src/CrestsEvolve/CrestsEvolve.csproj` 会自动引用游戏 `Hollow Knight Silksong_Data\Managed\Assembly-CSharp.dll`，无需手动加引用。
 
 ```powershell
 # 构建 + 部署 DLL/config 到游戏 BepInEx\plugins\CrestsEvolve

@@ -57,6 +57,42 @@ public sealed class DynamicPatchResolver
         return null;
     }
 
+    public FieldInfo? ResolveField(string bindingId)
+    {
+        if (!_config.Fields.TryGetValue(bindingId, out var spec))
+        {
+            Record(bindingId, "missing-spec", Array.Empty<string>());
+            return null;
+        }
+
+        var matches = new List<FieldInfo>();
+        foreach (var typeName in spec.TypeCandidates)
+        {
+            var type = AccessTools.TypeByName(typeName);
+            if (type is null) continue;
+            foreach (var fieldName in spec.FieldCandidates)
+            {
+                var field = type.GetField(
+                    fieldName,
+                    BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                if (field != null) matches.Add(field);
+            }
+        }
+
+        matches = matches.Distinct().ToList();
+        if (matches.Count == 1)
+        {
+            Record(bindingId, "resolved", new[] { Describe(matches[0]) });
+            return matches[0];
+        }
+
+        var status = matches.Count == 0 ? "not-found" : "ambiguous";
+        Record(bindingId, status, matches.Select(Describe).ToArray());
+        if (spec.Required) _log.LogError($"Required field binding {bindingId} is {status}.");
+        else _log.LogWarning($"Optional field binding {bindingId} is {status}.");
+        return null;
+    }
+
     public void WriteReport()
     {
         var dir = Path.Combine(Paths.ConfigPath, "CrestsEvolve");
@@ -84,6 +120,7 @@ public sealed class DynamicPatchResolver
         _report.Add(new BindingReportEntry(id, status, candidates));
 
     private static string Describe(MethodBase m) => $"{m.DeclaringType?.FullName}::{m}";
+    private static string Describe(FieldInfo f) => $"{f.DeclaringType?.FullName}::{f.Name}";
 }
 
 public sealed record BindingReportEntry(string BindingId, string Status, string[] Candidates);

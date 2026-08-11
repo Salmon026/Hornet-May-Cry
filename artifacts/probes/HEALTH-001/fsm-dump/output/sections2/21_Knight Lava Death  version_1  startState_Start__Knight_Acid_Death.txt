@@ -1,0 +1,61 @@
+﻿FSM: Knight Acid Death  GO: Knight Lava Death  version=1  startState=Start
+EVENTS:
+  FINISHED (system=True, global=False)
+  HAZARD RESPAWN RESET (system=False, global=False)
+  RUNE (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [HAZARD RESPAWN RESET] -> Destroy
+VARIABLES:
+  gameObject Self = PPtr(null)
+STATE: Effects
+  ACTION: AudioPlayerOneShotSingle enabled=True
+    audioPlayer: FsmGameObject = PPtr(14,5605099159337214096)
+    spawnPoint: FsmGameObject = PPtr(null) (Self)
+    audioClip: FsmObject = PPtr(15,2187371503585120693)
+    pitchMin: FsmFloat = 0.9f
+    pitchMax: FsmFloat = 0.9f
+    volume: FsmFloat = 1f
+    delay: FsmFloat = 0f
+    storePlayer: FsmGameObject = PPtr(null)
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (GameManager)
+    behaviour: FsmString = "GameManager"
+    methodName: FsmString = "SaveLevelState"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = 0f
+    EveryFrame: bool = false
+  ACTION: SendMessage enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (GameManager)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = FreezeMoment(0)
+  ACTION: DoCameraShake enabled=True
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = PPtr(25,-3343907866364269009)
+    Profile: FsmObject = PPtr(25,2422091650006047513)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = false
+    Delay: FsmFloat = 0f
+  ACTION: SetVelocity2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = -8f
+    everyFrame: bool = false
+  ACTION: DecelerateV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    deceleration: FsmFloat = 0.9f
+    brakeOnExit: bool = false
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "LAVA DEATH"
+STATE: Destroy
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "LAVA DEATH END"
+  ACTION: RecycleSelf enabled=True
+STATE: Start [START]
+  -> [FINISHED] -> Effects
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: FsmEvent = FINISHED
+

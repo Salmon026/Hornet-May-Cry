@@ -1,0 +1,6 @@
+﻿FSM: brolly_spike_cooldown_check  GO: Tool_brolly_spike  version=2  startState=State 1
+EVENTS:
+GLOBAL TRANSITIONS:
+VARIABLES:
+STATE: State 1 [START]
+

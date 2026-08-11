@@ -1,11 +1,26 @@
 ---
 name: crests-evolve
-description: 开发、整合、调试、测试和发布《空洞骑士：丝之歌》“纹章强化”大型 BepInEx Mod。凡任务涉及本仓库的纹章机制、快捷切换、原生输入、HeroController/ToolItemManager 绑定、Harmony/FSM/资源复用、伤害治疗丝线管线、存档安全或兼容性时，必须使用本 Skill。
+description: 开发、整合、调试、测试和发布《空洞骑士：丝之歌》“纹章强化”大型 BepInEx Mod。凡任务涉及本仓库的纹章机制、被动效果/工具、HUD 状态图标、快捷切换、原生输入、HeroController/ToolItemManager 绑定、Harmony/FSM/资源复用、伤害治疗丝线管线、存档安全或兼容性时，必须使用本 Skill。
 ---
 
 # CrestsEvolve Agent Skill
 
 本 Skill 的目标不是让 Agent “尽可能多写代码”，而是让 Agent 在**没有游戏运行环境时也不胡猜，在拿到运行证据后能稳定完成绑定、实现和回归**。
+
+## 0. 当前架构地图（2026-08-10 更新）
+
+本次会话新增/重构的子系统，新任务先按此定位：
+
+- `Features/Passives/`：7 个纹章被动各一个文件（Hunter/Wanderer/Reaper/Beast/Witch/Architect/Shaman）+ `PassiveEffects` 管理器 + `IPassiveEffect`；`[Passives] Enabled=false` = 全部回原版。计时被动（Reaper/Witch/Architect/Shaman）独立于纹章切换持续运行，只有满足清空条件才归零。漫步者正式被动（0.21.0）走 `Wanderer` 配置节，由 `WandererComboDriver`（`Features/StatusIcons/`）驱动。
+- `Features/Tools/`：黄/蓝/白工具目录（`BlueTools.cs`/`YellowTools.cs`/`WhiteTools.cs`/`ToolCatalog.cs`）、`ToolLevelService`（0~3 级，HUD 显示 2/3、3/3）、`ToolExclusiveCrests`（专属纹章变白）、`DiceToolState`（骰子图标唯一写者：佩戴 Ionia 恒显示白色 12 格有效暴击率，否则黄 8/8 格挡 / 白 12/12 暴击，经 `StatusIconLedger.SetMax` 动态切换上限）、`ToolEffectsOptions`。
+- `Features/StatusIcons/`：`StatusIconLedger`（Key/Owner/Max/Visible/ColorOverride/Text + Revision + `SetMax`/`SetText`/`RegisterRange`）、`StatusIconTimer`（不自注册，图标由 `StatusIconFeature.RegisterAllIcons` 装配前统一注册）、`StatusIconProjection`（`StatusIconState.CenterText` 支持中心数字）、`HudStatusIconHost`（克隆原版 ToolHudIcon 对象 + `TransformLayoutGrid` 自动排布 + 中心 uGUI Text）、`CrestPassiveIconDriver`（按当前纹章显隐）、`ToolEquipIconDriver`（佩戴工具显示等级/3，跳过骰子/碎面甲/储备缚丝）、`WandererComboDriver`（监听 `EnemyDamageResolved`，非法术伤害叠层）、`FracturedMaskHudDriver`（碎面甲红 6/6 唯一写者）、`ReserveBindHudDriver`（储备缚丝上限随等级 1/1~3/3 唯一写者）、`RageStatusDriver`；`UI.StatusIcons.Enabled=false` = 整个 HUD 图标系统与被动玩法一起关闭（0.29.1）。
+- `GameInterop/`：`HudRootInstaller`（`BindOrbHudFrame.Awake` Postfix）、`ToolRowLocator`、`StatusIconTickRunner`（每帧 tick）、`ToolEquipRefreshBridge`（换纹章延迟一帧重扫佩戴）、`WandererPassiveBridge`（补丁与纯逻辑之间的静态桥）、`NailAttackRangePatch`（满 6 层普攻距离 ×1.25，艾欧尼亚门控）、`WandererLuckyPatch`（层数 >0 保持原版竖琴/暴击强化）、`WandererParryCritPatch`（拼刀后第一刀必暴）、`WandererAttackSpeedPatch`（攻速 getter 除以 `1+0.06L`）、`SkillUseSignalSource`（cast 探针）、`StatusIconTextureService`（placeholder / 外部 PNG / `game:tool:<内部ID>`）。
+- 标记血/蓝血（0.35.x）：`MarkedHealthService`（红/绿=原版蓝血染色，上限 野兽 8 / 女巫 8 / 女巫亡怒plus 99；`setBlueHealth` 写 `PlayerData.healthBlue`）；`MarkedHealthGamePatches` 在野兽/女巫自定义模式下把 `GameManager.AddBlueHealthQueued` 重定向到 `TryAddBlueHealth` 并阻断 `QueueLifeBloodStateQuick/EnterLifebloodStateQuick/HitMaxBlueHealth`（蓝血满 9 不进原版等离子化）；`BlueHealthTintResolver` 野兽红/女巫绿/紫血不染；`MarkedHealthBridge.IsLifebloodSyringeEquipped` 是溢出转血的必要门控。
+- 储备缚丝恢复（0.36.1）：`ReserveBindFreeBindPatch` 挂 `ToolItem.SavedData` setter 检测 `AmountLeft` 1→0，充能 >0 时 `CollectFree(1)` 立即恢复；`ToolItem.CollectFree/ReloadSingle/SavedData` 为工具补充/消耗共同出口（E1）。
+- 新增事件：`GameEventHub.ToolEquipsChanged`（由 `SendEquippedChangedEvent` 补丁发布，首次还会发布初始 `CrestChanged`）；`GameEventHub.EnemyDamageResolved`（`HealthManager.ApplyDamageScaling` Postfix，全 AttackType 实际伤害分支，漫步者叠层专用）。
+- 关键游戏证据（E1）：`HeroController.WarriorState.RageEffectTimeLeft`（野兽强化剩余秒）、`NailAttackBase.OnSlashStarting`（普攻缩放）、`HealthManager.Hit/TakeDamage/ApplyDamageScaling`（敌人生效伤害入口）、`DamageEnemies.DoDamage`（`QueuedNextHitCritical` 暴击消费与清除）、`HeroController.NailParry`（拼刀）、`HeroControllerConfig` 攻速 getter 与 `HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime`、`Gameplay.WandererCritChance × GetLuckModifier`（有效暴击率，默认字段 1f 待探针）、`ToolItemManager.IsToolEquipped(string)`、`TransformLayoutGrid`/`TransformLayout.OnTransformChildrenChanged`、`Tool Icons` 行路径。
+- 蓝血/等离子门控证据（E1）：`GameManager.AddBlueHealthQueued()`（生质液瓶加蓝）、`HeroController.HitMaxBlueHealth()`（置 `IsInLifebloodState=true`）/`EnterLifebloodStateQuick()`（发 `OVERBLUE QUICK`）/`QueueLifeBloodStateQuick()`、`PlayerData.healthBlue`（唯一蓝血值）；野兽/女巫自定义模式下由 `MarkedHealthGamePatches` 重定向与阻断。
+- 详细运行期证据与探针状态见根目录 `查证笔记.md`；HUD 反编译资料在 `工具/反编译-2026-08-10_HUD工具UI/`。
 
 ## 1. 强制读取顺序
 
@@ -21,6 +36,19 @@ description: 开发、整合、调试、测试和发布《空洞骑士：丝之�
 8. 本次允许修改的源文件与测试。
 
 未完成读取，不得修改代码。
+
+### 1.1 信息获取优先级（强制，2026-08-11）
+
+获取任何游戏内部 Key、签名、调用链或机制信息时，必须按下述顺序执行，禁止跳过前一步直接进入下一步：
+
+1. **本地 mod 代码优先**：先在仓库 `工具/`（`01_类库等工具mod/`、`02_特殊功能玩法实现mod/`、`03_纹章直接相关mod/`、`丝之歌mod/` 等）检索同类 mod 的源码、反编译文本、README 与行为说明，提取调用链、成员名与数值。结论标 E3 参考，不复制无许可证代码；有许可的按 `THIRD_PARTY_NOTICES.md` 记录。
+2. **反编译本机游戏源文件并记录**：mod 代码缺失或不足时，用 ilspycmd/dnSpy 反编译本机 `Assembly-CSharp.dll` 等程序集，把完整签名、调用链写入 `工具/反编译-<yyyy-MM-dd>/` 与根目录 `查证笔记.md`（遵循 4.1）。
+3. **探针兜底**：前两步仍无法确认运行时触发时机、对象路径或真实数值时，才允许生成探针请求（`templates/agent-task.md` + `references/PROBE_PLAYBOOK.md`），只补足静态证据无法确认的部分。
+
+同步规则：
+- 每步结论都要标注证据等级（E3 参考 / E1 反编译 / U 未验证），不能因“是 mod 代码”就直接视为 E1。
+- 未检索 `工具/` 之前，禁止先写探针请求或断言“缺少 API”。
+- 探针产物仍按 4.1 存放，但不再是第一手段。
 
 ### 任务交接与状态更新
 
@@ -120,6 +148,12 @@ python skills/crests-evolve/scripts/validate_contract.py .
 
 这些数字会变化。修改 `.csproj` 或 `thunderstore.toml` 前必须重新核对包页面、NuGet、实际插件目录和依赖 GUID。不得把网页“最新版本”直接写进项目而不进行本地编译与启动测试。
 
+### 5.1 构建与部署（自动部署约定，2026-08-11）
+
+- 代码修改完成并通过本地校验后，Agent **必须自动运行** `powershell -ExecutionPolicy Bypass -File tools/build.ps1`，把构建产物、config 与贴图部署到游戏 `BepInEx\plugins\CrestsEvolve`；不允许停留在“只构建不部署”。
+- 仅当用户明确要求只构建（`-SkipCopy`）、或任务只是静态检查/文档/纯逻辑且明确不部署时，可跳过部署，并必须在交接中说明未部署原因。
+- `-RunGame`（构建 + 部署 + 启动游戏 + 跟踪日志）仍需用户明确要求后才能执行。
+
 ## 6. 游戏 Key 使用规范
 
 完整表见 `references/GAME_KEYS.md`。任何 Key 都必须包含：
@@ -140,6 +174,22 @@ ToolItemManager.GetCrestByName(string)
 ToolItemManager.SetEquippedCrest(string)
 ToolItemManager.SendEquippedChangedEvent(bool)
 ToolItemManager.TryReplenishTools(bool, ReplenishMethod)
+ToolItemManager.IsToolEquipped(string)              // E1 佩戴查询
+PlayerData.health / PlayerData.maxHealth            // E1 字段绑定 player.health.get / player.maxhealth.get
+HeroController.WarriorState.RageEffectTimeLeft      // E1 野兽强化剩余秒（WarriorCrestStateInfo）
+NailAttackBase.OnSlashStarting()                    // E1 普攻缩放入口（transform.localScale）
+HealthManager.Hit(HitInstance) / TakeDamage(HitInstance) / ApplyDamageScaling(HitInstance)  // E1 敌人生效伤害入口（enemy.damage.resolved）
+DamageEnemies.DoDamage(GameObject, bool)            // E1 QueuedNextHitCritical 暴击消费/清除
+HeroController.NailParry() / parriedAttack          // E1 拼刀与连续拼刀判定
+HeroController.get_IsWandererLucky                  // E1 竖琴/暴击强化资格
+HeroControllerConfig.AttackDuration/AttackRecoveryTime/AttackCooldownTime/QuickAttackCooldownTime  // E1 攻速 getter
+HeroController.CurrentNailChargeTime/CurrentNailChargeBeginTime  // E1 蓄力充能 getter
+Gameplay.WandererCritChance * HeroController.GetLuckModifier()   // E1 有效暴击率（默认字段 1f 待探针）
+GameManager.AddBlueHealthQueued() / HeroController.HitMaxBlueHealth() / EnterLifebloodStateQuick() / QueueLifeBloodStateQuick()  // E1 蓝血/等离子门控
+ToolItem.SavedData / CollectFree(int) / ReloadSingle()  // E1 工具补充/恢复出口（储备缚丝）
+PlayerData.healthBlue  // E1 唯一蓝血值
+TransformLayoutGrid / TransformLayout.OnTransformChildrenChanged  // E1 HUD 工具行自动排布
+EventRegister "TOOL EQUIPS CHANGED" / "POST TOOL EQUIPS CHANGED" / "TOOLS APPEAR"  // E1
 ```
 
 它们属于 E0，而不是自动的 E1。正式接入时仍要记录本机反编译签名。
@@ -180,14 +230,14 @@ HeroController.inputHandler -> inputActions
 2. 建立验收表，所有缺失数值标记“待用户确认/待实测”，不擅自补值。
 3. 判断是否已有共享系统；先扩共享系统，再写纹章模块。
 4. 写纯逻辑测试，包括正常、边界、重复触发、重置、递归保护。
-5. 若需要游戏 Key，先更新探针请求和绑定模板。
+5. 若需要游戏 Key，先按 1.1 检索本地 mod 代码与反编译资料；仍不足才更新探针请求和绑定模板。
 6. 完成 GameInterop 后，补充手工测试步骤与日志字段。
 7. 更新 Feature 状态、CHANGELOG 和测试报告。
 
 ### 7.2 新游戏绑定
 
 1. 定义稳定逻辑 ID，例如 `player.damage.before`，不要让 Core 使用真实方法名。
-2. 收集 E1 证据：程序集、完整类型、完整签名、调用链、运行触发。
+2. 按 1.1 收集证据：先查本地 mod 代码（E3 参考），再反编译本机程序集（E1 签名/调用链），最后探针补运行触发；记录程序集、完整类型、完整签名、调用链。
 3. 在 `game-bindings.json` 写候选与签名约束。
 4. Resolver 必须区分 `resolved/not-found/ambiguous/signature-mismatch`。
 5. 缓存 FieldInfo/MethodInfo 或编译委托；不得每帧解析。
@@ -221,6 +271,9 @@ HeroController.inputHandler -> inputActions
 - 计时采用明确时钟：玩法通常 `Time.time`，暂停仍显示的 UI 可用 `unscaledTime`。
 - 数字、图标、对象池不得每帧 Instantiate/Destroy。
 - UI 丢失不能影响玩法状态机。
+- HUD 状态图标走 `StatusIconProjection`（Revision + Visible + ColorOverride），宿主克隆原版 `ToolHudIcon` 作为视觉模板并移除驱动组件；图标作为 `Tool Icons` 直接子物体，由 `TransformLayoutGrid` 自动排布（增删/显隐自动重排，间距 1.20）。
+- 图标注册唯一入口：`StatusIconFeature.RegisterAllIcons(ledger, options, passiveOptions)`（必须在 `PassiveEffects` 构造前调用；`StatusIconTimer` 不再自注册，未注册直接抛错）；`UI.StatusIcons.Enabled=false` 时整个 HUD 图标系统与被动玩法一起关闭；贴图源 `game:tool:<内部ID>` / 插件 `Textures/` 目录 PNG / placeholder；中心缩放按 HUD 贴图 1.4、背包回退 0.7、外部 PNG 1.0；中心数字文本走 `StatusIconLedger.SetText` → `CenterText`（字体 `LegacyRuntime.ttf` 兜底 `Arial.ttf`，失败仅不显示数字）。
+- 显隐：`CrestPassiveIconDriver` 按真实纹章 ID（`Hunter_v2`/`Warrior`/`Toolmaster`/`Spell` 等）切换；换纹章后 `ToolEquipRefreshBridge` 延迟一帧重扫佩戴工具，避免旧纹章工具残留。
 
 ## 8. 换纹章与冲刺安全协议
 
@@ -286,6 +339,7 @@ HeroController.inputHandler -> inputActions
 - HealthConversion：上限、余数、负数钳制、切换状态。
 - InputChordRouter：同帧冲突、长短按、菜单禁用。
 - CrestSwitch queue：冲刺/攻击请求、稳定帧、取消、覆盖策略。
+- StatusIconLedger（Visible/ColorOverride/Text/Owner/Revision/SetMax/SetText/RegisterRange）、StatusIconTimer（正倒计时/保持/Consume，需预注册）、StatusIconFeature（ShouldStart 总开关 / RegisterAllIcons 注册门控）、FracturedMaskState/Driver（初始=等级、破碎 -1 修复、白槽击杀 +1、坐椅回初始）、ReserveBindState/Driver（上限随等级 1/1~3/3、免费缚丝消耗 -1 恢复、白槽击杀 +1）、MarkedHealthService（红/绿染色、8/8/99 上限、生质液瓶门控、等离子化阻断）、DecayingStackCounter（逐层递减绝对排程）、ArchitectElectrocuteDriver（15s 基础 + 伤害叠层 / 满层燃爆）、CrestCycleDriver（全局计时+清空）、DiceToolState（Ionia 四象限 + 8/8 与 12/12）、ToolLevelService（0~3 钳制）、HunterComboDriver（5s 递减/阈值）、AttackCycleSpeed（`1/(1+0.06L)`）、WandererComboDriver（EnemyDamageResolved 过滤/6s/6s 衰减/治疗坐椅换纹章 艾欧尼亚卸载清零/受击不清零）。
 
 ### 11.2 快捷切换游戏内回归
 
@@ -331,7 +385,7 @@ HeroController.inputHandler -> inputActions
 
 ## 14. 无法继续时
 
-不要只回复“缺少 API”。生成一个完整探针请求，使用 `templates/agent-task.md` 和 `references/PROBE_PLAYBOOK.md`，至少说明：
+不要只回复“缺少 API”。先按 1.1 完成本地 mod 代码检索与本机反编译记录；仍无法确认时，再生成一个完整探针请求，使用 `templates/agent-task.md` 和 `references/PROBE_PLAYBOOK.md`，至少说明：
 
 - 需要验证的逻辑 ID。
 - 候选类型/方法关键词。

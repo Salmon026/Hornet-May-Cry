@@ -1,0 +1,1304 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AssetHelper</name>
+    </assembly>
+    <members>
+        <member name="T:System.Runtime.CompilerServices.CallerArgumentExpressionAttribute">
+            <summary>
+            An attribute that allows parameters to receive the expression of other parameters.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.CallerArgumentExpressionAttribute.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.CompilerServices.CallerArgumentExpressionAttribute"/> class.
+            </summary>
+            <param name="parameterName">The condition parameter value.</param>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.CallerArgumentExpressionAttribute.ParameterName">
+            <summary>
+            Gets the parameter name the expression is retrieved from.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.CollectionBuilderAttribute.#ctor(System.Type,System.String)">
+            <summary>
+            Initialize the attribute to refer to the <paramref name="methodName"/> method on the <paramref name="builderType"/> type.
+            </summary>
+            <param name="builderType">The type of the builder to use to construct the collection.</param>
+            <param name="methodName">The name of the method on the builder to use to construct the collection.</param>
+            <remarks>
+            <paramref name="methodName"/> must refer to a static method that accepts a single parameter of
+            type <see cref="T:System.ReadOnlySpan`1"/> and returns an instance of the collection being built containing
+            a copy of the data from that span.  In future releases of .NET, additional patterns may be supported.
+            </remarks>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.CollectionBuilderAttribute.BuilderType">
+            <summary>
+            Gets the type of the builder to use to construct the collection.
+            </summary>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.CollectionBuilderAttribute.MethodName">
+            <summary>
+            Gets the name of the method on the builder to use to construct the collection.
+            </summary>
+            <remarks>
+            This should match the metadata name of the target method.
+            For example, this might be ".ctor" if targeting the type's constructor.
+            </remarks>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute">
+            <summary>
+            Indicates that compiler support for a particular feature is required for the location where this attribute is applied.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.#ctor(System.String)">
+            <summary>
+            Creates a new instance of the <see cref="T:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute"/> type.
+            </summary>
+            <param name="featureName">The name of the feature to indicate.</param>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.FeatureName">
+            <summary>
+            The name of the compiler feature.
+            </summary>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.IsOptional">
+            <summary>
+            If true, the compiler can choose to allow access to the location where this attribute is applied if it does not understand <see cref="P:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.FeatureName"/>.
+            </summary>
+        </member>
+        <member name="F:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.RefStructs">
+            <summary>
+            The <see cref="P:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.FeatureName"/> used for the ref structs C# feature.
+            </summary>
+        </member>
+        <member name="F:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.RequiredMembers">
+            <summary>
+            The <see cref="P:System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute.FeatureName"/> used for the required members C# feature.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute">
+            <summary>
+            Indicates which arguments to a method involving an interpolated string handler should be passed to that handler.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute"/> class.
+            </summary>
+            <param name="argument">The name of the argument that should be passed to the handler.</param>
+            <remarks><see langword="null"/> may be used as the name of the receiver in an instance method.</remarks>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute.#ctor(System.String[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute"/> class.
+            </summary>
+            <param name="arguments">The names of the arguments that should be passed to the handler.</param>
+            <remarks><see langword="null"/> may be used as the name of the receiver in an instance method.</remarks>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute.Arguments">
+            <summary>
+            Gets the names of the arguments that should be passed to the handler.
+            </summary>
+            <remarks><see langword="null"/> may be used as the name of the receiver in an instance method.</remarks>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.InterpolatedStringHandlerAttribute">
+            <summary>
+            Indicates the attributed type is to be used as an interpolated string handler.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.IsExternalInit">
+            <summary>
+            Reserved to be used by the compiler for tracking metadata.
+            This class should not be used by developers in source code.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.ModuleInitializerAttribute">
+             <summary>
+             Used to indicate to the compiler that a method should be called
+             in its containing module's initializer.
+             </summary>
+             <remarks>
+             When one or more valid methods
+             with this attribute are found in a compilation, the compiler will
+             emit a module initializer which calls each of the attributed methods.
+            
+             Certain requirements are imposed on any method targeted with this attribute:
+             - The method must be `static`.
+             - The method must be an ordinary member method, as opposed to a property accessor, constructor, local function, etc.
+             - The method must be parameterless.
+             - The method must return `void`.
+             - The method must not be generic or be contained in a generic type.
+             - The method's effective accessibility must be `internal` or `public`.
+            
+             The specification for module initializers in the .NET runtime can be found here:
+             https://github.com/dotnet/runtime/blob/main/docs/design/specs/Ecma-335-Augments.md#module-initializer
+             </remarks>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute">
+            <summary>
+            Specifies the priority of a member in overload resolution. When unspecified, the default priority is 0.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute.#ctor(System.Int32)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute"/> class.
+            </summary>
+            <param name="priority">The priority of the attributed member. Higher numbers are prioritized, lower numbers are deprioritized. 0 is the default if no attribute is present.</param>
+        </member>
+        <member name="P:System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute.Priority">
+            <summary>
+            The priority of the member.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.ParamCollectionAttribute">
+            <summary>
+            Indicates that a method will allow a variable number of arguments in its invocation.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.RequiredMemberAttribute">
+            <summary>
+            Specifies that a type has required members or that a member is required.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.RequiresLocationAttribute">
+            <summary>
+            Reserved for use by a compiler for tracking metadata.
+            This attribute should not be used by developers in source code.
+            </summary>
+        </member>
+        <member name="T:System.Runtime.CompilerServices.SkipLocalsInitAttribute">
+            <summary>
+            Used to indicate to the compiler that the <c>.locals init</c> flag should not be set in method headers.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.Versioning.RequiresPreviewFeaturesAttribute.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.Versioning.RequiresPreviewFeaturesAttribute"/> class.
+            </summary>
+        </member>
+        <member name="M:System.Runtime.Versioning.RequiresPreviewFeaturesAttribute.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Runtime.Versioning.RequiresPreviewFeaturesAttribute"/> class with the specified message.
+            </summary>
+            <param name="message">An optional message associated with this attribute instance.</param>
+        </member>
+        <member name="P:System.Runtime.Versioning.RequiresPreviewFeaturesAttribute.Message">
+            <summary>
+            Returns the optional message associated with this attribute instance.
+            </summary>
+        </member>
+        <member name="P:System.Runtime.Versioning.RequiresPreviewFeaturesAttribute.Url">
+            <summary>
+            Returns the optional URL associated with this attribute instance.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.ConstantExpectedAttribute">
+            <summary>
+            Indicates that the specified method parameter expects a constant.
+            </summary>
+            <remarks>
+            This can be used to inform tooling that a constant should be used as an argument for the annotated parameter.
+            </remarks>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.ConstantExpectedAttribute.Min">
+            <summary>
+            Indicates the minimum bound of the expected constant, inclusive.
+            </summary>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.ConstantExpectedAttribute.Max">
+            <summary>
+            Indicates the maximum bound of the expected constant, inclusive.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.ExperimentalAttribute">
+            <summary>
+            Indicates that an API is experimental and it may change in the future.
+            </summary>
+            <remarks>
+            This attribute allows call sites to be flagged with a diagnostic that indicates that an experimental
+            feature is used. Authors can use this attribute to ship preview features in their assemblies.
+            </remarks>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.ExperimentalAttribute.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:System.Diagnostics.CodeAnalysis.ExperimentalAttribute"/> class,
+            specifying the ID that the compiler will use when reporting a use of the API the attribute applies to.
+            </summary>
+            <param name="diagnosticId">The ID that the compiler will use when reporting a use of the API the attribute applies to.</param>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.ExperimentalAttribute.DiagnosticId">
+            <summary>
+            Gets the ID that the compiler will use when reporting a use of the API the attribute applies to.
+            </summary>
+            <value>The unique diagnostic ID.</value>
+            <remarks>
+            The diagnostic ID is shown in build output for warnings and errors.
+            <para>This property represents the unique ID that can be used to suppress the warnings or errors, if needed.</para>
+            </remarks>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.ExperimentalAttribute.UrlFormat">
+            <summary>
+            Gets or sets the URL for corresponding documentation.
+            The API accepts a format string instead of an actual URL, creating a generic URL that includes the diagnostic ID.
+            </summary>
+            <value>The format string that represents a URL to corresponding documentation.</value>
+            <remarks>An example format string is <c>https://contoso.com/obsoletion-warnings/{0}</c>.</remarks>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.MemberNotNullAttribute">
+            <summary>
+            Specifies that the method or property will ensure that the listed field and property members have not-null values.
+            </summary>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.MemberNotNullAttribute.#ctor(System.String)">
+            <summary>
+            Initializes the attribute with a field or property member.
+            </summary>
+            <param name="member">The field or property member that is promised to be not-null.</param>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.MemberNotNullAttribute.#ctor(System.String[])">
+            <summary>
+            Initializes the attribute with the list of field and property members.
+            </summary>
+            <param name="members">The list of field and property members that are promised to be not-null.</param>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.MemberNotNullAttribute.Members">
+            <summary>
+            Gets field or property member names.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute">
+            <summary>
+            Specifies that the method or property will ensure that the listed field and property
+            members have not-null values when returning with the specified return value condition.
+            </summary>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute.#ctor(System.Boolean,System.String)">
+            <summary>
+            Initializes the attribute with the specified return value condition and a field or property member.
+            </summary>
+            <param name="returnValue">The return value condition. If the method returns this value, the associated parameter will not be null.</param>
+            <param name="member">The field or property member that is promised to be not-null.</param>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute.#ctor(System.Boolean,System.String[])">
+            <summary>
+            Initializes the attribute with the specified return value condition and list of field and property members.
+            </summary>
+            <param name="returnValue">The return value condition. If the method returns this value, the associated parameter will not be null.</param>
+            <param name="members">The list of field and property members that are promised to be not-null.</param>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute.ReturnValue">
+            <summary>
+            Gets the return value condition.
+            </summary>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute.Members">
+            <summary>
+            Gets field or property member names.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.SetsRequiredMembersAttribute">
+            <summary>
+            Specifies that this constructor sets all required members for the current type,
+            and callers do not need to set any required members themselves.
+            </summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute">
+            <summary>
+            Specifies the syntax used in a string.
+            </summary>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.#ctor(System.String)">
+            <summary>
+            Initializes the <see cref="T:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute"/> with the identifier of the syntax used.
+            </summary>
+            <param name="syntax">The syntax identifier.</param>
+        </member>
+        <member name="M:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.#ctor(System.String,System.Object[])">
+            <summary>Initializes the <see cref="T:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute"/> with the identifier of the syntax used.</summary>
+            <param name="syntax">The syntax identifier.</param>
+            <param name="arguments">Optional arguments associated with the specific syntax employed.</param>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.Syntax">
+            <summary>Gets the identifier of the syntax used.</summary>
+        </member>
+        <member name="P:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.Arguments">
+            <summary>Optional arguments associated with the specific syntax employed.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.CompositeFormat">
+            <summary>The syntax identifier for strings containing composite formats for string formatting.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.DateOnlyFormat">
+            <summary>The syntax identifier for strings containing date format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.DateTimeFormat">
+            <summary>The syntax identifier for strings containing date and time format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.EnumFormat">
+            <summary>The syntax identifier for strings containing <see cref="T:System.Enum"/> format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.GuidFormat">
+            <summary>The syntax identifier for strings containing <see cref="T:System.Guid"/> format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.Json">
+            <summary>The syntax identifier for strings containing JavaScript Object Notation (JSON).</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.NumericFormat">
+            <summary>The syntax identifier for strings containing numeric format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.Regex">
+            <summary>The syntax identifier for strings containing regular expressions.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.TimeOnlyFormat">
+            <summary>The syntax identifier for strings containing time format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.TimeSpanFormat">
+            <summary>The syntax identifier for strings containing <see cref="T:System.TimeSpan"/> format specifiers.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.Uri">
+            <summary>The syntax identifier for strings containing URIs.</summary>
+        </member>
+        <member name="F:System.Diagnostics.CodeAnalysis.StringSyntaxAttribute.Xml">
+            <summary>The syntax identifier for strings containing XML.</summary>
+        </member>
+        <member name="T:System.Diagnostics.CodeAnalysis.UnscopedRefAttribute">
+            <summary>
+            Used to indicate a byref escapes and is not scoped.
+            </summary>
+            <remarks>
+            <para>
+            There are several cases where the C# compiler treats a <see langword="ref"/> as implicitly
+            <see langword="scoped"/> - where the compiler does not allow the <see langword="ref"/> to escape the method.
+            </para>
+            <para>
+            For example:
+            <list type="number">
+                <item><see langword="this"/> for <see langword="struct"/> instance methods.</item>
+                <item><see langword="ref"/> parameters that refer to <see langword="ref"/> <see langword="struct"/> types.</item>
+                <item><see langword="out"/> parameters.</item>
+            </list>
+            </para>
+            <para>
+            This attribute is used in those instances where the <see langword="ref"/> should be allowed to escape.
+            </para>
+            <para>
+            Applying this attribute, in any form, has impact on consumers of the applicable API. It is necessary for
+            API authors to understand the lifetime implications of applying this attribute and how it may impact their users.
+            </para>
+            </remarks>
+        </member>
+        <member name="E:Silksong.AssetHelper.AssetHelperPlugin.OnQuitApplication">
+            <summary>
+            Event raised when quitting the application.
+            </summary>
+        </member>
+        <member name="F:Silksong.AssetHelper.AssetHelperPlugin.Id">
+            <summary>
+            The Id of <see cref="T:Silksong.AssetHelper.AssetHelperPlugin"/>.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.AssetHelperPlugin.Name">
+            <summary>
+            Gets the name of <see cref="T:Silksong.AssetHelper.AssetHelperPlugin"/>.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.AssetHelperPlugin.Version">
+            <summary>
+            Gets the version of <see cref="T:Silksong.AssetHelper.AssetHelperPlugin"/>.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.AssetsToolsPatch.PatchC2C(System.Action{System.IO.Stream,System.IO.Stream,System.Int64,System.Int32},System.IO.Stream,System.IO.Stream,System.Int64,System.Int32)">
+            <summary>
+            Use array pooling to plug a memory leak; this memory leak doesn't happen in modern versions of
+            .NET with a better garbage collector.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.AssetsToolsPatch.PatchATVI(MonoMod.Cil.ILContext)">
+            <summary>
+            Fixes a bug with AssetTypeValueIterator where it moves 4 bytes forward when reading a double rather than 8.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateBundleEntry(System.String,System.String,System.String,System.Collections.Generic.List{System.String})">
+             <summary>
+             Creates a catalog entry for repacked scene bundles.
+            
+             </summary>
+             <param name="primaryKey">The primary key of the bundle.</param>
+             <param name="bundlePath">The fully qualified path to the bundle on the filesystem</param>
+             <param name="internalBundleName">The name of the AssetBundle asset in the bundle.</param>
+             <param name="dependencyKeys">List of all the primary keys of the bundle dependencies.
+             Note: All keys found in the dependencies must have their corresponding entry in the catalog.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateAssetEntry(System.String,System.Type,System.Collections.Generic.List{System.String},System.String@)">
+            <inheritdoc cref="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateAssetEntry(System.String,System.Type,System.Collections.Generic.List{System.String},System.String@)" />
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateAssetEntry(System.String,System.Type,System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            Creates a catalog entry for a bundled asset.
+            </summary>
+            <param name="internalId">The internal ID of the asset. This is the name of the asset within the bundle.</param>
+            <param name="assetType">Unity type of the asset. Eg: GameObject</param>
+            <param name="dependencyKeys">Primary keys of the bundle dependencies. These should be in the catalog.</param>
+            <param name="primaryKey">The primary key used to access the asset with Addressables.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateChildGameObjectEntry(System.String,System.String,System.String@)">
+            <summary>
+            Create a catalog entry representing a child gameobject of
+            the gameObject loaded by parentPrimaryKey.
+            </summary>
+            <param name="parentPrimaryKey">The primary key of the parent.</param>
+            <param name="relativePath">The path of the child relative to the parent, with no leading slash.</param>
+            <param name="primaryKey">The primary key of the added entry.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateChildGameObjectEntry(System.String,System.String,System.String)">
+            <inheritdoc cref="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateChildGameObjectEntry(System.String,System.String,System.String@)" />
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateEntryFromLocation(UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation,System.String@)">
+            <inheritdoc cref="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateEntryFromLocation(UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation,System.String)" />
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogEntryUtils.CreateEntryFromLocation(UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation,System.String)">
+            <summary>
+            Create a catalog entry based on the given location.
+            </summary>
+            <param name="location">The location.</param>
+            <param name="primaryKey">The primary key for the new catalog entry.</param>
+            <returns></returns>
+        </member>
+        <member name="T:Silksong.AssetHelper.CatalogTools.CatalogUtils">
+            <summary>
+            Class to write a catalog file that can be loaded by the Addressables package.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogUtils.Hash(System.Byte[])">
+            <summary>
+            Hashes the provided data using Unity's Hash128 implementation.
+            Mainly used to create the catalog hash file.
+            </summary>
+            <param name="catalogByteArray">Data buffer to hash.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.CatalogTools.CatalogUtils.WriteCatalog(System.Collections.Generic.List{UnityEngine.AddressableAssets.ResourceLocators.ContentCatalogDataEntry},System.String)">
+            <summary>
+            Serializes the provided entry list into a binary catalog.
+            Writes the binary catalog and its hash next to each other.
+            </summary>
+            <param name="locationEntries">List of entries to serialize into the catalog</param>
+            <param name="catalogId">Unique name of the catalog.</param>
+            <returns>A path to the catalog bin.</returns>
+        </member>
+        <member name="T:Silksong.AssetHelper.CatalogTools.ChildGameObjectProvider">
+             <summary>
+             Resource provider that returns a child gameobject of its first dependency.
+            
+             The internal ID must be of the following form:
+             {relativePath}/{InternalIdSeparator}/{whatever}
+             relativePath is the path of the child relative to the parent, so it can be found
+             with parent.transform.Find(relativePath).
+             </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Core.AddressablesData">
+            <summary>
+            Class managing data about the bundles Addressables database.
+            </summary>
+        </member>
+        <member name="F:Silksong.AssetHelper.Core.AddressablesData._bundleKeys">
+            <summary>
+            Lookup (lowercase bundle path relative to root bundles folder, with no .bundle suffix) -> (bundle primary key)
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AddressablesData.MainLocator">
+            <summary>
+            The main Addressables resource locator used by the game.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AddressablesData.BundleKeys">
+             <summary>
+             Mapping from bundle file name to the key Addressables uses to load it.
+            
+             This may change when the game updates but does not otherwise.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.AddressablesData.TryGetLocation(System.String,UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation@)">
+            <summary>
+            Get the <see cref="T:UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation"/> for a given bundle name.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.AddressablesData.TryGetLocationForScene(System.String,UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation@)">
+            <summary>
+            Get the <see cref="T:UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation"/> for a given scene name.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AddressablesData.IsAddressablesLoaded">
+            <summary>
+            This is <see langword="true"/> if Addressables has loaded the catalog, <see langword="false"/> otherwise.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.AddressablesData.InvokeAfterAddressablesLoaded(System.Action)">
+             <summary>
+             Invoke this action once Addressables has loaded the catalog.
+            
+             If Addressables has already loaded the catalog, the action will be invoked immediately.
+            
+             This is a safe way to execute code that depends on Addressables.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.AddressablesData.ToBundleKey(System.String)">
+            <summary>
+            Convert a name to an asset bundle key.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Core.AssetPaths">
+            <summary>
+            Static class defining paths used by AssetHelper.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AssetPaths.OSFolderName">
+            <summary>
+            The folder within StreamingAssets/aa containing the bundles.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AssetPaths.BundleFolder">
+            <summary>
+            The base game folder containing asset bundles.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.AssetPaths.GetScenePath(System.String)">
+            <summary>
+            Get the path to the base game scene bundle for a given scene.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AssetPaths.CacheDirectory">
+            <summary>
+            Directory storing cached information and data for this version of Silksong.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AssetPaths.RepackedSceneBundleDir">
+            <summary>
+            Directory storing repacked scenes.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AssetPaths.CatalogFolder">
+            <summary>
+            Path to the AssetHelper catalog folder.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.AssetPaths.AssemblyFolder">
+            <summary>
+            Directory containing this assembly.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Core.BundleMetadata">
+            <summary>
+            Helpers for determining bundle metadata, with the results automatically cached.
+            
+            This class is not safe to use until Addressables has loaded.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Core.BundleMetadata.CabLookup">
+            <summary>
+            Lookup for cab name to bundle path.
+            
+            Keys: CAB name (lowercase)
+            Values: Bundle path, relative to the bundle folder, with .bundle at the end.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.BundleMetadata.DetermineDirectDeps(System.String)">
+            <summary>
+            Determine the direct dependencies for a given bundle.
+            </summary>
+            <param name="bundleName"></param>
+            <returns>A list of bundle paths, with .bundle included.</returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.BundleMetadata.DetermineTransitiveDeps(System.String)">
+            <summary>
+            Determine all dependencies of the given bundle, direct and transitive,
+            </summary>
+            <param name="bundleName"></param>
+            <returns>A list of bundle paths with .bundle included.</returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.Core.BundleMetadata.DetermineCatalogDeps(System.String)">
+            <summary>
+            Determine all dependencies of the given bundle, direct and transitive, as listed in
+            the Addressables catalog entry for the scene.
+            
+            The scene bundle itself will not be included in the list.
+            </summary>
+            <param name="sceneBundle">The scene name or bundle path.</param>
+            <returns>A list of bundle paths with .bundle at the end.</returns>
+        </member>
+        <member name="T:Silksong.AssetHelper.Dev.DebugTools">
+             <summary>
+             Class providing tools to help find information about the asset database.
+            
+             The methods on this class should not be used in production code, and may be changed at any time.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Dev.DebugTools.DebugDataDir">
+             <summary>
+             The directory where functions in <see cref="T:Silksong.AssetHelper.Dev.DebugTools"/> write their output.
+            
+             This is a subfolder of this plugin's assembly.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.DumpAddressablesKeys">
+            <summary>
+            Dump all addressable keys to the bundle_keys.json file in the debug data dir.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.DumpAllAssetNames">
+             <summary>
+             Dump all asset names to the asset_names.json file in the debug data dir.
+            
+             This function loads all asset bundles, so is quite slow.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.DumpAllAddressableAssets">
+             <summary>
+             Write a list of all Addressable assets loadable using <see cref="M:UnityEngine.AddressableAssets.Addressables.LoadAssetAsync``1(System.Object)"/> directly.
+            
+             This only includes base game addressable assets; assets from catalogs added by AssetHelper are not included.
+            
+             The list includes the most important information about each asset.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.DumpAllAddressableAssets(UnityEngine.AddressableAssets.ResourceLocators.IResourceLocator,System.String,System.Boolean)">
+            <summary>
+            Write a list of all Addressable assets in the catalog given by the provided locator.
+            
+            The output includes a json dictionary of type {primary key -> list of location infos}.
+            </summary>
+            <param name="locator"></param>
+            <param name="fileName">The name of the file within the debug data dir.</param>
+            <param name="includeDependencyNames">Whether to include the names of dependencies.
+            The dependency names will be in the form `[primaryKey | internalId]`.
+            This will significantly increase the size of the outputted file.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.GetLoadedBundleNames">
+             <summary>
+             Get a readable list of loaded bundle names (paths relative to the bundle base dir).
+            
+             The first time this is used in each Silksong version, it will generate a lookup of bundle name -> readable name,
+             which can be quite slow.
+             </summary>
+             <exception cref="T:System.InvalidOperationException">Raised if this is called before Addressables is ready.</exception>
+        </member>
+        <member name="T:Silksong.AssetHelper.Dev.DebugTools.LoadedBundleNames">
+            <summary>
+            Class encapsulating the names of loaded asset bundles.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.LoadedBundleNames.#ctor(System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String})">
+            <summary>
+            Class encapsulating the names of loaded asset bundles.
+            </summary>
+        </member>
+        <member name="F:Silksong.AssetHelper.Dev.DebugTools.LoadedBundleNames.VanillaBundleNames">
+            <summary>
+            Readable names given as paths relative to the bundle base dir.
+            </summary>
+        </member>
+        <member name="F:Silksong.AssetHelper.Dev.DebugTools.LoadedBundleNames.Unknown">
+            <summary>
+            Internal names of bundles that could not be found in the bundle base dir (e.g. modded bundles).
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Dev.DebugTools.DumpGameObjectPaths(System.String,System.Boolean)">
+            <summary>
+            Dump all game object paths to paths_{sceneName}.json in the debug data dir.
+            If <paramref name="compressed"/> is true, the output file will be paths_{sceneName}_compressed.json.
+            </summary>
+            <param name="sceneName">The name of the scene.</param>
+            <param name="compressed">If <see langword="true"/>, dump as entries "objPath [goPathId, transformPathId]".
+            If <see langword="false"/>, dump as full json.</param>
+        </member>
+        <member name="T:Silksong.AssetHelper.Internal.CachedObject`1">
+             <summary>
+             Object that is loaded from cache if possible, and instantiated if not.
+            
+             The object is saved when quitting the application.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Internal.CachedObject`1.CreateSynced(System.String,System.Func{`0},System.Boolean)">
+            <summary>
+            Create a cached object.
+            </summary>
+            <param name="filename">Filename in the cache folder. Should end in .json</param>
+            <param name="createDefault"></param>
+            <param name="mutable">If true, the object will be reserialized on application quit.</param>
+            <returns></returns>
+        </member>
+        <member name="T:Silksong.AssetHelper.Internal.DelayedAction">
+            <summary>
+            Class representing an occurence that may happen in the future or may have already happened.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Internal.DelayedAction.Activated">
+            <summary>
+            Whether or not this instance has been activated.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Internal.DelayedAction.Subscribe(System.Action)">
+            <summary>
+            If this instance has been activated, invoke the argument now.
+            Otherwise, invoke it when this instance is activated.
+            </summary>
+            <param name="toInvoke"></param>
+        </member>
+        <member name="P:Silksong.AssetHelper.Internal.VersionData.SilksongVersion">
+            <summary>
+            The Silksong version. This is calculated using reflection to avoid it being inlined.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Internal.VersionData.EarliestAcceptableGeneralVersion">
+             <summary>
+             The earliest acceptable plugin version for general cached data.
+            
+             This should be increased to invalidate old cached data.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Internal.VersionData.EarliestAcceptableSceneRepackVersion">
+             <summary>
+             The earliest acceptable plugin version for scene repacking.
+            
+             This should be increased to invalidate cached repacked bundles and catalogs.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Internal.VersionData.EarliestAcceptableNonSceneCatalogVersion">
+             <summary>
+             The earliest acceptable plugin version for the non-scene catalog.
+            
+             This should be increased to invalidate any cached catalog.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Internal.VersionData.AllowCachedData(System.Version,System.String)">
+            <summary>
+            Return false to invalidate the past cached data.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.IManagedAsset">
+            <summary>
+            Interface representing an asset (or assets) that can be freely loaded and unloaded.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.IManagedAsset.Load">
+            <summary>
+            Load the asset(s) managed by this instance.
+            </summary>
+            <returns>
+            An object that can be "yield return"-ed in a coroutine to pause execution
+            until the load is complete.
+            </returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.IManagedAsset.Unload">
+            <summary>
+            Unload the asset(s) managed by this instance.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1">
+             <summary>
+             Class which is a wrapper around an Addressables key, which can be freely loaded and unloaded.
+            
+             This class can be instantiated at any time, but cannot be loaded until after the catalogs have been built.
+             If loading before reaching the main menu, it should be done in a callback to <see cref="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.InvokeAfterBundleCreation(System.Action)"/>.
+             </summary>
+             <typeparam name="T">The type of the asset to load.</typeparam>
+             <param name="key">The Addressables Key used to load the asset.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.#ctor(System.String)">
+             <summary>
+             Class which is a wrapper around an Addressables key, which can be freely loaded and unloaded.
+            
+             This class can be instantiated at any time, but cannot be loaded until after the catalogs have been built.
+             If loading before reaching the main menu, it should be done in a callback to <see cref="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.InvokeAfterBundleCreation(System.Action)"/>.
+             </summary>
+             <typeparam name="T">The type of the asset to load.</typeparam>
+             <param name="key">The Addressables Key used to load the asset.</param>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.Key">
+            <summary>
+            The Addressables Key used to load the asset.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.Handle">
+             <summary>
+             The operation handle containing the asset. This will be null if the asset has not been loaded.
+            
+             This handle should not be unloaded manually; instead, the <see cref="M:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.Unload"/> method
+             on this instance should be used.
+             </summary>
+             <exception cref="T:System.InvalidOperationException">Exception thrown if this instance has not been loaded when accessing the handle.</exception>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.FromSceneAsset(System.String,System.String)">
+             <summary>
+             Construct an instance for the given scene asset.
+            
+             Doing this during your plugin's Awake method will cause it to be requested automatically.
+             via the <see cref="T:Silksong.AssetHelper.Plugin.AssetRequestAPI"/> API.
+             </summary>
+             <param name="sceneName">The name of the scene.</param>
+             <param name="objPath">The hierarchical path to the game object.</param>
+             <returns></returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.FromNonSceneAsset(System.String,System.String)">
+             <summary>
+             Construct an instance for the given non-scene asset.
+            
+             Doing this during your plugin's Awake method will cause it to be requested automatically.
+             via the <see cref="T:Silksong.AssetHelper.Plugin.AssetRequestAPI"/> API, provided the
+             <paramref name="bundleName"/> argument is supplied.
+             </summary>
+             <param name="assetName">The name of the asset in its bundle.</param>
+             <param name="bundleName">The name of the bundle containing the asset.</param>
+             <returns></returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.Load">
+             <summary>
+             Load the underlying asset. This operation is idempotent.
+            
+             This should be called prior to using the asset.
+             </summary>
+             <returns>The handle used to load the asset.</returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.Unload">
+             <summary>
+             Unload the underlying asset. This operation is idempotent.
+            
+             This should not be called if the asset is still in use.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.IsLoaded">
+            <summary>
+            Whether or not the asset has finished loading.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1.HasBeenLoaded">
+            <summary>
+            Whether or not the asset load request has been made.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.ManagedAssetExtensions">
+            <summary>
+            Extensions for working with instances of <see cref="T:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1"/>.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetExtensions.InstantiateAsset``1(Silksong.AssetHelper.ManagedAssets.ManagedAsset{``0})">
+            <summary>
+            Instantiate the asset managed by this instance.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetExtensions.InstantiateAsset``1(Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup{``0},System.String)">
+            <summary>
+            Instantiate an asset in this group accessed by key.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1">
+            <summary>
+            Class representing a collection of Addressable assets of the same type that are
+            loaded together.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.SceneAssetInfo">
+            <summary>
+            Record representing a scene asset.
+            </summary>
+            <param name="SceneName">The name of the scene.</param>
+            <param name="ObjPath">The hierarchical path to the object.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.SceneAssetInfo.#ctor(System.String,System.String)">
+            <summary>
+            Record representing a scene asset.
+            </summary>
+            <param name="SceneName">The name of the scene.</param>
+            <param name="ObjPath">The hierarchical path to the object.</param>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.SceneAssetInfo.SceneName">
+            <summary>The name of the scene.</summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.SceneAssetInfo.ObjPath">
+            <summary>The hierarchical path to the object.</summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.NonSceneAssetInfo">
+            <summary>
+            Record representing a non-scene asset.
+            </summary>
+            <param name="BundleName">The name of the bundle containing the asset.</param>
+            <param name="AssetName">The name of the asset within the bundle.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.NonSceneAssetInfo.#ctor(System.String,System.String)">
+            <summary>
+            Record representing a non-scene asset.
+            </summary>
+            <param name="BundleName">The name of the bundle containing the asset.</param>
+            <param name="AssetName">The name of the asset within the bundle.</param>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.NonSceneAssetInfo.BundleName">
+            <summary>The name of the bundle containing the asset.</summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.NonSceneAssetInfo.AssetName">
+            <summary>The name of the asset within the bundle.</summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.#ctor(System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Construct an Addressable asset group from a mapping {name -> key}.
+            </summary>
+            <param name="keyLookup">A mapping name -> key.
+            The name should be a string used to access the individual asset; names should be unique but
+            their values do not matter.
+            The key should be an Addressables key.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.RequestAndCreate(System.Collections.Generic.Dictionary{System.String,Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup{`0}.SceneAssetInfo},System.Collections.Generic.Dictionary{System.String,Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup{`0}.NonSceneAssetInfo})">
+            <summary>
+            Request keys for the given scene and/or non-scene assets, and create an <see cref="T:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1"></see>
+            managing them.
+            </summary>
+            <param name="sceneAssets">A mapping (key) -> </param>
+            <param name="nonSceneAssets"></param>
+            <exception cref="T:System.InvalidOperationException">Exception thrown if the request is made after plugins have finished Awake-ing.</exception>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.GetYieldInstruction">
+             <summary>
+             Get a <see cref="T:UnityEngine.CustomYieldInstruction"/> that can be used to wait for the assets to finish loading.
+            
+             Calling `yield return group.GetYieldInstruction()` in an IEnumerator will cause Unity to pause the coroutine
+             until all assets are loaded.
+             </summary>
+             <returns></returns>
+             <exception cref="T:System.InvalidOperationException">If this function is called before calling <see cref="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.Load"/>.</exception>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.Load">
+             <summary>
+             Load the underlying asset. This operation is idempotent.
+            
+             This should be called prior to using the asset.
+             </summary>
+             <returns>The output of <see cref="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.GetYieldInstruction"/>.</returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.GetTask">
+            <summary>
+            Get an awaitable for the load operation to be used in an <see langword="async"/>/<see langword="await"/> context.
+            </summary>
+            <returns></returns>
+            <exception cref="T:System.InvalidOperationException">If this function is called before calling <see cref="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.Load"/>.</exception>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.Item(System.String)">
+            <summary>
+            Access a loaded asset by name.
+            </summary>
+            <param name="name">The name as provided when creating this instance.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.Unload">
+             <summary>
+             Unload the underlying assets. This operation is idempotent.
+            
+             This should not be called if the asset is still in use.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.IsLoaded">
+            <summary>
+            Whether or not the assets have finished loading.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedAssetGroup`1.HasBeenLoaded">
+            <summary>
+            Whether or not the asset load request has been made.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1">
+            <summary>
+            Like <see cref="T:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1"/>, but based on a <see cref="T:UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation"/> rather than a key.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.#ctor(UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation)">
+            <summary>
+            Like <see cref="T:Silksong.AssetHelper.ManagedAssets.ManagedAsset`1"/>, but based on a <see cref="T:UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation"/> rather than a key.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.Location">
+            <summary>
+            The location loaded by this instance.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.Handle">
+             <summary>
+             The operation handle containing the asset. This will be null if the asset has not been loaded.
+            
+             This handle should not be unloaded manually; instead, the <see cref="M:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.Unload"/> method
+             on this instance should be used.
+             </summary>
+             <exception cref="T:System.InvalidOperationException">Exception thrown if this instance has not been loaded when accessing the handle.</exception>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.Load">
+             <summary>
+             Load the underlying asset. This operation is idempotent.
+            
+             This should be called prior to using the asset.
+             </summary>
+             <returns>The handle used to load the asset.</returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.Unload">
+             <summary>
+             Unload the underlying asset. This operation is idempotent.
+            
+             This should not be called if the asset is still in use.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.IsLoaded">
+            <summary>
+            Whether or not the asset has finished loading.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.ManagedAssets.ManagedResourceLocation`1.HasBeenLoaded">
+            <summary>
+            Whether or not the asset load request has been made.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.AssetRequestAPI">
+            <summary>
+            API entrypoints for repacked scene assets.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.InvokeAfterBundleCreation(System.Action)">
+             <summary>
+             Invoke this action once AssetHelper has built the repacked scene bundles and loaded the new catalog.
+            
+             If repacking has already been completed, the action will be invoked immediately.
+            
+             This moment is typically too early to load any assets; this should mainly be used for debugging.
+             </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.AssetRequestAPI.SceneAssetLocator">
+            <summary>
+            The <see cref="T:UnityEngine.AddressableAssets.ResourceLocators.IResourceLocator"/> containing scene assets.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestSceneAssets(System.String,System.Collections.Generic.IEnumerable{System.String})">
+             <summary>
+             Request the given asset paths in the given scene to be repacked.
+            
+             This function must be called during a plugin's Awake method.
+             </summary>
+             <param name="sceneName">The name of the scene.</param>
+             <param name="assetPaths">A list of asset paths to be repacked. They should be given in the hierarchy.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestSceneAsset(System.String,System.String)">
+             <summary>
+             Request that the given asset in the given scene be repacked.
+            
+             This function must be called during a plugin's Awake method.
+             </summary>
+             <param name="sceneName">The name of the scene.</param>
+             <param name="assetPath">An asset path to be repacked.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestSceneAssets(System.Collections.Generic.Dictionary{System.String,System.Collections.Generic.List{System.String}})">
+             <summary>
+             Request that the given assets in the given scenes be repacked.
+            
+             This function must be called during a plugin's Awake method.
+             </summary>
+             <param name="assetData">A lookup (scene : list of paths) of game objects that should be repacked.</param>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.AssetRequestAPI.NonSceneAssetLocator">
+            <summary>
+            The <see cref="T:UnityEngine.AddressableAssets.ResourceLocators.IResourceLocator"/> containing catalogued non-scene assets.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestNonSceneAsset``1(System.String,System.String)">
+            <summary>
+            Request that the given asset is made available via Addressables.
+            </summary>
+            <typeparam name="T">The unity type of the asset.</typeparam>
+            <param name="bundleName">The name of the bundle containing the asset.
+            This is the path to the bundle, relative to the Standalone??? dir.</param>
+            <param name="assetName">The name of the asset within the bundle container.</param>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestNonSceneAsset(System.String,System.String,System.Type)">
+            <inheritdoc cref="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestNonSceneAsset``1(System.String,System.String)" />
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.AssetRequestAPI.RequestNonSceneAssets``1(System.String,System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Request that the given assets of the same type within the same bundle are made available via Addressables.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.CatalogKeys">
+            <summary>
+            Class containing information about the keys used in custom Addressables catalogs.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.CatalogKeys.SceneCatalogId">
+            <summary>
+            The ID of the main catalog with repacked scene assets.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.CatalogKeys.GetKeyForSceneAsset(System.String,System.String)">
+             <summary>
+             Get the primary key for a repacked scene asset.
+            
+             No attempt is made to check that the scene asset is actually available in the catalog,
+             but this function returns what the key would be if the asset had been repacked.
+             </summary>
+             <param name="sceneName">The name of the original scene.</param>
+             <param name="objPath">The hierarchical path to the game object.</param>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.CatalogKeys.NonSceneCatalogId">
+            <summary>
+            The ID of the main catalog with non-scene assets.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.CatalogKeys.GetKeyForNonSceneAsset(System.String)">
+             <summary>
+             Get the primary key for a non-scene bundle asset.
+            
+             No attempt is made to check that the asset is actually available in the catalog,
+             or even if the asset exists, but this function returns what the key would be.
+             </summary>
+             <param name="assetName">The name of the asset in its bundle.</param>
+             <returns></returns>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.SceneCatalogMetadata">
+            <summary>
+            Data about the scene asset catalog written by AssetHelper.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.NonSceneCatalogMetadata">
+            <summary>
+            Data about the non-scene asset catalog written by AssetHelper.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.CustomCatalogBuilder">
+             <summary>
+             Class to help in building a custom catalog with base game dependencies.
+            
+             This class should only be used after the base game catalog has loaded.
+             </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.CustomCatalogBuilder.TryDeclareBundleDep(System.String,System.String@)">
+            <summary>
+            Declare that the given base game bundle must be included in the catalog.
+            </summary>
+            <param name="bundleName">The name of the bundle (including or excluding .bundle).</param>
+            <param name="primaryKey">The primary key of the bundle.</param>
+            <returns>False if the given bundle was not found.</returns>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.RepackedSceneBundleData">
+            <summary>
+            Data about a repacked scene bundle used by AssetHelper.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.RepackedSceneBundleData.SilksongVersion">
+            <summary>
+            The Silksong version used to create the bundle.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.RepackedSceneBundleData.PluginVersion">
+            <summary>
+            The Asset Helper version used to create the bundle.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.RepackedSceneBundleData.SceneName">
+            <summary>
+            The name of the scene used to generate the bundle.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.RepackedSceneBundleData.BundleHash">
+            <summary>
+            The hash of the original bundle as it appears in the default Addressables catalog.
+            </summary>
+        </member>
+        <member name="P:Silksong.AssetHelper.Plugin.RepackedSceneBundleData.Data">
+            <summary>
+            The data generated for the repacked bundle.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.StartupOverrideManager">
+            <summary>
+            Class managing the scene repacking.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.Tasks.BaseStartupTask">
+            <summary>
+            Base class for tasks that happen at startup.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.Tasks.BaseStartupTask.Run(LoadingBar)">
+            <summary>
+            Run the startup task. The objects yielded by this enumerator will
+            be passed through to Unity.
+            </summary>
+            <param name="loadingBar">A loading bar.</param>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.Tasks.NonSceneCatalog">
+            <summary>
+            Run the routine to create and load the catalog with requested non-scene assets.
+            </summary>
+        </member>
+        <member name="T:Silksong.AssetHelper.Plugin.Tasks.SceneRepacking">
+            <summary>
+            Run the routine to repack scene assets, create a catalog and load it.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.Tasks.SceneRepacking.Prepare">
+            <summary>
+            Prepare the repacking request.
+            </summary>
+            <returns>True if there is any repacking to be done.</returns>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.Tasks.SceneRepacking.MetadataMismatch(System.String,Silksong.AssetHelper.Plugin.RepackedSceneBundleData)">
+            <summary>
+            Check if we have to completely repack because of a metadata change.
+            </summary>
+        </member>
+        <member name="M:Silksong.AssetHelper.Plugin.Tasks.SceneRepacking.RunRepacking(LoadingBar)">
+            <summary>
+            Run the repacking procedure so that by the end, anything in the request which could be repacked has been.
+            </summary>
+        </member>
+        <member name="M:DataDrivenConstants.Marker.JsonDataAttribute.#ctor(System.String,System.String[])">
+            <summary>
+            Initializes a JsonData attribute
+            </summary>
+            <param name="valuePath">The JSONPath query to use to extract values.</param>
+            <param name="fileGlobs">Globs to match against additional file paths to find the data.</param>
+        </member>
+        <member name="M:DataDrivenConstants.Marker.ReplacementRuleAttribute.#ctor(System.String,System.String,DataDrivenConstants.Marker.ReplacementKind)">
+            <summary>
+            Initializes a ReplacementRule attribute
+            </summary>
+            <param name="oldString">The old string to be replaced</param>
+            <param name="newString">The new string to replace the old string with</param>
+            <param name="replacementKind">What method to use to perform the replacement</param>
+        </member>
+        <member name="P:MonoDetour.HookGen.MonoDetourTargetsAttribute.TargetType">
+            <summary>
+            The type to generate hook helpers for the members of.
+            </summary>
+        </member>
+        <member name="P:MonoDetour.HookGen.MonoDetourTargetsAttribute.IncludeNestedTypes">
+            <summary>
+            Whether to generate helpers for nested types. Defaults to <see langword="true"/>.
+            </summary>
+        </member>
+        <member name="P:MonoDetour.HookGen.MonoDetourTargetsAttribute.Members">
+            <summary>
+            A list of members to generate hook helpers for in the target type, by exact name.
+            All members with the specified names (including overloads) will be generated.
+            </summary>
+        </member>
+        <member name="P:MonoDetour.HookGen.MonoDetourTargetsAttribute.MemberNamePrefixes">
+            <summary>
+            A list of member name prefixes to match members against. Members whose names have one of these
+            prefixes will be included.
+            </summary>
+        </member>
+        <member name="P:MonoDetour.HookGen.MonoDetourTargetsAttribute.MemberNameSuffixes">
+            <summary>
+            A list of member name suffixes to match members against. Members whose names have one of these
+            suffixes will be included.
+            </summary>
+        </member>
+        <member name="P:MonoDetour.HookGen.MonoDetourTargetsAttribute.GenerateControlFlowVariants">
+            <summary>
+            Whether or not MonoDetour will generate hook helper variants which can affect control flow of
+            the target methods. Defaults to <see langword="false"/>.
+            </summary>
+        </member>
+    </members>
+</doc>

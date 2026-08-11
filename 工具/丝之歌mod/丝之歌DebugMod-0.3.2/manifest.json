@@ -1,0 +1,12 @@
+{
+  "namespace": "hk_speedrunning",
+  "name": "DebugMod",
+  "description": "The premier practice tool for Silksong, with fully-featured savestates, cheats, and many more features. Based on Hollow Knight's DebugMod.",
+  "version_number": "0.3.2",
+  "dependencies": [
+    "BepInEx-BepInExPack_Silksong-5.4.2304",
+    "silksong_modding-Modlist-0.2.0"
+  ],
+  "website_url": "https://github.com/hk-speedrunning/Silksong.DebugMod",
+  "FullName": "hk_speedrunning-DebugMod"
+}

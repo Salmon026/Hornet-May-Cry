@@ -1,0 +1,1146 @@
+﻿FSM: Control  GO: Tool Lightning Rod  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  D (system=False, global=False)
+  END (system=False, global=False)
+  FLOOR (system=False, global=False)
+  L (system=False, global=True)
+  LAND (system=False, global=True)
+  NAIL STRIKE (system=False, global=False)
+  R (system=False, global=False)
+  U (system=False, global=False)
+  WALL L (system=False, global=False)
+  WALL R (system=False, global=False)
+  WATER (system=False, global=False)
+  TORNADO (system=False, global=False)
+  CANCEL (system=False, global=False)
+  LAVA (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [TORNADO] -> Break
+  [LAVA] -> Break
+VARIABLES:
+  float Normal X = 0
+  float Normal Y = 0
+  float Normal X Pos = 0
+  float Land Rotation = 0
+  float Rotate Time = 0
+  float Water Zap Distance = 2
+  float Water Zap L = 0
+  float Water Zap R = 0
+  float Water Zap Y = 0
+  float Hit Direction = 0
+  float Hit Rotation R = 0
+  float Hit Rotation L = 0
+  float Hit Rotation U = 0
+  float Hit Rotation D = 0
+  float Hit Rotation = 0
+  float Rotation = 0
+  float  = 0
+  float Antic Timer = 0
+  int Zaps Limit = 0
+  bool Zapping L = false
+  bool Zapping R = false
+  bool Rotation U Blocked = false
+  bool Rotation L Blocked = false
+  bool Rotation R Blocked = false
+  bool Rotation D Blocked = false
+  string Hit Tag = 
+  vector2 Hit Point = [X = 0, Y = 0]
+  vector2 Hit Normal = [X = 0, Y = 0]
+  vector2 Zap Origin = [X = 0, Y = 0]
+  vector2 Pos = [X = 0, Y = 0]
+  vector3 Water Zap Spawn Point = [X = 0, Y = 0, Z = 0]
+  gameObject Travel Sprite = Travel Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-759593576518629266)
+  gameObject Thunk Effect = Thunk Effect/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1936413411882940306)
+  gameObject Throw Effect = Throw Effect/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1469909507808999314)
+  gameObject Pt Thunk = Pt Thunk/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-4783193960642295698)
+  gameObject Throw Damager = Throw Damager/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8479816627050821522)
+  gameObject Ground Ray = Ground Ray/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3244648272570828910)
+  gameObject Thunk Sprite = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558)
+  gameObject Self = Tool Lightning Rod/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6562096114173917074)
+  gameObject Pt Shatter = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8773404467419527058)
+  gameObject Hit Object = PPtr(null)
+  gameObject Nail Collider = Nail Collider/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-2941936631815518098)
+  gameObject Antic Effect = PPtr(null)
+  gameObject Vignette Cutout = Vignette Cutout/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3073520266092431470)
+  gameObject Explosion = PPtr(null)
+  gameObject Surface Water = PPtr(null)
+  gameObject Pt Poison Trail = Pt Poison Trail/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7226597142982539154)
+  gameObject Liquid Detector = Liquid Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1430681463780128658)
+STATE: Init [START]
+  -> [FINISHED] -> Poison Check
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558) (Thunk Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Vignette Cutout/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3073520266092431470) (Vignette Cutout)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FaceAngleV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    angleOffset: FsmFloat = 0f
+    worldSpace: FsmBool = false
+    everyFrame: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = "FINISHED"
+  ACTION: SetScale enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 1f
+    y: FsmFloat = 0f
+    z: FsmFloat = 0f
+    everyFrame: bool = true
+    lateUpdate: bool = true
+STATE: Travel
+  -> [LAND] -> Land Angle
+  -> [WATER] -> Water Check
+  -> [END] -> Recycle
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Liquid Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1430681463780128658) (Liquid Detector)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FaceAngleV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    angleOffset: FsmFloat = 0f
+    worldSpace: FsmBool = false
+    everyFrame: bool = true
+  ACTION: RayCast2dV2 enabled=True
+    fromGameObject: FsmOwnerDefault = Ground Ray/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3244648272570828910) (Ground Ray)
+    fromPosition: FsmVector2 = [X = 0, Y = 0]
+    direction: FsmVector2 = [X = 1, Y = 0]
+    space: int = 1
+    distance: FsmFloat = 3f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = "LAND"
+    noHitEvent: string = ""
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0] (Hit Normal)
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 1
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 8
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = false
+  ACTION: RayCast2dV2 enabled=True
+    fromGameObject: FsmOwnerDefault = Ground Ray/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3244648272570828910) (Ground Ray)
+    fromPosition: FsmVector2 = [X = 0, Y = 0]
+    direction: FsmVector2 = [X = 1, Y = 0]
+    space: int = 1
+    distance: FsmFloat = 3f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = "WATER"
+    noHitEvent: string = ""
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null) (Hit Object)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0] (Hit Normal)
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 1
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 25
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Travel Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-759593576518629266) (Travel Sprite)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Throw Damager/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8479816627050821522) (Throw Damager)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Throw Effect/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1469909507808999314) (Throw Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1f
+    finishEvent: string = "END"
+    realTime: bool = false
+  ACTION: SetScale enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 1f
+    y: FsmFloat = 0f
+    z: FsmFloat = 0f
+    everyFrame: bool = true
+    lateUpdate: bool = true
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation D Blocked)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation L Blocked)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation R Blocked)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation U Blocked)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+STATE: Land
+  -> [FINISHED] -> Antic
+  -> [NAIL STRIKE] -> Strike Direction
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Antic Timer)
+    floatValue: FsmFloat = 0.75f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(38,-955572502950353317)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,4057785277513051984)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 1.15f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Nail Collider/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-2941936631815518098) (Nail Collider)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: AnimateRotationTo enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    fromValue: FsmFloat = 0f
+    toValue: FsmFloat = 0f (Land Rotation)
+    worldSpace: bool = false
+    negativeSpace: bool = false
+    time: FsmFloat = 0f (Rotate Time)
+    speed: FsmFloat = 0f
+    delay: FsmFloat = 0f
+    easeType: int = 22
+    reverse: FsmBool = false
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: SetVelocity2d enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetPosition2D enabled=True
+    GameObject: FsmOwnerDefault = [Owner]
+    Vector: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    X: FsmFloat = 0f
+    Y: FsmFloat = 0f
+    Space: int = 0
+    EveryFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558) (Thunk Sprite)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Thunk Effect/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1936413411882940306) (Thunk Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Thunk/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-4783193960642295698) (Pt Thunk)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: DoCameraShake enabled=True
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = PPtr(25,-3343907866364269009)
+    Profile: FsmObject = PPtr(25,-2301883354503761779)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = false
+    Delay: FsmFloat = 0f
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.5f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Antic
+  -> [FINISHED] -> Explode
+  -> [NAIL STRIKE] -> Strike Direction
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Nail Collider/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-2941936631815518098) (Nail Collider)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-6970110903850566326)
+    pitchMin: FsmFloat = 0.8f
+    pitchMax: FsmFloat = 1.2f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(14,7665223462852287630)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_rod_antic/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,5772449112944485823)
+    spawnPoint: FsmGameObject = Tool Lightning Rod/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6562096114173917074) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null) (Antic Effect)
+  ACTION: GetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Rotation)
+    add: FsmFloat = 90f
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: SetRotation enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Antic Effect)
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Antic Timer)
+    add: FsmFloat = -1f
+    everyFrame: bool = true
+    perSecond: bool = true
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Antic Timer)
+    float2: FsmFloat = 0f
+    tolerance: FsmFloat = 0f
+    equal: string = "FINISHED"
+    lessThan: string = "FINISHED"
+    greaterThan: string = ""
+    everyFrame: bool = true
+STATE: Explode
+  -> [FINISHED] -> Break
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_rod_explode_parent/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6408091620419602839)
+    spawnPoint: FsmGameObject = Tool Lightning Rod/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6562096114173917074) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null) (Explosion)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Liquid Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1430681463780128658) (Liquid Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: GetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Rotation)
+    add: FsmFloat = 90f
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: SetRotation enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Explosion)
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: CreateNoiseV2 enabled=True
+    From: FsmOwnerDefault = [Owner]
+    LocalOrigin: FsmVector2 = [X = 0, Y = 0]
+    Radius: FsmFloat = 8f
+    Intensity: FsmEnum = NoiseMaker+Intensities.1
+  ACTION: PlayAudioEventRandom enabled=True
+    audioClips: FsmArray = FSMExpress.PlayMaker.Structs.FsmArray
+    pitchMin: FsmFloat = 1.2f
+    pitchMax: FsmFloat = 1.2f
+    volume: FsmFloat = 0.9f
+    audioPlayerPrefab: FsmObject = PPtr(14,7665223462852287630)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+STATE: Land Angle
+  -> [FLOOR] -> Floor
+  -> [WALL L] -> Wall L
+  -> [WALL R] -> Wall R
+  -> [FINISHED] -> Floor
+  ACTION: GetVector2XY enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Hit Normal)
+    storeX: FsmFloat = 0f (Normal X)
+    storeY: FsmFloat = 0f (Normal Y)
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Normal X Pos)
+    floatValue: FsmFloat = 0f (Normal X)
+    everyFrame: bool = false
+  ACTION: SetFloatSign enabled=True
+    floatValue: FsmFloat = 0f (Normal X Pos)
+    setPositive: FsmBool = true
+    everyFrame: bool = false
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Normal X Pos)
+    float2: FsmFloat = 0f (Normal Y)
+    tolerance: FsmFloat = 0f
+    equal: string = ""
+    lessThan: string = "FLOOR"
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Normal X)
+    float2: FsmFloat = 0f
+    tolerance: FsmFloat = 0f
+    equal: string = ""
+    lessThan: string = "WALL R"
+    greaterThan: string = "WALL L"
+    everyFrame: bool = false
+STATE: Floor
+  -> [FINISHED] -> Land
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Land Rotation)
+    floatValue: FsmFloat = 270f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation R)
+    floatValue: FsmFloat = 225f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation L)
+    floatValue: FsmFloat = 315f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation U)
+    floatValue: FsmFloat = 270f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation D)
+    floatValue: FsmFloat = 270f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Rotate Time)
+    floatValue: FsmFloat = 0.1f
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation U Blocked)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation D Blocked)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+STATE: Wall R
+  -> [FINISHED] -> Land
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Land Rotation)
+    floatValue: FsmFloat = 315f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation R)
+    floatValue: FsmFloat = 315f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation L)
+    floatValue: FsmFloat = 360f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation U)
+    floatValue: FsmFloat = 315f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation D)
+    floatValue: FsmFloat = 360f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Rotate Time)
+    floatValue: FsmFloat = 0.15f
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation U Blocked)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation R Blocked)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+STATE: Wall L
+  -> [FINISHED] -> Land
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Land Rotation)
+    floatValue: FsmFloat = 225f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation R)
+    floatValue: FsmFloat = 180f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation L)
+    floatValue: FsmFloat = 225f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation U)
+    floatValue: FsmFloat = 225f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation D)
+    floatValue: FsmFloat = 180f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Rotate Time)
+    floatValue: FsmFloat = 0.15f
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation U Blocked)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Rotation L Blocked)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+STATE: Recycle
+  ACTION: RecycleSelf enabled=True
+STATE: Water Check
+  -> [LAND] -> Land Angle
+  -> [WATER] -> Water Explode
+  ACTION: GetTag enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Hit Object)
+    storeResult: FsmString = "" (Hit Tag)
+    everyFrame: bool = false
+  ACTION: StringCompare enabled=True
+    stringVariable: FsmString = "" (Hit Tag)
+    compareTo: FsmString = "Water Surface"
+    equalEvent: string = "WATER"
+    notEqualEvent: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+  ACTION: FaceAngleV2 enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    angleOffset: FsmFloat = 0f
+    worldSpace: FsmBool = false
+    everyFrame: bool = true
+  ACTION: RayCast2dV2 enabled=True
+    fromGameObject: FsmOwnerDefault = Ground Ray/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3244648272570828910) (Ground Ray)
+    fromPosition: FsmVector2 = [X = 0, Y = 0]
+    direction: FsmVector2 = [X = 1, Y = 0]
+    space: int = 1
+    distance: FsmFloat = 3f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = "LAND"
+    noHitEvent: string = ""
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0] (Hit Normal)
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 1
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 8
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Travel Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-759593576518629266) (Travel Sprite)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Throw Damager/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8479816627050821522) (Throw Damager)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = true
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Throw Effect/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1469909507808999314) (Throw Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Water Explode
+  -> [FINISHED] -> Recycle
+  ACTION: PlayAudioEventRandom enabled=True
+    audioClips: FsmArray = FSMExpress.PlayMaker.Structs.FsmArray
+    pitchMin: FsmFloat = 1.2f
+    pitchMax: FsmFloat = 1.2f
+    volume: FsmFloat = 0.9f
+    audioPlayerPrefab: FsmObject = PPtr(14,7665223462852287630)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Liquid Detector/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-1430681463780128658) (Liquid Detector)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558) (Thunk Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Vignette Cutout/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,3073520266092431470) (Vignette Cutout)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Antic Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: GetPosition enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Water Zap L)
+    y: FsmFloat = 0f
+    z: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: GetPosition enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Water Zap R)
+    y: FsmFloat = 0f
+    z: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: RayCast2dV2 enabled=False
+    fromGameObject: FsmOwnerDefault = [Owner]
+    fromPosition: FsmVector2 = [X = 0, Y = 1]
+    direction: FsmVector2 = [X = 0, Y = -1]
+    space: int = 0
+    distance: FsmFloat = 4f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = "WATER"
+    noHitEvent: string = "END"
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0]
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 0
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 25
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = true
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-8314786234041123583)
+    pitchMin: FsmFloat = 0.95f
+    pitchMax: FsmFloat = 1.05f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(14,-2058851355406327664)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_rod_explode/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,6625014975987330324)
+    spawnPoint: FsmGameObject = Tool Lightning Rod/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6562096114173917074) (Self)
+    position: FsmVector3 = [X = 8.5, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+  ACTION: GetParent enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hit Object)
+    storeResult: FsmGameObject = PPtr(null) (Surface Water)
+  ACTION: GetPosition2D enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0] (Pos)
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Surface Water)
+    behaviour: FsmString = "MaggotRegion"
+    methodName: FsmString = "ReportExplosion"
+    parameters: FsmVar[] = [1 length]
+    parameters[0]: FsmVar = FSMExpress.PlayMaker.Structs.Vector4 (Pos)
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8773404467419527058) (Pt Shatter)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+STATE: Set Zap Start
+  -> [FINISHED] -> Zap R
+  ACTION: GetVector2XY enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeX: FsmFloat = 0f
+    storeY: FsmFloat = 0f (Water Zap Y)
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Zapping L)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Zapping R)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-8314786234041123583)
+    pitchMin: FsmFloat = 0.95f
+    pitchMax: FsmFloat = 1.05f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(14,-2058851355406327664)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_rod_explode/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,6625014975987330324)
+    spawnPoint: FsmGameObject = Tool Lightning Rod/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6562096114173917074) (Self)
+    position: FsmVector3 = [X = 8.5, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+  ACTION: GetParent enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hit Object)
+    storeResult: FsmGameObject = PPtr(null) (Surface Water)
+  ACTION: GetPosition2D enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    vector: FsmVector2 = [X = 0, Y = 0] (Pos)
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Surface Water)
+    behaviour: FsmString = "MaggotRegion"
+    methodName: FsmString = "ReportExplosion"
+    parameters: FsmVar[] = [1 length]
+    parameters[0]: FsmVar = FSMExpress.PlayMaker.Structs.Vector4 (Pos)
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8773404467419527058) (Pt Shatter)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: SetIntValue enabled=True
+    intVariable: FsmInt = 0 (Zaps Limit)
+    intValue: FsmInt = 8
+    everyFrame: bool = false
+STATE: Zap R
+  -> [END] -> Zap R End
+  -> [FINISHED] -> Zap L
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Zapping R)
+    isTrue: string = ""
+    isFalse: string = "FINISHED"
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Water Zap R)
+    add: FsmFloat = 2f (Water Zap Distance)
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: SetVector2XY enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Zap Origin)
+    vector2Value: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f (Water Zap R)
+    y: FsmFloat = 0f (Water Zap Y)
+    everyFrame: bool = false
+  ACTION: Vector2AddXY enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Zap Origin)
+    addX: FsmFloat = 0f
+    addY: FsmFloat = 1f
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: RayCast2dV2 enabled=True
+    fromGameObject: FsmOwnerDefault = PPtr(null)
+    fromPosition: FsmVector2 = [X = 0, Y = 0] (Zap Origin)
+    direction: FsmVector2 = [X = 0, Y = -1]
+    space: int = 1
+    distance: FsmFloat = 4f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = ""
+    noHitEvent: string = "END"
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0]
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 0
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 25
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = false
+  ACTION: SetVector3XYZ enabled=True
+    vector3Variable: FsmVector3 = [X = 0, Y = 0, Z = 0] (Water Zap Spawn Point)
+    vector3Value: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Water Zap R)
+    y: FsmFloat = 0f (Water Zap Y)
+    z: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_water_travel/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8214610207927012779)
+    spawnPoint: FsmGameObject = PPtr(null)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0] (Water Zap Spawn Point)
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+STATE: Zap R End
+  -> [FINISHED] -> Zap L
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Zapping R)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+STATE: Zap L
+  -> [END] -> Zap L End
+  -> [FINISHED] -> Zap Pause
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Zapping L)
+    isTrue: string = ""
+    isFalse: string = "FINISHED"
+    everyFrame: bool = false
+  ACTION: FloatSubtract enabled=True
+    floatVariable: FsmFloat = 0f (Water Zap L)
+    subtract: FsmFloat = 2f (Water Zap Distance)
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: SetVector2XY enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Zap Origin)
+    vector2Value: FsmVector2 = [X = 0, Y = 0]
+    x: FsmFloat = 0f (Water Zap L)
+    y: FsmFloat = 0f (Water Zap Y)
+    everyFrame: bool = false
+  ACTION: Vector2AddXY enabled=True
+    vector2Variable: FsmVector2 = [X = 0, Y = 0] (Zap Origin)
+    addX: FsmFloat = 0f
+    addY: FsmFloat = 1f
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: RayCast2dV2 enabled=True
+    fromGameObject: FsmOwnerDefault = PPtr(null)
+    fromPosition: FsmVector2 = [X = 0, Y = 0] (Zap Origin)
+    direction: FsmVector2 = [X = 0, Y = -1]
+    space: int = 1
+    distance: FsmFloat = 4f
+    minDepth: FsmInt = 0
+    maxDepth: FsmInt = 0
+    hitEvent: string = ""
+    noHitEvent: string = "END"
+    storeDidHit: FsmBool = false
+    storeHitObject: FsmGameObject = PPtr(null)
+    storeHitPoint: FsmVector2 = [X = 0, Y = 0] (Hit Point)
+    storeHitNormal: FsmVector2 = [X = 0, Y = 0]
+    storeHitDistance: FsmFloat = 0f
+    storeDistance: FsmFloat = 0f
+    repeatInterval: FsmInt = 0
+    layerMask: FsmInt[] = [1 length]
+    layerMask[0]: FsmInt = 25
+    invertMask: FsmBool = false
+    ignoreTriggers: FsmBool = false
+    debugColor: FsmColor = [R = 1, G = 0.92156863, B = 0.015686275, A = 1]
+    debug: FsmBool = false
+  ACTION: SetVector3XYZ enabled=True
+    vector3Variable: FsmVector3 = [X = 0, Y = 0, Z = 0] (Water Zap Spawn Point)
+    vector3Value: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Water Zap L)
+    y: FsmFloat = 0f (Water Zap Y)
+    z: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_water_travel/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8214610207927012779)
+    spawnPoint: FsmGameObject = PPtr(null)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0] (Water Zap Spawn Point)
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null)
+STATE: Zap L End
+  -> [FINISHED] -> Zap Pause
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Zapping L)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+STATE: Zap Pause
+  -> [FINISHED] -> Zap R
+  -> [END] -> Recycle
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Zaps Limit)
+    add: FsmInt = -1
+    everyFrame: bool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Zaps Limit)
+    integer2: FsmInt = 0
+    equal: string = "END"
+    lessThan: string = "END"
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: BoolNoneTrue enabled=True
+    boolVariables: FsmBool[] = [2 length]
+    boolVariables[0]: FsmBool = false (Zapping L)
+    boolVariables[1]: FsmBool = false (Zapping R)
+    sendEvent: string = "END"
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.025f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Quick Antic
+  -> [FINISHED] -> Explode
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = lightning_rod_antic/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,5772449112944485823)
+    spawnPoint: FsmGameObject = Tool Lightning Rod/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6562096114173917074) (Self)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null) (Antic Effect)
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-6970110903850566326)
+    pitchMin: FsmFloat = 0.8f
+    pitchMax: FsmFloat = 1.2f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(14,7665223462852287630)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: GetRotation enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Rotation)
+    add: FsmFloat = 90f
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: SetRotation enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Antic Effect)
+    quaternion: FsmQuaternion = [X = 0, Y = 0, Z = 0, W = 0]
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    xAngle: FsmFloat = 0f
+    yAngle: FsmFloat = 0f
+    zAngle: FsmFloat = 0f (Rotation)
+    space: int = 0
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.65f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+STATE: Strike Direction
+  -> [R] -> Set Strike R
+  -> [L] -> Set Strike L
+  -> [U] -> Set Strike U
+  -> [D] -> Set Strike D
+  -> [FINISHED] -> Antic
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(38,-317644557798183704)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = PPtr(15,-3906480813076934817)
+    pitchMin: FsmFloat = 0.85f
+    pitchMax: FsmFloat = 0.85f
+    volume: FsmFloat = 0.6f
+    audioPlayerPrefab: FsmObject = PPtr(null)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Hit Direction)
+    float2: FsmFloat = 0f
+    tolerance: FsmFloat = 0.1f
+    equal: string = "R"
+    lessThan: string = ""
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Hit Direction)
+    float2: FsmFloat = 90f
+    tolerance: FsmFloat = 0.1f
+    equal: string = "U"
+    lessThan: string = ""
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Hit Direction)
+    float2: FsmFloat = 180f
+    tolerance: FsmFloat = 0.1f
+    equal: string = "L"
+    lessThan: string = ""
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Hit Direction)
+    float2: FsmFloat = 270f
+    tolerance: FsmFloat = 0.1f
+    equal: string = "D"
+    lessThan: string = ""
+    greaterThan: string = ""
+    everyFrame: bool = false
+STATE: Set Strike R
+  -> [FINISHED] -> Strike Rotate
+  -> [CANCEL] -> Strike Cancel
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation)
+    floatValue: FsmFloat = 0f (Hit Rotation R)
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Rotation R Blocked)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+STATE: Strike Rotate
+  -> [FINISHED] -> Quick Antic
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Antic Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: AnimateRotationTo enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    fromValue: FsmFloat = 0f
+    toValue: FsmFloat = 0f (Hit Rotation)
+    worldSpace: bool = false
+    negativeSpace: bool = false
+    time: FsmFloat = 0.075f
+    speed: FsmFloat = 0f
+    delay: FsmFloat = 0f
+    easeType: int = 4
+    reverse: FsmBool = false
+    finishEvent: string = ""
+    realTime: bool = false
+STATE: Set Strike L
+  -> [FINISHED] -> Strike Rotate
+  -> [CANCEL] -> Strike Cancel
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation)
+    floatValue: FsmFloat = 0f (Hit Rotation L)
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Rotation L Blocked)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+STATE: Set Strike U
+  -> [FINISHED] -> Strike Rotate
+  -> [CANCEL] -> Strike Cancel
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation)
+    floatValue: FsmFloat = 0f (Hit Rotation U)
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Rotation U Blocked)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+STATE: Set Strike D
+  -> [FINISHED] -> Strike Rotate
+  -> [CANCEL] -> Strike Cancel
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Hit Rotation)
+    floatValue: FsmFloat = 0f (Hit Rotation D)
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Rotation D Blocked)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+STATE: Break
+  -> [FINISHED] -> Recycle
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Shatter/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-8773404467419527058) (Pt Shatter)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558) (Thunk Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Antic Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Poison Check
+  -> [FINISHED] -> Travel
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = PPtr(32,-1289429558488583767)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: string = ""
+    falseEvent: string = "FINISHED"
+    storeValue: FsmBool = false
+  ACTION: PlayParticleEmitter enabled=True
+    gameObject: FsmOwnerDefault = Pt Poison Trail/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-7226597142982539154) (Pt Poison Trail)
+    emit: FsmInt = 0
+    resetIfPlaying: bool = false
+STATE: Strike Cancel
+  -> [FINISHED] -> Explode
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Antic Timer)
+    add: FsmFloat = -1f
+    everyFrame: bool = true
+    perSecond: bool = true
+  ACTION: FloatCompare enabled=True
+    float1: FsmFloat = 0f (Antic Timer)
+    float2: FsmFloat = 0f
+    tolerance: FsmFloat = 0f
+    equal: string = "FINISHED"
+    lessThan: string = "FINISHED"
+    greaterThan: string = ""
+    everyFrame: bool = true
+

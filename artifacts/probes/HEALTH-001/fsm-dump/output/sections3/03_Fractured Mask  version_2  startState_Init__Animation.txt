@@ -1,0 +1,179 @@
+﻿FSM: Animation  GO: Fractured Mask  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  ACTIVATE (system=False, global=False)
+  BREAK (system=False, global=False)
+  DEACTIVATE (system=False, global=False)
+  SHINE (system=False, global=False)
+GLOBAL TRANSITIONS:
+VARIABLES:
+  float Volume = 0
+  bool Is Active = false
+  bool Is Whole = false
+  bool Hud Visible = false
+  gameObject Break Pt = PPtr(null)
+STATE: Inert
+  -> [ACTIVATE] -> Activate
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: BoolTestMulti enabled=True
+    boolVariables: FsmBool[] = [2 length]
+    boolVariables[0]: FsmBool = false (Is Active)
+    boolVariables[1]: FsmBool = false (Is Whole)
+    boolStates: FsmBool[] = [2 length]
+    boolStates[0]: FsmBool = true
+    boolStates[1]: FsmBool = true
+    trueEvent: string = "ACTIVATE"
+    falseEvent: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = true
+STATE: Activate
+  -> [FINISHED] -> Idle
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: string = ""
+    falseEvent: string = ""
+    storeValue: FsmBool = false (Hud Visible)
+    everyFrame: FsmBool = false
+  ACTION: ConvertBoolToFloat enabled=True
+    boolVariable: FsmBool = false (Hud Visible)
+    floatVariable: FsmFloat = 0f (Volume)
+    falseValue: FsmFloat = 0f
+    trueValue: FsmFloat = 1f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = ui_hud_fractured_mask_slide_in/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,5143916264091933051)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 0f (Volume)
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Fractured Mask Appear"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Break
+  -> [FINISHED] -> Break Pt
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: string = ""
+    falseEvent: string = ""
+    storeValue: FsmBool = false (Hud Visible)
+    everyFrame: FsmBool = false
+  ACTION: ConvertBoolToFloat enabled=True
+    boolVariable: FsmBool = false (Hud Visible)
+    floatVariable: FsmFloat = 0f (Volume)
+    falseValue: FsmFloat = 0f
+    trueValue: FsmFloat = 1f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = ui_hud_fractured_mask_break/PPtr(sfxstatic_assets_ui.bundle:CAB-a1abd0d0737cd338f40cab61d2b5f0cc,-6726106785208315290)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 0f (Volume)
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Fractured Mask Break"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Idle
+  -> [DEACTIVATE] -> Disappear
+  -> [BREAK] -> Break
+  -> [SHINE] -> Shine
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 2f
+    timeMax: FsmFloat = 3f
+    finishEvent: string = "SHINE"
+    realTime: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Active)
+    isTrue: string = ""
+    isFalse: string = "DEACTIVATE"
+    everyFrame: bool = true
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Whole)
+    isTrue: string = ""
+    isFalse: string = "BREAK"
+    everyFrame: bool = true
+STATE: Shine
+  -> [FINISHED] -> Idle
+  -> [DEACTIVATE] -> Disappear
+  -> [BREAK] -> Break
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Fractured Mask Shine"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Active)
+    isTrue: string = ""
+    isFalse: string = "DEACTIVATE"
+    everyFrame: bool = true
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Is Whole)
+    isTrue: string = ""
+    isFalse: string = "BREAK"
+    everyFrame: bool = true
+STATE: Init [START]
+  -> [FINISHED] -> Inert
+  ACTION: FindChild enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    childName: FsmString = "Break Pt"
+    storeResult: FsmGameObject = PPtr(null) (Break Pt)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Break Pt)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Break Pt
+  -> [FINISHED] -> Inert
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Break Pt)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Break Pt)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: Disappear
+  -> [FINISHED] -> Inert
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: string = ""
+    falseEvent: string = ""
+    storeValue: FsmBool = false (Hud Visible)
+    everyFrame: FsmBool = false
+  ACTION: ConvertBoolToFloat enabled=True
+    boolVariable: FsmBool = false (Hud Visible)
+    floatVariable: FsmFloat = 0f (Volume)
+    falseValue: FsmFloat = 0f
+    trueValue: FsmFloat = 1f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = ui_hud_fractured_mask_slide_out/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,-3310324141041657475)
+    pitchMin: FsmFloat = 1f
+    pitchMax: FsmFloat = 1f
+    volume: FsmFloat = 0f (Volume)
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Fractured Mask Disappear"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+

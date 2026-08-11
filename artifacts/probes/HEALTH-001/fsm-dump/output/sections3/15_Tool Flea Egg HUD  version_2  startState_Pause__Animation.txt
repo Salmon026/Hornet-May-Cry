@@ -1,0 +1,208 @@
+﻿FSM: Animation  GO: Tool Flea Egg HUD  version=2  startState=Pause
+EVENTS:
+  FINISHED (system=True, global=False)
+  ACTIVATE (system=False, global=False)
+  DEACTIVATE (system=False, global=False)
+  FALSE (system=False, global=False)
+  SPOOL EXTENDER HIDE (system=False, global=False)
+  SPOOL EXTENDER SHOW (system=False, global=False)
+  SPOOL UNBROKEN (system=False, global=False)
+  TOOL EQUIPS CHANGED (system=False, global=False)
+  TRUE (system=False, global=False)
+  SILK REFRESHED (system=False, global=False)
+  HEALTH UPDATE (system=False, global=False)
+  HERO HEALED (system=False, global=False)
+  HUD COMING IN (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [TOOL EQUIPS CHANGED] -> Was Equipped?
+VARIABLES:
+  int Silk = 0
+  int Current Health = 0
+  int Max Health = 0
+  bool Was Equipped = false
+  bool Effect Active = false
+  gameObject Sprite = PPtr(null)
+  gameObject Spawned Audio = PPtr(null)
+  object Tool = Flea Charm/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,303297923385146702)
+STATE: Inert
+  ACTION: AnimatorPlay enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    stateName: FsmString = "Disappear"
+    layer: FsmInt = 0
+    normalizedTime: FsmFloat = 1f
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Effect Active)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Appear
+  -> [FINISHED] -> Activate?
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Equipped)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: AnimatorPlayStateWait enabled=True
+    target: FsmOwnerDefault = [Owner]
+    stateName: FsmString = "Appear"
+    finishEvent: string = ""
+STATE: Idle Inactive
+  -> [SILK REFRESHED] -> Activate?
+  -> [HEALTH UPDATE] -> Activate?
+  -> [HERO HEALED] -> Activate?
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Effect Active)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+STATE: Pause [START]
+  -> [FINISHED] -> Equipped?
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Sprite)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = "FINISHED"
+STATE: Disappear
+  -> [FINISHED] -> Inert
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Equipped)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: AnimatorPlayStateWait enabled=True
+    target: FsmOwnerDefault = [Owner]
+    stateName: FsmString = "Disappear"
+    finishEvent: string = ""
+STATE: Equipped?
+  -> [FALSE] -> Inert
+  -> [TRUE] -> Appear
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Flea Charm/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,303297923385146702) (Tool)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: string = "TRUE"
+    falseEvent: string = "FALSE"
+    storeValue: FsmBool = false
+STATE: Was Equipped?
+  -> [FALSE] -> Equipped?
+  -> [TRUE] -> Equipped? 2
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Equipped)
+    isTrue: string = "TRUE"
+    isFalse: string = "FALSE"
+    everyFrame: bool = false
+STATE: Equipped? 2
+  -> [FALSE] -> Disappear
+  -> [TRUE] -> Activate?
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Flea Charm/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,303297923385146702) (Tool)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: string = "TRUE"
+    falseEvent: string = "FALSE"
+    storeValue: FsmBool = false
+STATE: Equipped? 3
+  -> [FALSE] -> Disappear
+  -> [TRUE] -> Appear
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Flea Charm/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,303297923385146702) (Tool)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: string = "TRUE"
+    falseEvent: string = "FALSE"
+    storeValue: FsmBool = false
+STATE: Activate?
+  -> [ACTIVATE] -> Activate
+  -> [FINISHED] -> Idle Inactive
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = ""
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "health"
+    StoreValue: FsmVar = 0 (Current Health)
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Max Health)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current Health)
+    integer2: FsmInt = 0 (Max Health)
+    equal: string = ""
+    lessThan: string = "FINISHED"
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: GetSilk enabled=True
+    StoreAmount: FsmInt = 0 (Silk)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Silk)
+    integer2: FsmInt = 3
+    equal: string = "ACTIVATE"
+    lessThan: string = "FINISHED"
+    greaterThan: string = "ACTIVATE"
+    everyFrame: bool = false
+STATE: Activate
+  -> [FINISHED] -> Idle Active
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Effect Active)
+    isTrue: string = "FINISHED"
+    isFalse: string = ""
+    everyFrame: bool = false
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: string = ""
+    falseEvent: string = "FINISHED"
+    storeValue: FsmBool = false
+    everyFrame: FsmBool = false
+  ACTION: AnimatorPlay enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    stateName: FsmString = "Activate"
+    layer: FsmInt = 0
+    normalizedTime: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Effect Active)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+STATE: Idle Active
+  -> [SILK REFRESHED] -> Deactivate?
+  -> [HEALTH UPDATE] -> Deactivate?
+  -> [HERO HEALED] -> Deactivate?
+  -> [HUD COMING IN] -> Activate
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Deactivate?
+  -> [DEACTIVATE] -> Deactivate
+  -> [FINISHED] -> Idle Active
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = ""
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "health"
+    StoreValue: FsmVar = 0 (Current Health)
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Max Health)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current Health)
+    integer2: FsmInt = 0 (Max Health)
+    equal: string = ""
+    lessThan: string = "DEACTIVATE"
+    greaterThan: string = ""
+    everyFrame: bool = false
+  ACTION: GetSilk enabled=True
+    StoreAmount: FsmInt = 0 (Silk)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Silk)
+    integer2: FsmInt = 3
+    equal: string = "FINISHED"
+    lessThan: string = "DEACTIVATE"
+    greaterThan: string = "FINISHED"
+    everyFrame: bool = false
+STATE: Deactivate
+  -> [FINISHED] -> Idle Inactive
+  ACTION: AnimatorPlay enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    stateName: FsmString = "Deactivate"
+    layer: FsmInt = 0
+    normalizedTime: FsmFloat = 0f
+    everyFrame: bool = false
+
+===== localpoolprefabs_assets_shared.bundle =====
+

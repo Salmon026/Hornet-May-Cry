@@ -1,0 +1,114 @@
+﻿FSM: Nail Strike  GO: Tool Lightning Rod  version=2  startState=Idle
+EVENTS:
+  FINISHED (system=True, global=False)
+  NAIL (system=False, global=False)
+  CANCEL (system=False, global=False)
+GLOBAL TRANSITIONS:
+VARIABLES:
+  float Direction = 0
+  float  = 0
+  float  = 0
+  float  = 0
+  float  = 0
+  float  = 0
+  float  = 0
+  bool Does Not Tink = false
+  gameObject  = PPtr(null)
+  gameObject Thunk Sprite = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558)
+  gameObject Strike = PPtr(null)
+  gameObject  = PPtr(null)
+  gameObject Damager = PPtr(null)
+STATE: Idle [START]
+  -> [NAIL] -> Strike
+  ACTION: ReceivedDamage enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    collideTag: FsmString = ""
+    sendEvent: string = "NAIL"
+    sendEventHeavy: string = ""
+    sendEventSpikes: string = ""
+    sendEventLava: string = ""
+    sendEventLightning: string = ""
+    storeGameObject: FsmGameObject = PPtr(null) (Damager)
+    ignoreAcid: FsmBool = false
+    ignoreLava: FsmBool = false
+    ignoreWater: FsmBool = false
+    ignoreHunterWeapon: FsmBool = false
+    ignoreTraps: FsmBool = false
+    ignoreNail: FsmBool = false
+    ignoreSpikes: FsmBool = false
+    storeDamageDealt: FsmInt = 0
+    storeDirection: FsmFloat = 0f (Direction)
+    storeMagnitudeMultiplier: FsmFloat = 0f
+    firstHitOnly: FsmBool = false
+STATE: Strike
+  -> [FINISHED] -> Send Event
+  -> [CANCEL] -> Idle
+  ACTION: HasComponent enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Damager)
+    component: FsmString = "DamageEnemies"
+    removeOnExit: FsmBool = false
+    trueEvent: string = ""
+    falseEvent: string = "CANCEL"
+    store: FsmBool = false
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Damager)
+    behaviour: FsmString = "DamageEnemies"
+    methodName: FsmString = "GetDoesNotTink"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = false (Does Not Tink)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Does Not Tink)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+  ACTION: GameObjectCompareTag enabled=True
+    gameObject: FsmGameObject = PPtr(null) (Damager)
+    tag: FsmString = "Tool Lightning Rod"
+    trueEvent: string = "CANCEL"
+    falseEvent: string = ""
+    storeResult: FsmBool = false
+    everyFrame: bool = false
+  ACTION: DoCameraShake enabled=True
+    VisibleRenderer: FsmOwnerDefault = PPtr(null)
+    Camera: FsmObject = PPtr(25,-3343907866364269009)
+    Profile: FsmObject = PPtr(25,5048348142792905344)
+    cancelOnExit: bool = false
+    DoFreeze: FsmBool = false
+    Delay: FsmFloat = 0f
+  ACTION: Tk2dPlayFrame enabled=True
+    gameObject: FsmOwnerDefault = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558) (Thunk Sprite)
+    frame: FsmInt = 0
+  ACTION: ScreenFlash enabled=True
+    flashColour: FsmColor = [R = 1, G = 1, B = 1, A = 0.734]
+  ACTION: SpawnObjectFromGlobalPool enabled=True
+    gameObject: FsmGameObject = PPtr(24,5230919984988870866)
+    spawnPoint: FsmGameObject = Thunk Sprite/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1006575146602088558) (Thunk Sprite)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null) (Strike)
+  ACTION: MatchScaleSign enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Strike)
+    MatchTo: FsmGameObject = PPtr(null) (Hero)
+    EveryFrame: bool = false
+STATE: Send Event
+  -> [FINISHED] -> Cooldown
+  ACTION: SetFsmFloat enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    fsmName: FsmString = "Control"
+    variableName: FsmString = "Hit Direction"
+    setValue: FsmFloat = 0f (Direction)
+    everyFrame: bool = false
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(GameObject):[Owner]
+    sendEvent: FsmString = "NAIL STRIKE"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+STATE: Cooldown
+  -> [FINISHED] -> Idle
+  ACTION: Wait enabled=True
+    time: FsmFloat = 0.1f
+    finishEvent: string = "FINISHED"
+    realTime: bool = false
+

@@ -1,0 +1,295 @@
+﻿FSM: FSM  GO: Barbed Wire  version=2  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  APPEAR (system=False, global=False)
+  CANCEL (system=False, global=False)
+  EMPTY (system=False, global=False)
+  FALSE (system=False, global=False)
+  FULL (system=False, global=False)
+  HEALTH ACTIVE (system=False, global=False)
+  HEALTH INACTIVE (system=False, global=False)
+  HERO DAMAGED (system=False, global=True)
+  LAST HP ADDED (system=False, global=False)
+  TOOL EQUIPS CHANGED (system=False, global=False)
+  TRUE (system=False, global=False)
+  WAIT FOR HUD (system=False, global=False)
+  WAS OVER MAX (system=False, global=False)
+  MAX HP UP FINISHED (system=False, global=False)
+GLOBAL TRANSITIONS:
+  [WAIT FOR HUD] -> Wait For HUD
+  [MAX HP UP FINISHED] -> Wait For HUD
+VARIABLES:
+  float Volume = 0
+  int Health Number = 0
+  int Flips Left = 0
+  bool Was Visible = false
+  bool Was Health Active = false
+  bool Last HP Appeared = false
+  bool Is Visible = false
+  gameObject Parent = PPtr(null)
+  gameObject Spawned Audio = PPtr(null)
+STATE: Init [START]
+  -> [FINISHED] -> Wait For HUD
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Visible)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Health Active)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Last HP Appeared)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+STATE: Inert
+  -> [TOOL EQUIPS CHANGED] -> Equipped?
+  -> [CANCEL] -> Health Inert
+  -> [HEALTH ACTIVE] -> Activate
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Health Active)
+    isTrue: string = ""
+    isFalse: string = "CANCEL"
+    everyFrame: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: string = ""
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Equipped?
+  -> [FALSE] -> Inert
+  -> [TRUE] -> Get Health Number
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Barbed Wire/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,-6228933779904313553)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: string = "TRUE"
+    falseEvent: string = "FALSE"
+    storeValue: FsmBool = false
+STATE: Appear
+  -> [TOOL EQUIPS CHANGED] -> Equipped? 2
+  -> [FINISHED] -> Active
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 0f
+    timeMax: FsmFloat = 0.2f
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = true
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Visible)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: AudioStop enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Spawned Audio)
+    fadeTime: FsmFloat = 0f
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: string = ""
+    falseEvent: string = ""
+    storeValue: FsmBool = false (Is Visible)
+    everyFrame: FsmBool = false
+  ACTION: ConvertBoolToFloat enabled=True
+    boolVariable: FsmBool = false (Is Visible)
+    floatVariable: FsmFloat = 0f (Volume)
+    falseValue: FsmFloat = 0f
+    trueValue: FsmFloat = 1f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = ui_hud_barbed_bracelet_equip/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,5724642199314341432)
+    pitchMin: FsmFloat = 0.95f
+    pitchMax: FsmFloat = 1.05f
+    volume: FsmFloat = 0f (Volume)
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null) (Spawned Audio)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Barbed Wire Appear"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Active
+  -> [TOOL EQUIPS CHANGED] -> Equipped? 2
+  -> [HERO DAMAGED] -> Impact
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Equipped? 2
+  -> [FALSE] -> Disappear
+  -> [TRUE] -> Active
+  ACTION: CheckIfToolEquipped enabled=True
+    Tool: FsmObject = Barbed Wire/PPtr(toolitems.bundle:CAB-8855bf88ec12af8fbe6f2529676ca611,-6228933779904313553)
+    RequiredAmountLeft: FsmInt = 0
+    trueEvent: string = "TRUE"
+    falseEvent: string = "FALSE"
+    storeValue: FsmBool = false
+STATE: Disappear
+  -> [TOOL EQUIPS CHANGED] -> Equipped?
+  -> [FINISHED] -> Inert
+  ACTION: WaitRandom enabled=True
+    timeMin: FsmFloat = 0f
+    timeMax: FsmFloat = 0.2f
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Visible)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: AudioStop enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Spawned Audio)
+    fadeTime: FsmFloat = 0f
+  ACTION: CheckHudVisible enabled=True
+    trueEvent: string = ""
+    falseEvent: string = ""
+    storeValue: FsmBool = false (Is Visible)
+    everyFrame: FsmBool = false
+  ACTION: ConvertBoolToFloat enabled=True
+    boolVariable: FsmBool = false (Is Visible)
+    floatVariable: FsmFloat = 0f (Volume)
+    falseValue: FsmFloat = 0f
+    trueValue: FsmFloat = 1f
+    everyFrame: bool = false
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = ui_hud_barbed_bracelet_unequip_pt_1/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,8066887393882646016)
+    pitchMin: FsmFloat = 0.95f
+    pitchMax: FsmFloat = 1.05f
+    volume: FsmFloat = 0f (Volume)
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null) (Spawned Audio)
+  ACTION: Tk2dPlayAnimationWait enabled=True
+    Target: FsmOwnerDefault = [Owner]
+    ClipName: FsmString = "Barbed Wire Disappear"
+    AnimationCompleteEvent: string = ""
+  ACTION: SetMeshRenderer enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    active: FsmBool = false
+STATE: Activate
+  -> [FINISHED] -> Equipped?
+  -> [CANCEL] -> Active
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Health Active)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Last HP Appeared)
+    isTrue: string = ""
+    isFalse: string = "WAIT FOR HUD"
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Visible)
+    isTrue: string = "CANCEL"
+    isFalse: string = ""
+    everyFrame: bool = false
+STATE: Deactivate
+  -> [CANCEL] -> Inert
+  -> [FINISHED] -> Disappear
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Was Health Active)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Last HP Appeared)
+    isTrue: string = ""
+    isFalse: string = "WAIT FOR HUD"
+    everyFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Visible)
+    isTrue: string = ""
+    isFalse: string = "CANCEL"
+    everyFrame: bool = false
+STATE: Wait For HUD
+  -> [LAST HP ADDED] -> Health Active?
+  -> [HEALTH ACTIVE] -> Health Active Wait
+STATE: Health Active?
+  -> [HEALTH ACTIVE] -> Activate
+  -> [HEALTH INACTIVE] -> Deactivate
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Last HP Appeared)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: Wait enabled=True
+    time: FsmFloat = 1f
+    finishEvent: string = ""
+    realTime: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Was Health Active)
+    isTrue: string = "HEALTH ACTIVE"
+    isFalse: string = "HEALTH INACTIVE"
+    everyFrame: bool = false
+STATE: Health Inert
+  -> [HEALTH ACTIVE] -> Activate
+  ACTION: EnableFsmSelf enabled=True
+    SetEnabled: FsmBool = false
+STATE: Impact
+  -> [FINISHED] -> Active
+  -> [TOOL EQUIPS CHANGED] -> Equipped? 2
+  ACTION: PlayAudioEvent enabled=True
+    audioClip: FsmObject = hi_hud_barbed_bracelet_damage/PPtr(sfxstatic_assets_shared.bundle:CAB-b108f8762e9a167781f6f2161e5c6ff6,3184431114122495368)
+    pitchMin: FsmFloat = 0.95f
+    pitchMax: FsmFloat = 1.05f
+    volume: FsmFloat = 1f
+    audioPlayerPrefab: FsmObject = PPtr(audioobjects_assets_all.bundle:CAB-0671c35afb243f4a85fbea713075e49e,6367759888304141722)
+    spawnPoint: FsmOwnerDefault = [Owner]
+    spawnPosition: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    SpawnedPlayerRef: FsmGameObject = PPtr(null) (Spawned Audio)
+  ACTION: Tk2dPlayAnimationWithEvents enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    clipName: FsmString = "Barbed Wire Impact"
+    animationTriggerEvent: string = ""
+    animationCompleteEvent: string = "FINISHED"
+STATE: Get Health Number
+  -> [FINISHED] -> Flip X
+  ACTION: GetParent enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    storeResult: FsmGameObject = PPtr(null) (Parent)
+  ACTION: GetFsmInt enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Parent)
+    fsmName: FsmString = "health_display"
+    variableName: FsmString = "Health Number"
+    storeValue: FsmInt = 0 (Health Number)
+    everyFrame: bool = false
+  ACTION: SetIntValue enabled=True
+    intVariable: FsmInt = 0 (Flips Left)
+    intValue: FsmInt = 0 (Health Number)
+    everyFrame: bool = false
+STATE: Flip Y?
+  -> [CANCEL] -> Appear
+  -> [FINISHED] -> Flip Y?
+  ACTION: FlipScale enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+    flipHorizontally: bool = false
+    flipVertically: bool = true
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: IntOperator enabled=True
+    integer1: FsmInt = 0 (Flips Left)
+    integer2: FsmInt = 1
+    operation: int = 1
+    storeResult: FsmInt = 0 (Flips Left)
+    everyFrame: bool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Flips Left)
+    integer2: FsmInt = 0
+    equal: string = "CANCEL"
+    lessThan: string = "CANCEL"
+    greaterThan: string = "FINISHED"
+    everyFrame: bool = false
+STATE: Flip X
+  -> [FINISHED] -> Flip Y?
+  ACTION: RandomlyFlipScale enabled=True
+    gameObject: FsmOwnerDefault = [Owner]
+STATE: Health Active Wait
+  -> [LAST HP ADDED] -> Last HP Appeared
+STATE: Last HP Appeared
+  -> [FINISHED] -> Activate
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Last HP Appeared)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+

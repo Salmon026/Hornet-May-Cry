@@ -1,145 +1,597 @@
 {
   "methods": {
     "player.attack.resolved": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["NailHitEnemy"],
-      "parameterTypeNames": ["HealthManager", "HitInstance"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "NailHitEnemy"
+      ],
+      "parameterTypeNames": [
+        "HealthManager",
+        "HitInstance"
+      ],
       "returnTypeName": null,
       "required": false
     },
+    "enemy.damage.resolved": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HealthManager"
+      ],
+      "methodCandidates": [
+        "ApplyDamageScaling"
+      ],
+      "parameterTypeNames": [
+        "HitInstance"
+      ],
+      "returnTypeName": "HitInstance",
+      "required": false
+    },
     "player.damage.before": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["TakeDamage"],
-      "parameterTypeNames": ["UnityEngine.GameObject", "GlobalEnums.CollisionSide", "System.Int32", "GlobalEnums.HazardType", "GlobalEnums.DamagePropertyFlags"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "TakeDamage"
+      ],
+      "parameterTypeNames": [
+        "UnityEngine.GameObject",
+        "GlobalEnums.CollisionSide",
+        "System.Int32",
+        "GlobalEnums.HazardType",
+        "GlobalEnums.DamagePropertyFlags"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.damage.after": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["TakeDamage"],
-      "parameterTypeNames": ["UnityEngine.GameObject", "GlobalEnums.CollisionSide", "System.Int32", "GlobalEnums.HazardType", "GlobalEnums.DamagePropertyFlags"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "TakeDamage"
+      ],
+      "parameterTypeNames": [
+        "UnityEngine.GameObject",
+        "GlobalEnums.CollisionSide",
+        "System.Int32",
+        "GlobalEnums.HazardType",
+        "GlobalEnums.DamagePropertyFlags"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.heal.request": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["AddHealth"],
-      "parameterTypeNames": ["System.Int32"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "AddHealth"
+      ],
+      "parameterTypeNames": [
+        "System.Int32"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.heal.resolved": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["AddHealth"],
-      "parameterTypeNames": ["System.Int32"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "AddHealth"
+      ],
+      "parameterTypeNames": [
+        "System.Int32"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.silk.get": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["AddSilk"],
-      "parameterTypeNames": ["System.Int32", "System.Boolean", "SilkSpool+SilkAddSource", "System.Boolean"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "AddSilk"
+      ],
+      "parameterTypeNames": [
+        "System.Int32",
+        "System.Boolean",
+        "SilkSpool+SilkAddSource",
+        "System.Boolean"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.silk.spend": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["TakeSilk"],
-      "parameterTypeNames": ["System.Int32", "SilkSpool+SilkTakeSource"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "TakeSilk"
+      ],
+      "parameterTypeNames": [
+        "System.Int32",
+        "SilkSpool+SilkTakeSource"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.crest.changed": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["ToolItemManager"],
-      "methodCandidates": ["SendEquippedChangedEvent"],
-      "parameterTypeNames": ["System.Boolean"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "ToolItemManager"
+      ],
+      "methodCandidates": [
+        "SendEquippedChangedEvent"
+      ],
+      "parameterTypeNames": [
+        "System.Boolean"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "enemy.killed": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HealthManager"],
-      "methodCandidates": ["SendDeathEvent"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HealthManager"
+      ],
+      "methodCandidates": [
+        "SendDeathEvent"
+      ],
       "parameterTypeNames": [],
       "returnTypeName": null,
       "required": false
     },
     "player.bench.rested": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["RestBenchHelper"],
-      "methodCandidates": ["SetOnBench"],
-      "parameterTypeNames": ["System.Boolean"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "RestBenchHelper"
+      ],
+      "methodCandidates": [
+        "SetOnBench"
+      ],
+      "parameterTypeNames": [
+        "System.Boolean"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "player.died": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["Die"],
-      "parameterTypeNames": ["System.Boolean", "System.Boolean"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "Die"
+      ],
+      "parameterTypeNames": [
+        "System.Boolean",
+        "System.Boolean"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "scene.changed": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["HeroController"],
-      "methodCandidates": ["SceneInit"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "SceneInit"
+      ],
       "parameterTypeNames": [],
       "returnTypeName": null,
       "required": false
     },
+    "player.reaper.bind.completed": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "BindCompleted"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.reaper.payout": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "GetReaperPayout"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.reaper.state.mode": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "get_ReaperState"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.explosion.apply": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HealthManager"
+      ],
+      "methodCandidates": [
+        "Hit"
+      ],
+      "parameterTypeNames": [
+        "HitInstance"
+      ],
+      "returnTypeName": null,
+      "required": false
+    },
+    "player.tool.fire-imbue": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroNailImbuement"
+      ],
+      "methodCandidates": [
+        "SetElement"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": null,
+      "required": false
+    },
+    "tool.use.resolved": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "ToolItemManager"
+      ],
+      "methodCandidates": [
+        "ReportBoundAttackToolUsed"
+      ],
+      "parameterTypeNames": [
+        "AttackToolBinding"
+      ],
+      "returnTypeName": null,
+      "required": false
+    },
+    "tool.capacity.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "ToolItemManager"
+      ],
+      "methodCandidates": [
+        "GetToolStorageAmount"
+      ],
+      "parameterTypeNames": [
+        "ToolItem"
+      ],
+      "returnTypeName": "System.Int32",
+      "required": false
+    },
     "tool.catalog.list": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["ToolItemManager"],
-      "methodCandidates": ["GetAllTools"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "ToolItemManager"
+      ],
+      "methodCandidates": [
+        "GetAllTools"
+      ],
       "parameterTypeNames": [],
       "returnTypeName": null,
       "required": false
     },
     "tool.lookup": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["ToolItemManager"],
-      "methodCandidates": ["GetToolByName"],
-      "parameterTypeNames": ["System.String"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "ToolItemManager"
+      ],
+      "methodCandidates": [
+        "GetToolByName"
+      ],
+      "parameterTypeNames": [
+        "System.String"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "tool.data.get": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["PlayerData"],
-      "methodCandidates": ["GetToolData"],
-      "parameterTypeNames": ["System.String"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "methodCandidates": [
+        "GetToolData"
+      ],
+      "parameterTypeNames": [
+        "System.String"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "tool.data.set": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["PlayerData"],
-      "methodCandidates": ["SetToolData"],
-      "parameterTypeNames": ["System.String", "ToolItemsData+Data"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "methodCandidates": [
+        "SetToolData"
+      ],
+      "parameterTypeNames": [
+        "System.String",
+        "ToolItemsData+Data"
+      ],
       "returnTypeName": null,
       "required": false
     },
     "tool.replenish": {
-      "assemblyCandidates": ["Assembly-CSharp"],
-      "typeCandidates": ["ToolItemManager"],
-      "methodCandidates": ["TryReplenishTools"],
-      "parameterTypeNames": ["System.Boolean", "ToolItemManager+ReplenishMethod"],
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "ToolItemManager"
+      ],
+      "methodCandidates": [
+        "TryReplenishTools"
+      ],
+      "parameterTypeNames": [
+        "System.Boolean",
+        "ToolItemManager+ReplenishMethod"
+      ],
       "returnTypeName": null,
+      "required": false
+    },
+    "beast.rage.heal-cap": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "GetRageModeHealCap"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": "System.Int32",
+      "required": false
+    },
+    "player.fractured-mask.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "Gameplay"
+      ],
+      "methodCandidates": [
+        "get_FracturedMaskTool"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": "ToolItem",
+      "required": false
+    },
+    "player.maxhealth.dynamic.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "methodCandidates": [
+        "get_CurrentMaxHealth"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": "System.Int32",
+      "required": false
+    },
+    "player.blue-health.count.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "BlueHealth"
+      ],
+      "methodCandidates": [
+        "get_ActiveCount"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": "System.Int32",
+      "required": false
+    },
+    "beast.rage.state.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "methodCandidates": [
+        "get_WarriorState"
+      ],
+      "parameterTypeNames": [],
+      "returnTypeName": "WarriorCrestStateInfo",
+      "required": false
+    }
+  },
+  "fields": {
+    "player.health.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "fieldCandidates": [
+        "health"
+      ],
+      "required": false
+    },
+    "player.maxhealth.get": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "fieldCandidates": [
+        "maxHealth"
+      ],
+      "required": false
+    },
+    "player.reaper.bundle.probabilities": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "HeroController"
+      ],
+      "fieldCandidates": [
+        "reaperBundleDrops"
+      ],
+      "required": false
+    },
+    "player.beast.heal-time-left": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "WarriorCrestStateInfo"
+      ],
+      "fieldCandidates": [
+        "RageHealTimeLeft"
+      ],
+      "required": false
+    },
+    "player.maxhealth.base": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "fieldCandidates": [
+        "maxHealthBase"
+      ],
+      "required": false
+    },
+    "player.health.blue": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "PlayerData"
+      ],
+      "fieldCandidates": [
+        "healthBlue"
+      ],
+      "required": false
+    },
+    "beast.rage.effect-time-left": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "WarriorCrestStateInfo"
+      ],
+      "fieldCandidates": [
+        "RageEffectTimeLeft"
+      ],
+      "required": false
+    },
+    "beast.rage.is-in-mode": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "WarriorCrestStateInfo"
+      ],
+      "fieldCandidates": [
+        "IsInRageMode"
+      ],
+      "required": false
+    },
+    "beast.rage.heal-count": {
+      "assemblyCandidates": [
+        "Assembly-CSharp"
+      ],
+      "typeCandidates": [
+        "WarriorCrestStateInfo"
+      ],
+      "fieldCandidates": [
+        "RageModeHealCount"
+      ],
       "required": false
     }
   },
   "assets": {
-    "HUN-050.guardian-sword-wave": ["REPLACE_WITH_SCENE/OBJECT/FSM/STATE"],
-    "REA-050.guardian-cross-slash": ["REPLACE_WITH_SCENE/OBJECT/FSM/STATE"],
-    "MOT-051.dimension-slash": ["REPLACE_WITH_SCENE/OBJECT/FSM/STATE"]
+    "HUN-050.guardian-sword-wave": [
+      "REPLACE_WITH_SCENE/OBJECT/FSM/STATE"
+    ],
+    "REA-050.guardian-cross-slash": [
+      "REPLACE_WITH_SCENE/OBJECT/FSM/STATE"
+    ],
+    "MOT-051.dimension-slash": [
+      "REPLACE_WITH_SCENE/OBJECT/FSM/STATE"
+    ]
   }
 }

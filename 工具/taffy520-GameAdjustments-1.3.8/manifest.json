@@ -1,0 +1,9 @@
+{
+    "name": "GameAdjustments",
+    "version_number": "1.3.8",
+    "website_url": "",
+    "description": "丝之歌的全能增强模组。一站式整合经济、战斗、随机化、开发者工具等上百项功能，通过强大GUI实现极致自定义。 | The ultimate Silksong overhaul mod. Unify economy tweaks, combat rewrites, randomizers, dev tools, and more into one powerful GUI for total control.",
+    "dependencies": [
+        "BepInEx-BepInExPack_Silksong-5.4.2304"
+    ]
+}

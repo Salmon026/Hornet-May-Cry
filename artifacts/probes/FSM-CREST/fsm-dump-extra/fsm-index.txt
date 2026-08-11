@@ -1,0 +1,6 @@
+===== silkspoolupgrade_assets_all.bundle =====
+Clear Spool Event | Clear Spool
+Get Glow | destroy_after_anim
+Max Spool Event | Send Event
+Silk Spool Instant | Heart Container Control
+Silk Spool UI | Silk Spool UI

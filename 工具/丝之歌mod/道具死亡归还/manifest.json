@@ -1,0 +1,9 @@
+{
+    "name": "ToolRefund",
+    "version_number": "1.0.0",
+    "website_url": "",
+    "description": "Refunds tool charges upon death (pending refunds expire upon successfully using a bench.)",
+    "dependencies": [
+        "BepInEx-BepInExPack_Silksong-5.4.2303"
+    ]
+}

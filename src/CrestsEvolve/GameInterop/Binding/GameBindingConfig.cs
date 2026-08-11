@@ -10,6 +10,7 @@ namespace CrestsEvolve.GameInterop.Binding;
 public sealed class GameBindingConfig
 {
     public Dictionary<string, MethodBindingSpec> Methods { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, FieldBindingSpec> Fields { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, string[]> Assets { get; set; } = new(StringComparer.Ordinal);
 
     public static GameBindingConfig LoadOrCreate(ManualLogSource log)
@@ -43,5 +44,13 @@ public sealed class MethodBindingSpec
     public string[] MethodCandidates { get; set; } = Array.Empty<string>();
     public string[] ParameterTypeNames { get; set; } = Array.Empty<string>();
     public string? ReturnTypeName { get; set; }
+    public bool Required { get; set; }
+}
+
+public sealed class FieldBindingSpec
+{
+    public string[] AssemblyCandidates { get; set; } = Array.Empty<string>();
+    public string[] TypeCandidates { get; set; } = Array.Empty<string>();
+    public string[] FieldCandidates { get; set; } = Array.Empty<string>();
     public bool Required { get; set; }
 }

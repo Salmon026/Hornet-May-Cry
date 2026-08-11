@@ -6,6 +6,7 @@ using CrestsEvolve.Bootstrap;
 namespace CrestsEvolve;
 
 [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
+[BepInDependency("org.silksong-modding.fsmutil")]
 public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "local.crestsevolve";

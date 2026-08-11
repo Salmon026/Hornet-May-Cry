@@ -96,7 +96,8 @@ public sealed class BalanceOptionsTests
             SilkMotherBalanceOptions.Defaults with { MaxStage = 0 },
             SafetyOptions.Defaults,
             HealthBalanceOptions.Defaults,
-            ToolBalanceOptions.Defaults);
+            ToolBalanceOptions.Defaults,
+            RageBalanceOptions.Defaults);
 
         var errors = options.Validate();
 
@@ -108,11 +109,11 @@ public sealed class BalanceOptionsTests
     public void Health_InvalidValues_Rejected()
     {
         Assert.Contains(
-            (HealthBalanceOptions.Defaults with { RedMarkedCap = 0 }).Validate(),
-            e => e.Contains("RedMarkedCap"));
+            (HealthBalanceOptions.Defaults with { LifebloodSyringeToolId = "" }).Validate(),
+            e => e.Contains("LifebloodSyringeToolId"));
         Assert.Contains(
-            (HealthBalanceOptions.Defaults with { ShardConversionUnit = 0 }).Validate(),
-            e => e.Contains("ShardConversionUnit"));
+            (HealthBalanceOptions.Defaults with { BeastEnhancementHealCap = -1 }).Validate(),
+            e => e.Contains("BeastEnhancementHealCap"));
     }
 
     [Fact]
@@ -139,12 +140,69 @@ public sealed class BalanceOptionsTests
             HunterBalanceOptions.Defaults,
             SilkMotherBalanceOptions.Defaults,
             SafetyOptions.Defaults,
-            HealthBalanceOptions.Defaults with { BlueMarkedCap = 0 },
-            ToolBalanceOptions.Defaults with { ToolReplenishTarget = -1 });
+            HealthBalanceOptions.Defaults with { BeastEnhancementHealCap = -1 },
+            ToolBalanceOptions.Defaults with { ToolReplenishTarget = -1 },
+            RageBalanceOptions.Defaults);
 
         var errors = options.Validate();
 
-        Assert.Contains(errors, e => e.Contains("BlueMarkedCap"));
+        Assert.Contains(errors, e => e.Contains("BeastEnhancementHealCap"));
         Assert.Contains(errors, e => e.Contains("ToolReplenishTarget"));
+    }
+
+    [Fact]
+    public void Rage_InvalidValues_Rejected()
+    {
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { SuperRageDurationSeconds = 0 }).Validate(),
+            e => e.Contains("SuperRageDurationSeconds"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { AttacksPerBonus = 0 }).Validate(),
+            e => e.Contains("AttacksPerBonus"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WandererDamageMultiplier = 0 }).Validate(),
+            e => e.Contains("WandererDamageMultiplier"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WitchDashDamageMultiplier = 0 }).Validate(),
+            e => e.Contains("WitchDashDamageMultiplier"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WitchSawbladeCritChance = 1.1 }).Validate(),
+            e => e.Contains("WitchSawbladeCritChance"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WitchSawbladeToolId = "" }).Validate(),
+            e => e.Contains("WitchSawbladeToolId"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { ArchitectToolDamageMultiplier = 0 }).Validate(),
+            e => e.Contains("ArchitectToolDamageMultiplier"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { ShamanCritChance = -0.1 }).Validate(),
+            e => e.Contains("ShamanCritChance"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { ShamanWaveSilkPerHit = 0 }).Validate(),
+            e => e.Contains("ShamanWaveSilkPerHit"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WandererSuperRageCritPerBonus = 1.1 }).Validate(),
+            e => e.Contains("WandererSuperRageCritPerBonus"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { ReaperExplosionDamageMultiplier = 0 }).Validate(),
+            e => e.Contains("ReaperExplosionDamageMultiplier"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { ReaperExplosionRadius = 0 }).Validate(),
+            e => e.Contains("ReaperExplosionRadius"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { BeastSuperRageRepairCap = 0 }).Validate(),
+            e => e.Contains("BeastSuperRageRepairCap"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WitchDashSilkPerHit = 0 }).Validate(),
+            e => e.Contains("WitchDashSilkPerHit"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WitchSuperRageBindDamageMultiplier = 0 }).Validate(),
+            e => e.Contains("WitchSuperRageBindDamageMultiplier"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { WitchSuperRageBindRangeMultiplier = 0 }).Validate(),
+            e => e.Contains("WitchSuperRageBindRangeMultiplier"));
+        Assert.Contains(
+            (RageBalanceOptions.Defaults with { ArchitectToolSilkPerHit = 0 }).Validate(),
+            e => e.Contains("ArchitectToolSilkPerHit"));
     }
 }

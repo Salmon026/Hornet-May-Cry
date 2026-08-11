@@ -36,14 +36,35 @@
     "maxAdditionalDamageDepth": 1,
     "maxInvulnerabilityLeaseSeconds": 10.0
   },
+  "rage": {
+    "enabled": true,
+    "toolName": "Fury of the Fallen",
+    "superRageDurationSeconds": 10.0,
+    "attacksPerBonus": 6,
+    "autoSuperRageEnabled": true,
+    "resetBonusOnDamage": false,
+    "wandererDamageMultiplier": 1.75,
+    "witchDashDamageMultiplier": 1.0,
+    "witchSawbladeCritChance": 0.1,
+    "witchSawbladeToolId": "Brolly Spike",
+    "architectToolDamageMultiplier": 1.75,
+    "shamanCritChance": 0.1,
+    "shamanWaveSilkPerHit": 1,
+    "wandererSuperRageCritPerBonus": 0.02,
+    "reaperExplosionDamageMultiplier": 1.0,
+    "reaperExplosionRadius": 3.0,
+    "beastSuperRageRepairCap": 6,
+    "witchDashSilkPerHit": 1,
+    "witchSuperRageBindDamageMultiplier": 2.0,
+    "witchSuperRageBindRangeMultiplier": 2.0,
+    "architectToolSilkPerHit": 1,
+    "待确认": ["superRageDurationSeconds"]
+  },
   "health": {
     "enabled": true,
-    "redMarkedCap": 9,
-    "greenMarkedCap": 9,
-    "purpleMarkedCap": 8,
-    "blueMarkedCap": 99,
-    "shardRepairCapacity": 9,
-    "shardConversionUnit": 3
+    "lifebloodSyringeToolId": "Lifeblood Syringe",
+    "beastEnhancementHealCap": 0,
+    "beastChargedAttackHealAtQuota": true
   },
   "tools": {
     "enabled": true,

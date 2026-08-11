@@ -19,7 +19,8 @@ public static class BalanceBinder
             BindSilkMother(config),
             BindSafety(config),
             BindHealth(config),
-            BindTools(config));
+            BindTools(config),
+            BindRage(config));
 
         var errors = options.Validate();
         if (errors.Count == 0) return options;
@@ -57,6 +58,66 @@ public static class BalanceBinder
         SilkCapWhileEnhanced: config.Bind("SilkMother", "SilkCapWhileEnhanced", 99, "Silk cap while enhanced (MOT-005).").Value,
         MinimumSilkToEnter: config.Bind("SilkMother", "MinimumSilkToEnter", 9, "Minimum silk required to enter/keep enhancement (MOT-005).").Value);
 
+    private static RageBalanceOptions BindRage(ConfigFile config) => new(
+        Enabled: config.Bind("Rage", "Enabled", true, "Enable the shared rage/super-rage system.").Value,
+        SuperRageDurationSeconds: config.Bind(
+            "Rage", "SuperRageDurationSeconds", 10.0,
+            "Default super-rage duration in seconds (overridden by crest behaviors such as HUN-024).").Value,
+        AttacksPerBonus: config.Bind(
+            "Rage", "AttacksPerBonus", 6,
+            "Default attacks per super-rage bonus tick (overridden by crest behaviors).").Value,
+        AutoSuperRageEnabled: config.Bind(
+            "Rage", "AutoSuperRageEnabled", true,
+            "Allow automatic super rage when generic conditions are met.").Value,
+        ResetBonusOnDamage: config.Bind(
+            "Rage", "ResetBonusOnDamage", false,
+            "Clear accumulated super-rage bonus when damaged. Default false: hit does not clear, only timer expiry clears (HUN-024).").Value,
+        WandererDamageMultiplier: config.Bind(
+            "Rage", "WandererDamageMultiplier", 1.75,
+            "Wanderer normal-rage damage multiplier for needle/melee damage (WAN-020).").Value,
+        WitchDashDamageMultiplier: config.Bind(
+            "Rage", "WitchDashDamageMultiplier", 1.0,
+            "Witch normal-rage dash damage multiplier relative to current nail damage (WIT-020; default 1.0 = same as a normal attack) [待实测].").Value,
+        WitchSawbladeCritChance: config.Bind(
+            "Rage", "WitchSawbladeCritChance", 0.1,
+            "Witch normal-rage sawblade (Brolly Spike) crit chance (WIT-021) [待实测].").Value,
+        WitchSawbladeToolId: config.Bind(
+            "Rage", "WitchSawbladeToolId", "Brolly Spike",
+            "Tool id whose hits may crit while Witch normal rage is active (WIT-021; E1 tool name used by ToolCatalog/blue tool patches).").Value,
+        ArchitectToolDamageMultiplier: config.Bind(
+            "Rage", "ArchitectToolDamageMultiplier", 1.75,
+            "Architect normal-rage multiplier for all tool damage (ARC-020 phase-1 scope).").Value,
+        ShamanCritChance: config.Bind(
+            "Rage", "ShamanCritChance", 0.1,
+            "Shaman normal-rage crit chance for wave and charge-slash hits (SHA-021).").Value,
+        ShamanWaveSilkPerHit: config.Bind(
+            "Rage", "ShamanWaveSilkPerHit", 1,
+            "Silk gained per wave hit during Shaman normal rage (SHA-020).").Value,
+        WandererSuperRageCritPerBonus: config.Bind(
+            "Rage", "WandererSuperRageCritPerBonus", 0.02,
+            "Wanderer super-rage crit chance gained per 6 hits (WAN-021).").Value,
+        ReaperExplosionDamageMultiplier: config.Bind(
+            "Rage", "ReaperExplosionDamageMultiplier", 1.0,
+            "Reaper super-rage crit explosion damage multiplier relative to the final crit hit damage (REA-024) [待实测].").Value,
+        ReaperExplosionRadius: config.Bind(
+            "Rage", "ReaperExplosionRadius", 3.0,
+            "Reaper super-rage crit explosion radius in meters (REA-024) [待实测].").Value,
+        BeastSuperRageRepairCap: config.Bind(
+            "Rage", "BeastSuperRageRepairCap", 6,
+            "Beast super-rage shard-repair charge cap (BEA-023, xlsx).").Value,
+        WitchDashSilkPerHit: config.Bind(
+            "Rage", "WitchDashSilkPerHit", 1,
+            "Silk restored per dash hit during Witch super rage (WIT-024, xlsx) [待实测].").Value,
+        WitchSuperRageBindDamageMultiplier: config.Bind(
+            "Rage", "WitchSuperRageBindDamageMultiplier", 2.0,
+            "Witch super-rage bind heal-skill damage multiplier (WIT-025, xlsx) [待实测].").Value,
+        WitchSuperRageBindRangeMultiplier: config.Bind(
+            "Rage", "WitchSuperRageBindRangeMultiplier", 2.0,
+            "Witch super-rage bind heal-skill range multiplier (WIT-025, xlsx) [待实测].").Value,
+        ArchitectToolSilkPerHit: config.Bind(
+            "Rage", "ArchitectToolSilkPerHit", 1,
+            "Silk restored per tool hit during Architect super rage (ARC-022, xlsx) [待实测].").Value);
+
     private static SafetyOptions BindSafety(ConfigFile config) => new(
         MaxCriticalChance: config.Bind("Safety", "MaxCriticalChance", 1.0, "Global critical chance clamp.").Value,
         MaxDamageMultiplier: config.Bind("Safety", "MaxDamageMultiplier", 50.0, "Global damage multiplier clamp.").Value,
@@ -65,12 +126,15 @@ public static class BalanceBinder
 
     private static HealthBalanceOptions BindHealth(ConfigFile config) => new(
         Enabled: config.Bind("Health", "Enabled", true, "Enable marked health systems (startup condition).").Value,
-        RedMarkedCap: config.Bind("Health", "RedMarkedCap", 9, "Beast red marked health cap (BEA-004).").Value,
-        GreenMarkedCap: config.Bind("Health", "GreenMarkedCap", 9, "Witch green marked health cap (WIT-005).").Value,
-        PurpleMarkedCap: config.Bind("Health", "PurpleMarkedCap", 8, "Architect purple marked health cap (ARC-049).").Value,
-        BlueMarkedCap: config.Bind("Health", "BlueMarkedCap", 99, "Blue health cap (WIT-025).").Value,
-        ShardRepairCapacity: config.Bind("Health", "ShardRepairCapacity", 9, "Fractured mask repair count cap (BEA-023).").Value,
-        ShardConversionUnit: config.Bind("Health", "ShardConversionUnit", 3, "Raw healing points per fractured mask repair (BEA-023).").Value);
+        LifebloodSyringeToolId: config.Bind(
+            "Health", "LifebloodSyringeToolId", "Lifeblood Syringe",
+            "生质液瓶工具 ID [U/E3 待探针] (SYS-HEALTH-009).").Value,
+        BeastEnhancementHealCap: config.Bind(
+            "Health", "BeastEnhancementHealCap", 0,
+            "野兽强化期回血配额 [待实测]；0=禁用配额追踪 (BEA-003).").Value,
+        BeastChargedAttackHealAtQuota: config.Bind(
+            "Health", "BeastChargedAttackHealAtQuota", true,
+            "蓄力攻击在强化回血配额到达时依然回 1 格 (BEA-003).").Value);
 
     private static ToolBalanceOptions BindTools(ConfigFile config) => new(
         Enabled: config.Bind("Tools", "Enabled", true, "Enable virtual tool systems (startup condition).").Value,

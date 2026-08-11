@@ -1,0 +1,494 @@
+﻿FSM: Blue Health Control  GO: Health  version=1  startState=Init
+EVENTS:
+  FINISHED (system=True, global=False)
+  ADD BLUE HEALTH (system=False, global=False)
+  INVENTORY OPENED (system=False, global=False)
+  LAST HP ADDED (system=False, global=False)
+  UPDATE BLUE HEALTH (system=False, global=False)
+  CANCEL (system=False, global=False)
+  CHARM INDICATOR CHECK (system=False, global=False)
+  HERO DAMAGED (system=False, global=True)
+  ADD QUEUED BLUE HEALTH (system=False, global=False)
+  ADD PURPLE HEALTH (system=False, global=False)
+GLOBAL TRANSITIONS:
+VARIABLES:
+  float Blue Spawn X = 0
+  float  = 0
+  float Spawn Offset Multiplier = 0
+  float Spawn X Offset = 0
+  float Value = 0
+  int Blue HP = 0
+  int Blue HP counter = 0
+  int Blues Added = 0
+  int  = 0
+  int Max HP = 0
+  int Blue HP Max = 0
+  int Current HP = 0
+  int Amount To Max = 0
+  int Active Blue HP = 0
+  bool  = false
+  bool  = false
+  bool Has Regen = false
+  bool Is Poison = false
+  string Event = 
+  gameObject Blue HP Object = PPtr(null)
+  gameObject  = PPtr(null)
+  gameObject Self = PPtr(null)
+  gameObject Blue HP Prefab = Blue Health/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6193090804858915939)
+  gameObject Overblue Effect = Blue_Health_Overblue_HUD_burst/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,3096873489780309913)
+  gameObject Overblue Camera Effect = PPtr(null)
+STATE: Init [START]
+  -> [FINISHED] -> Wait
+  ACTION: GetOwner enabled=True
+    storeGameObject: FsmGameObject = PPtr(null) (Self)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Blue_Health_Overblue_HUD_burst/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,3096873489780309913) (Overblue Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: CreateChildWithParentedOffset enabled=True
+    Parent: FsmOwnerDefault = PPtr(null) (MainCamera)
+    Offset: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    Prefab: FsmGameObject = blue_health_over_blue_flash/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,1036339078938505050)
+    StoreObject: FsmGameObject = PPtr(null) (Overblue Camera Effect)
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: SetPosition enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f
+    y: FsmFloat = 0f
+    z: FsmFloat = 0f
+    space: int = 0
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: FsmEvent = FINISHED
+STATE: Idle
+  -> [ADD BLUE HEALTH] -> Do Heal?
+  -> [UPDATE BLUE HEALTH] -> Set Blue
+  -> [HERO DAMAGED] -> Blue Health Events Wait
+  -> [ADD QUEUED BLUE HEALTH] -> Can Add?
+  -> [ADD PURPLE HEALTH] -> Add Purple Health
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Is Poison)
+    boolValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: CanAddBlueHealth enabled=True
+    CanAddEvent: FsmEvent = ADD QUEUED BLUE HEALTH
+    CannotAddEvent: FsmEvent = 
+    Consume: FsmBool = false
+STATE: Add Blue Health
+  -> [FINISHED] -> Approaching Max?
+  -> [CANCEL] -> Hit Max
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "healthBlue"
+    storeValue: FsmInt = 0 (Blue HP)
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Max HP)
+  ACTION: CallStaticMethod enabled=True
+    className: FsmString = "BlueHealth"
+    methodName: FsmString = "get_ActiveCount"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = 0 (Active Blue HP)
+    everyFrame: bool = false
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Max HP)
+    add: FsmInt = 0 (Active Blue HP)
+    everyFrame: bool = false
+  ACTION: ConvertIntToFloat enabled=True
+    intVariable: FsmInt = 0 (Max HP)
+    floatVariable: FsmFloat = 0f (Spawn Offset Multiplier)
+    everyFrame: bool = false
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Blue HP)
+    add: FsmInt = 1
+    everyFrame: bool = false
+  ACTION: SetPlayerDataInt enabled=True
+    intName: FsmString = "healthBlue"
+    value: FsmInt = 0 (Blue HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Blue HP)
+    integer2: FsmInt = 0 (Blue HP Max)
+    equal: FsmEvent = CANCEL
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = CANCEL
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Blue Spawn X)
+    floatValue: FsmFloat = -10.32f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Spawn X Offset)
+    floatValue: FsmFloat = 0.94f
+    everyFrame: bool = false
+  ACTION: FloatMultiply enabled=True
+    floatVariable: FsmFloat = 0f (Spawn X Offset)
+    multiplyBy: FsmFloat = 0f (Spawn Offset Multiplier)
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Blue Spawn X)
+    add: FsmFloat = 0f (Spawn X Offset)
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: CreateObject enabled=True
+    gameObject: FsmGameObject = Blue Health/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6193090804858915939) (Blue HP Prefab)
+    spawnPoint: FsmGameObject = PPtr(null)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null) (Blue HP Object)
+  ACTION: SetParent enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    parent: FsmGameObject = PPtr(null) (Self)
+    resetLocalPosition: FsmBool = false
+    resetLocalRotation: FsmBool = false
+  ACTION: SetPosition enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Blue Spawn X)
+    y: FsmFloat = 7.69f
+    z: FsmFloat = 0f
+    space: int = 1
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    fsmName: FsmString = "blue_health_display"
+    variableName: FsmString = "Start Idle"
+    setValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetFsmInt enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    fsmName: FsmString = "blue_health_display"
+    variableName: FsmString = "Health Number"
+    setValue: FsmInt = 0 (Active Blue HP)
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    fsmName: FsmString = "blue_health_display"
+    variableName: FsmString = "Is Poison"
+    setValue: FsmBool = false (Is Poison)
+    everyFrame: bool = false
+STATE: Add Existing?
+  -> [ADD BLUE HEALTH] -> Add Blue Health 2
+  -> [FINISHED] -> Idle
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Blue HP counter)
+    integer2: FsmInt = 0
+    equal: FsmEvent = 
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = ADD BLUE HEALTH
+    everyFrame: bool = false
+STATE: Add Blue Health 2
+  -> [FINISHED] -> Add Existing?
+  ACTION: IntOperator enabled=True
+    integer1: FsmInt = 0 (Blue HP counter)
+    integer2: FsmInt = 1
+    operation: int = 1
+    storeResult: FsmInt = 0 (Blue HP counter)
+    everyFrame: bool = false
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "maxHealth"
+    storeValue: FsmInt = 0 (Max HP)
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Max HP)
+    add: FsmInt = 0 (Blues Added)
+    everyFrame: bool = false
+  ACTION: ConvertIntToFloat enabled=True
+    intVariable: FsmInt = 0 (Max HP)
+    floatVariable: FsmFloat = 0f (Spawn Offset Multiplier)
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Blue Spawn X)
+    floatValue: FsmFloat = -10.32f
+    everyFrame: bool = false
+  ACTION: SetFloatValue enabled=True
+    floatVariable: FsmFloat = 0f (Spawn X Offset)
+    floatValue: FsmFloat = 0.94f
+    everyFrame: bool = false
+  ACTION: FloatMultiply enabled=True
+    floatVariable: FsmFloat = 0f (Spawn X Offset)
+    multiplyBy: FsmFloat = 0f (Spawn Offset Multiplier)
+    everyFrame: bool = false
+  ACTION: FloatAdd enabled=True
+    floatVariable: FsmFloat = 0f (Blue Spawn X)
+    add: FsmFloat = 0f (Spawn X Offset)
+    everyFrame: bool = false
+    perSecond: bool = false
+  ACTION: CreateObject enabled=True
+    gameObject: FsmGameObject = Blue Health/PPtr(localpoolprefabs_assets_shared.bundle:CAB-45edb7d97937bb8cdefab8b680a333f9,-6193090804858915939)
+    spawnPoint: FsmGameObject = PPtr(null)
+    position: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    rotation: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    storeObject: FsmGameObject = PPtr(null) (Blue HP Object)
+  ACTION: SetParent enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    parent: FsmGameObject = PPtr(null) (Self)
+    resetLocalPosition: FsmBool = false
+    resetLocalRotation: FsmBool = false
+  ACTION: SetPosition enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    vector: FsmVector3 = [X = 0, Y = 0, Z = 0]
+    x: FsmFloat = 0f (Blue Spawn X)
+    y: FsmFloat = 7.69f
+    z: FsmFloat = 0f
+    space: int = 1
+    everyFrame: bool = false
+    lateUpdate: bool = false
+  ACTION: IntAdd enabled=True
+    intVariable: FsmInt = 0 (Blues Added)
+    add: FsmInt = 1
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    fsmName: FsmString = "blue_health_display"
+    variableName: FsmString = "Start Idle"
+    setValue: FsmBool = false
+    everyFrame: bool = false
+  ACTION: SetFsmBool enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    fsmName: FsmString = "blue_health_display"
+    variableName: FsmString = "Init"
+    setValue: FsmBool = true
+    everyFrame: bool = false
+  ACTION: SetFsmInt enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Blue HP Object)
+    fsmName: FsmString = "blue_health_display"
+    variableName: FsmString = "Health Number"
+    setValue: FsmInt = 0 (Blues Added)
+    everyFrame: bool = false
+STATE: Set Blue
+  -> [FINISHED] -> Add Existing?
+  ACTION: SendEventByName enabled=True
+    eventTarget: FsmEventTarget = EventTarget(BroadcastAll):[Owner]
+    sendEvent: FsmString = "REMOVE BLUE HEALTH"
+    delay: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SetIntValue enabled=True
+    intVariable: FsmInt = 0 (Blues Added)
+    intValue: FsmInt = 0
+    everyFrame: bool = false
+  ACTION: SendMessage enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (GameManager)
+    delivery: int = 0
+    options: int = 1
+    functionCall: FsmFunctionCall = UpdateBlueHealth()
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "healthBlue"
+    storeValue: FsmInt = 0 (Blue HP counter)
+STATE: Wait
+  -> [LAST HP ADDED] -> Set Blue
+  -> [INVENTORY OPENED] -> Set Blue
+STATE: At Max?
+  -> [CANCEL] -> Idle
+  -> [FINISHED] -> Add Blue Health
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "healthBlue"
+    storeValue: FsmInt = 0 (Blue HP)
+  ACTION: GetConstantsValue enabled=True
+    variableName: FsmString = "MAX_BLUE_HEALTH"
+    storeValue: FsmVar = 0 (Blue HP Max)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Blue HP)
+    integer2: FsmInt = 0 (Blue HP Max)
+    equal: FsmEvent = CANCEL
+    lessThan: FsmEvent = FINISHED
+    greaterThan: FsmEvent = CANCEL
+    everyFrame: bool = false
+STATE: Hit Max
+  -> [CANCEL] -> Idle
+  -> [CHARM INDICATOR CHECK] -> Max Burst
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Has Regen)
+    isTrue: FsmEvent = CANCEL
+    isFalse: FsmEvent = 
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    behaviour: FsmString = "HeroController"
+    methodName: FsmString = "HitMaxBlueHealth"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FadeNestedFadeGroup enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    ToAlpha: FsmFloat = 1f
+    FadeTime: FsmFloat = 0f
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: AnimatorPlay enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    stateName: FsmString = "Long"
+    layer: FsmInt = 0
+    normalizedTime: FsmFloat = 0f
+    everyFrame: bool = false
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "BLUE HEALTH HIT MAX"
+STATE: Do Heal?
+  -> [FINISHED] -> Idle
+  -> [CANCEL] -> At Max?
+  ACTION: SendEventToRegisterV2 enabled=True
+    EventName: FsmString = "BLUE HEALTH UPDATE"
+    ExcludeTarget: FsmOwnerDefault = [Owner]
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    behaviour: FsmString = "HeroController"
+    methodName: FsmString = "get_IsInLifebloodState"
+    parameters: FsmVar[] = [0 length]
+    storeResult: FsmVar = false (Has Regen)
+    EveryFrame: bool = false
+  ACTION: BoolTest enabled=True
+    boolVariable: FsmBool = false (Has Regen)
+    isTrue: FsmEvent = 
+    isFalse: FsmEvent = CANCEL
+    everyFrame: bool = false
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "health"
+    StoreValue: FsmVar = 0 (Current HP)
+  ACTION: GetPlayerDataVariable enabled=True
+    VariableName: FsmString = "CurrentMaxHealth"
+    StoreValue: FsmVar = 0 (Max HP)
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Current HP)
+    integer2: FsmInt = 0 (Max HP)
+    equal: FsmEvent = FINISHED
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: CallMethodProper enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Hero)
+    behaviour: FsmString = "HeroController"
+    methodName: FsmString = "AddHealth"
+    parameters: FsmVar[] = [1 length]
+    parameters[0]: FsmVar = 1
+    storeResult: FsmVar = Var
+    EveryFrame: bool = false
+STATE: Approaching Max?
+  -> [FINISHED] -> Blue Health Events Wait
+  ACTION: IntOperator enabled=True
+    integer1: FsmInt = 0 (Blue HP Max)
+    integer2: FsmInt = 0 (Blue HP)
+    operation: int = 1
+    storeResult: FsmInt = 0 (Amount To Max)
+    everyFrame: bool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Amount To Max)
+    integer2: FsmInt = 4
+    equal: FsmEvent = 
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: ConvertIntToFloat enabled=True
+    intVariable: FsmInt = 0 (Amount To Max)
+    floatVariable: FsmFloat = 0f (Value)
+    everyFrame: bool = false
+  ACTION: FloatOperator enabled=True
+    float1: FsmFloat = 0f (Value)
+    float2: FsmFloat = 4f
+    operation: int = 3
+    storeResult: FsmFloat = 0f (Value)
+    everyFrame: bool = false
+  ACTION: FloatOperator enabled=True
+    float1: FsmFloat = 1f
+    float2: FsmFloat = 0f (Value)
+    operation: int = 1
+    storeResult: FsmFloat = 0f (Value)
+    everyFrame: bool = false
+  ACTION: SampleCurve enabled=True
+    curve: string = "[FsmAnimationCurve not implemented]"
+    sampleAt: FsmFloat = 0f (Value)
+    storeValue: FsmFloat = 0f (Value)
+    everyFrame: bool = false
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    activate: FsmBool = false
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: FadeNestedFadeGroup enabled=True
+    Target: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    ToAlpha: FsmFloat = 0f (Value)
+    FadeTime: FsmFloat = 0f
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+  ACTION: AnimatorPlay enabled=True
+    gameObject: FsmOwnerDefault = PPtr(null) (Overblue Camera Effect)
+    stateName: FsmString = "Regular"
+    layer: FsmInt = 0
+    normalizedTime: FsmFloat = 0f
+    everyFrame: bool = false
+STATE: Max Burst
+  -> [FINISHED] -> Idle
+  ACTION: ActivateGameObject enabled=True
+    gameObject: FsmOwnerDefault = Blue_Health_Overblue_HUD_burst/PPtr(coremanagers_assets__gamecameras.bundle:CAB-ad0e2158b30ca61ee453d3c4e3d60625,3096873489780309913) (Overblue Effect)
+    activate: FsmBool = true
+    recursive: FsmBool = false
+    resetOnExit: bool = false
+    everyFrame: bool = false
+STATE: REALLY Approaching Max?
+  -> [FINISHED] -> Idle
+  ACTION: GetPlayerDataInt enabled=True
+    intName: FsmString = "healthBlue"
+    storeValue: FsmInt = 0 (Blue HP)
+  ACTION: GetConstantsValue enabled=True
+    variableName: FsmString = "MAX_BLUE_HEALTH"
+    storeValue: FsmVar = 0 (Blue HP Max)
+  ACTION: IntOperator enabled=True
+    integer1: FsmInt = 0 (Blue HP Max)
+    integer2: FsmInt = 0 (Blue HP)
+    operation: int = 1
+    storeResult: FsmInt = 0 (Amount To Max)
+    everyFrame: bool = false
+  ACTION: IntCompare enabled=True
+    integer1: FsmInt = 0 (Amount To Max)
+    integer2: FsmInt = 2
+    equal: FsmEvent = 
+    lessThan: FsmEvent = 
+    greaterThan: FsmEvent = FINISHED
+    everyFrame: bool = false
+  ACTION: FormatString enabled=True
+    format: FsmString = "BLUE HEALTH JITTER {0}"
+    variables: FsmVar[] = [1 length]
+    variables[0]: FsmVar = 0 (Amount To Max)
+    storeResult: FsmString = "" (Event)
+    everyFrame: bool = false
+  ACTION: SendEventToRegister enabled=True
+    eventName: FsmString = "" (Event)
+STATE: Blue Health Events Wait
+  -> [FINISHED] -> REALLY Approaching Max?
+  ACTION: NextFrameEvent enabled=True
+    sendEvent: FsmEvent = FINISHED
+STATE: Can Add?
+  -> [FINISHED] -> Do Heal?
+  -> [CANCEL] -> Idle
+  ACTION: CanAddBlueHealth enabled=True
+    CanAddEvent: FsmEvent = 
+    CannotAddEvent: FsmEvent = CANCEL
+    Consume: FsmBool = true
+STATE: Add Purple Health
+  -> [FINISHED] -> Do Heal?
+  ACTION: SetBoolValue enabled=True
+    boolVariable: FsmBool = false (Is Poison)
+    boolValue: FsmBool = true
+    everyFrame: bool = false
+

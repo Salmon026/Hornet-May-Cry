@@ -126,31 +126,22 @@ public sealed record SafetyOptions(
 
 public sealed record HealthBalanceOptions(
     bool Enabled,
-    int RedMarkedCap,
-    int GreenMarkedCap,
-    int PurpleMarkedCap,
-    int BlueMarkedCap,
-    int ShardRepairCapacity,
-    int ShardConversionUnit)
+    string LifebloodSyringeToolId,
+    int BeastEnhancementHealCap,
+    bool BeastChargedAttackHealAtQuota)
 {
     public static HealthBalanceOptions Defaults { get; } = new(
         Enabled: true,
-        RedMarkedCap: 9,
-        GreenMarkedCap: 9,
-        PurpleMarkedCap: 8, // ARC-049 紫血上限
-        BlueMarkedCap: 99, // WIT-025 蓝血上限
-        ShardRepairCapacity: 9, // BEA-023 碎面甲恢复上限
-        ShardConversionUnit: 3); // 3 点治疗 = 1 次碎面甲恢复
+        LifebloodSyringeToolId: "Lifeblood Syringe", // U/E3 候选，待 GetAllTools 探针升级
+        BeastEnhancementHealCap: 0, // [待实测] 0=禁用配额追踪；BEA-003 待探针后启用
+        BeastChargedAttackHealAtQuota: true); // BEA-003 蓄力攻击在配额到达时依然回 1 格
 
     public IReadOnlyList<string> Validate()
     {
         var errors = new List<string>();
-        if (RedMarkedCap <= 0) errors.Add("Health.RedMarkedCap must be > 0");
-        if (GreenMarkedCap <= 0) errors.Add("Health.GreenMarkedCap must be > 0");
-        if (PurpleMarkedCap <= 0) errors.Add("Health.PurpleMarkedCap must be > 0");
-        if (BlueMarkedCap <= 0) errors.Add("Health.BlueMarkedCap must be > 0");
-        if (ShardRepairCapacity < 0) errors.Add("Health.ShardRepairCapacity must be >= 0");
-        if (ShardConversionUnit <= 0) errors.Add("Health.ShardConversionUnit must be > 0");
+        if (string.IsNullOrWhiteSpace(LifebloodSyringeToolId))
+            errors.Add("Health.LifebloodSyringeToolId must not be empty");
+        if (BeastEnhancementHealCap < 0) errors.Add("Health.BeastEnhancementHealCap must be >= 0");
         return errors;
     }
 }
@@ -177,19 +168,96 @@ public sealed record ToolBalanceOptions(
     }
 }
 
+/// <summary>
+/// 共享亡怒系统数值（Rage 配置节）。纹章专用数值（如猎手 HUN-020~025）仍在各纹章节。
+/// </summary>
+public sealed record RageBalanceOptions(
+    bool Enabled,
+    double SuperRageDurationSeconds,
+    int AttacksPerBonus,
+    bool AutoSuperRageEnabled,
+    bool ResetBonusOnDamage,
+    double WandererDamageMultiplier,
+    double WitchDashDamageMultiplier,
+    double WitchSawbladeCritChance,
+    string WitchSawbladeToolId,
+    double ArchitectToolDamageMultiplier,
+    double ShamanCritChance,
+    int ShamanWaveSilkPerHit,
+    double WandererSuperRageCritPerBonus,
+    double ReaperExplosionDamageMultiplier,
+    double ReaperExplosionRadius,
+    int BeastSuperRageRepairCap,
+    int WitchDashSilkPerHit,
+    double WitchSuperRageBindDamageMultiplier,
+    double WitchSuperRageBindRangeMultiplier,
+    int ArchitectToolSilkPerHit)
+{
+    public static RageBalanceOptions Defaults { get; } = new(
+        Enabled: true,
+        SuperRageDurationSeconds: 10.0,
+        AttacksPerBonus: 6,
+        AutoSuperRageEnabled: true,
+        ResetBonusOnDamage: false, // 0.32.0：受击不清空，时间归 0 才清空（HUN-024）
+        WandererDamageMultiplier: 1.75, // WAN-020：普通亡怒针刺/近战伤害 ×1.75
+        WitchDashDamageMultiplier: 1.0, // WIT-020：冲刺造成伤害，默认等于当前平A伤害 [待实测]
+        WitchSawbladeCritChance: 0.1, // WIT-021：锯齿环（Brolly Spike）暴击率 10% [待实测]
+        WitchSawbladeToolId: "Brolly Spike", // WIT-021：锯齿环工具 ID（E1：ToolCatalog/现有蓝工具接线均用此名）
+        ArchitectToolDamageMultiplier: 1.75, // ARC-020 本阶段口径：所有工具伤害 ×1.75
+        ShamanCritChance: 0.1, // SHA-021：剑气/蓄力斩暴击率 10%
+        ShamanWaveSilkPerHit: 1, // SHA-020：剑气命中每击回复 1 丝
+        WandererSuperRageCritPerBonus: 0.02, // WAN-021：超级亡怒每 6 次命中 +2% 暴击率
+        ReaperExplosionDamageMultiplier: 1.0, // REA-024：暴击燃爆伤害 = 该次暴击最终伤害 × 倍率 [待实测]
+        ReaperExplosionRadius: 3.0, // REA-024：暴击燃爆半径 [待实测，对齐建筑师电刑默认]
+        BeastSuperRageRepairCap: 6, // BEA-023（xlsx）：碎面甲修复次数上限 6
+        WitchDashSilkPerHit: 1, // WIT-024（xlsx）：超级亡怒冲刺每命中恢复 1 丝 [待实测]
+        WitchSuperRageBindDamageMultiplier: 2.0, // WIT-025（xlsx）：超级亡怒缚丝回血技能伤害 ×2 [待实测]
+        WitchSuperRageBindRangeMultiplier: 2.0, // WIT-025（xlsx）：超级亡怒缚丝回血技能范围 ×2 [待实测]
+        ArchitectToolSilkPerHit: 1); // ARC-022（xlsx）：超级亡怒工具命中像平A一样回 1 丝 [待实测]
+
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+        if (SuperRageDurationSeconds <= 0) errors.Add("Rage.SuperRageDurationSeconds must be > 0");
+        if (AttacksPerBonus <= 0) errors.Add("Rage.AttacksPerBonus must be > 0");
+        if (WandererDamageMultiplier <= 0) errors.Add("Rage.WandererDamageMultiplier must be > 0");
+        if (WitchDashDamageMultiplier <= 0) errors.Add("Rage.WitchDashDamageMultiplier must be > 0");
+        if (WitchSawbladeCritChance < 0 || WitchSawbladeCritChance > 1)
+            errors.Add("Rage.WitchSawbladeCritChance must be in [0,1]");
+        if (string.IsNullOrWhiteSpace(WitchSawbladeToolId))
+            errors.Add("Rage.WitchSawbladeToolId must not be empty");
+        if (ArchitectToolDamageMultiplier <= 0) errors.Add("Rage.ArchitectToolDamageMultiplier must be > 0");
+        if (ShamanCritChance < 0 || ShamanCritChance > 1)
+            errors.Add("Rage.ShamanCritChance must be in [0,1]");
+        if (ShamanWaveSilkPerHit <= 0) errors.Add("Rage.ShamanWaveSilkPerHit must be > 0");
+        if (WandererSuperRageCritPerBonus < 0 || WandererSuperRageCritPerBonus > 1)
+            errors.Add("Rage.WandererSuperRageCritPerBonus must be in [0,1]");
+        if (ReaperExplosionDamageMultiplier <= 0) errors.Add("Rage.ReaperExplosionDamageMultiplier must be > 0");
+        if (ReaperExplosionRadius <= 0) errors.Add("Rage.ReaperExplosionRadius must be > 0");
+        if (BeastSuperRageRepairCap <= 0) errors.Add("Rage.BeastSuperRageRepairCap must be > 0");
+        if (WitchDashSilkPerHit <= 0) errors.Add("Rage.WitchDashSilkPerHit must be > 0");
+        if (WitchSuperRageBindDamageMultiplier <= 0) errors.Add("Rage.WitchSuperRageBindDamageMultiplier must be > 0");
+        if (WitchSuperRageBindRangeMultiplier <= 0) errors.Add("Rage.WitchSuperRageBindRangeMultiplier must be > 0");
+        if (ArchitectToolSilkPerHit <= 0) errors.Add("Rage.ArchitectToolSilkPerHit must be > 0");
+        return errors;
+    }
+}
+
 public sealed record BalanceOptions(
     HunterBalanceOptions Hunter,
     SilkMotherBalanceOptions SilkMother,
     SafetyOptions Safety,
     HealthBalanceOptions Health,
-    ToolBalanceOptions Tools)
+    ToolBalanceOptions Tools,
+    RageBalanceOptions Rage)
 {
     public static BalanceOptions Defaults { get; } = new(
         HunterBalanceOptions.Defaults,
         SilkMotherBalanceOptions.Defaults,
         SafetyOptions.Defaults,
         HealthBalanceOptions.Defaults,
-        ToolBalanceOptions.Defaults);
+        ToolBalanceOptions.Defaults,
+        RageBalanceOptions.Defaults);
 
     public IReadOnlyList<string> Validate()
     {
@@ -199,6 +267,7 @@ public sealed record BalanceOptions(
         errors.AddRange(Safety.Validate());
         errors.AddRange(Health.Validate());
         errors.AddRange(Tools.Validate());
+        errors.AddRange(Rage.Validate());
         return errors;
     }
 }

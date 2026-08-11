@@ -1,0 +1,10 @@
+===== globalpoolprefabs_assets_all.bundle =====
+Burst Line R | Control
+Dazed Effect | Appear
+Hornet Finger Blade | Control
+Knight Sink Death | Knight Sink Death
+Reaper Silk Bundle | Control
+Slash Impact R Big | FSM
+Slash Impact R | FSM
+Strike Nail R | Strike
+Stun Effect | Stun Effect

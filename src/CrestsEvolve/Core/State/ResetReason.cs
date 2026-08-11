@@ -14,4 +14,5 @@ public enum ResetReason
     SceneChanged,
     SaveLoaded,
     Disabled,
+    ToolGate,
 }

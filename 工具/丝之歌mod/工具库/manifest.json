@@ -1,0 +1,13 @@
+{
+  "namespace": "silksong_modding",
+  "name": "AssetHelper",
+  "description": "Library for helping with loading vanilla game assets.",
+  "version_number": "1.0.2",
+  "dependencies": [
+    "BepInEx-BepInExPack_Silksong-5.4.2304",
+    "MonoDetour-MonoDetour_BepInEx_5-0.7.9",
+    "silksong_modding-I18N-1.0.2"
+  ],
+  "website_url": "https://github.com/silksong-modding/Silksong.AssetHelper",
+  "FullName": "silksong_modding-AssetHelper"
+}

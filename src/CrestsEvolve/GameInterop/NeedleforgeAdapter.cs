@@ -86,6 +86,27 @@ public sealed class NeedleforgeAdapter : IDisposable
         }
     }
 
+    /// <summary>
+    /// 注册白色工具类型（非攻击型，只能进白色槽位）。
+    /// </summary>
+    public bool TryAddWhiteToolColor(out ToolItemType type)
+    {
+        type = ToolItemType.Yellow;
+        if (!IsAvailable) return false;
+        try
+        {
+            var color = NeedleforgePlugin.AddToolColor("White", Color.white, isAttackType: false);
+            type = color.Type;
+            _log.LogInfo($"Needleforge white tool color registered: type={type}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.LogError($"Needleforge AddToolColor(White) failed: {ex}");
+            return false;
+        }
+    }
+
     public ToolData? GetToolDataByName(string name) =>
         IsAvailable ? NeedleforgePlugin.GetToolDataByName(name) : null;
 
