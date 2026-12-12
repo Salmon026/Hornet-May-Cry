@@ -1,9 +1,0 @@
-{
-	"name": "KnightInSilksong",
-	"version_number": "0.5.3",
-	"website_url": "https://github.com/MCXGK3/KnightInSilkSong",
-	"description": "A mod that allows you to control little knight in Silksong",
-	"dependencies": [
-		"BepInEx-BepInExPack_Silksong-5.4.2303"
-	]
-}

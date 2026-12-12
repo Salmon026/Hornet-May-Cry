@@ -1,9 +1,0 @@
-{
-    "name": "ModdedTools_ThreadsOfTheFlame",
-    "version_number": "1.5.6",
-    "website_url": "https://www.nexusmods.com/hollowknightsilksong/mods/552",
-    "description": "Adds wispfire-infused tools inspired by the Wisp Thicket and Father of the Flame. Includes fiery effects, experimental weapons, and lore-rich integration.",
-    "dependencies": [
-        "BepInEx-BepInExPack-5.4.2100"
-    ]
-}

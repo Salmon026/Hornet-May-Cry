@@ -1,4 +1,0 @@
-interface:
-  display_name: "CrestsEvolve 丝之歌纹章进化"
-  short_description: "开发与调试《丝之歌》纹章强化 BepInEx Mod：纹章、工具、HUD 图标、伤害/治疗/丝线管线与存档安全。"
-  default_prompt: "Use $crests-evolve to implement or debug a Silksong crest-evolution feature (crests, tools, HUD icons, damage/heal/silk pipelines, save safety)."

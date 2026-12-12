@@ -1,6 +1,0 @@
-﻿FSM: bellbeast_child_teleport_arrive  GO: Child R  version=2  startState=State 1
-EVENTS:
-GLOBAL TRANSITIONS:
-VARIABLES:
-STATE: State 1 [START]
-

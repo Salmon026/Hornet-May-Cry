@@ -1,9 +1,0 @@
-{
- "name": "Ice_Cloak_Tool",
- "description": "Description",
- "version_number": "1.0.0",
- "dependencies": [
-  "silksong_modding-BepInExPack_Silksong-1.0.3"
- ],
- "website_url": "https://github.com/Neelix9336/Silksong-IceCloakTool"
-}

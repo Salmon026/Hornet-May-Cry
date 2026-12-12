@@ -1,8 +1,0 @@
-﻿FSM: FSM  GO: damager  version=2  startState=State 1
-EVENTS:
-GLOBAL TRANSITIONS:
-VARIABLES:
-STATE: State 1 [START]
-  ACTION: SetHP enabled=True
-    target: FsmOwnerDefault = [Owner]
-    hp: FsmInt = 0

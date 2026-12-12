@@ -1,7 +1,0 @@
-{
-    "name": "AlternateCrests",
-    "description": "Store an alternate Crest, to swap to and from, whenever you want.",
-    "version_number": "0.1.5",
-    "dependencies": ["BepInEx-BepInExPack_Silksong-5.4.2304"],
-    "website_url": ""
-}
